@@ -196,7 +196,8 @@ footer a{color:inherit}
 @media(max-width:900px){header{gap:10px}.hero{min-height:300px}.hero-in{padding:22px}.hero::before{background:linear-gradient(0deg,rgb(10 10 18/.95) 10%,rgb(10 10 18/.55) 60%,rgb(10 10 18/.2))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Reiter: Symbole und Kurzformen nur auf dem Handy */
-nav .ni,nav .sh{display:none}
+nav .sh{display:none}
+nav .ni{display:inline-block;margin-right:7px;font-size:16px;line-height:1;vertical-align:-1px}
 .nb{margin-left:6px;font-size:11px;font-weight:700;background:var(--grad);color:#1a0a10;border-radius:99px;padding:1px 7px}
 .filtbtn{display:none}
 @media(max-width:900px){
@@ -353,7 +354,7 @@ html.tv .hero{min-height:420px}
 
 <script>
 {
-const VERSION='2026-12-17.2';
+const VERSION='2026-12-17.3';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
