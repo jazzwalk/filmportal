@@ -87,6 +87,7 @@ a.pv{color:inherit;text-decoration:none;min-height:44px}a.pv:hover{border-color:
 .pick{position:absolute;top:8px;right:8px;z-index:2;min-height:36px;padding:0 10px;border-radius:99px;font-size:13px;background:rgb(20 11 13/.78);color:#fff;border-color:transparent}
 .pick.on{background:var(--acc);border-color:var(--acc);color:#1d1215}
 .more{display:block;margin:22px auto 0}
+select:disabled{opacity:.5}
 .cw .badge{display:none}.hint a{color:var(--red);font-weight:600}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:24px}
 footer a{color:inherit}
@@ -111,6 +112,13 @@ footer a{color:inherit}
       <select id="dSort" aria-label="Sortierung"><option value="pop">Beliebt</option><option value="top">Am besten bewertet</option><option value="new">Neu erschienen</option></select>
       <label class="row" style="gap:6px"><input type="checkbox" id="dMine" style="min-height:0;width:20px;height:20px"> Nur bei meinen Anbietern</label>
     </div>
+    <div class="row" style="margin-top:10px">
+      <select id="dFsk" aria-label="Altersfreigabe"><option value="">Jede Altersfreigabe</option><option value="0">FSK 0</option><option value="6">bis FSK 6</option><option value="12">bis FSK 12</option><option value="16">bis FSK 16</option></select>
+      <select id="dYear" aria-label="Erscheinungszeitraum"><option value="">Alle Jahre</option><option value="2020-">ab 2020</option><option value="2010-2019">2010er</option><option value="2000-2009">2000er</option><option value="1990-1999">1990er</option><option value="1980-1989">1980er</option><option value="-1979">vor 1980</option></select>
+      <select id="dVote" aria-label="Mindestbewertung"><option value="">Jede Bewertung</option><option value="6">ab ★ 6</option><option value="7">ab ★ 7</option><option value="8">ab ★ 8</option></select>
+      <button id="dReset" hidden>Filter zurücksetzen</button>
+    </div>
+    <p class="hint" id="dFskHint" hidden>Altersfreigaben (FSK) gibt es bei TMDB nur für Filme, für Serien wird dieser Filter nicht angewendet.</p>
     <div class="chips" id="dGen" aria-label="Rubriken"></div>
     <p class="hint">Wähle eine oder mehrere Rubriken. Tippe bei Titeln, die dir gefallen, auf „Auswählen“: daraus entstehen deine Empfehlungen. <span id="dPicked"></span></p>
     <div class="dhead"><h2 id="dTitle">Beliebt</h2></div>
@@ -426,7 +434,14 @@ function dParams(){
   const so=$('#dSort').value;
   if(so==='pop')p.sort_by='popularity.desc';
   if(so==='top'){p.sort_by='vote_average.desc';p['vote_count.gte']=dType==='movie'?'500':'200'}
-  if(so==='new'){p.sort_by=rel+'.desc';p[rel+'.lte']=today;p['vote_count.gte']='10'}
+  if(so==='new'){p.sort_by=rel+'.desc';p['vote_count.gte']='10'}
+  const yr=$('#dYear').value;
+  if(yr){const [a,b]=yr.split('-');if(a)p[rel+'.gte']=a+'-01-01';if(b)p[rel+'.lte']=b+'-12-31'}
+  if(so==='new'&&(!p[rel+'.lte']||p[rel+'.lte']>today))p[rel+'.lte']=today;
+  const fsk=$('#dFsk').value;
+  if(fsk&&dType==='movie'){p.certification_country='DE';if(fsk==='0')p.certification='0';else p['certification.lte']=fsk}
+  const vo=$('#dVote').value;
+  if(vo){p['vote_average.gte']=vo;if(!p['vote_count.gte'])p['vote_count.gte']='50'}
   if(dSel.length)p.with_genres=dSel.join('|');
   if($('#dMine').checked&&mine.length){p.with_watch_providers=mine.join('|');p.with_watch_monetization_types='flatrate|free|ads'}
   return p;
@@ -453,12 +468,21 @@ $('#dGen').addEventListener('click',e=>{
   dSel=id?(dSel.includes(id)?dSel.filter(x=>x!==id):[...dSel,id]):[];
   save('fp_dgen',dSel);loadDiscover();
 });
-const setType=t=>{if(dType===t)return;dType=t;dSel=[];save('fp_dtype',t);save('fp_dgen',dSel);loadDiscover()};
+const setType=t=>{if(dType===t)return;dType=t;dSel=[];save('fp_dtype',t);save('fp_dgen',dSel);dFilterUi();loadDiscover()};
 $('#dMovie').addEventListener('click',()=>setType('movie'));
 $('#dTv').addEventListener('click',()=>setType('tv'));
 $('#dSort').addEventListener('change',e=>{save('fp_dsort',e.target.value);loadDiscover()});
 $('#dMine').addEventListener('change',e=>{save('fp_dmine',e.target.checked);loadDiscover()});
 $('#dMore').addEventListener('click',()=>{dPage++;loadDiscover(false)});
+// Zusatzfilter: Altersfreigabe, Zeitraum, Mindestbewertung
+const DF=[['#dFsk','fp_dfsk'],['#dYear','fp_dyear'],['#dVote','fp_dvote']];
+function dFilterUi(){
+  $('#dReset').hidden=!DF.some(([sel])=>$(sel).value);
+  $('#dFsk').disabled=dType==='tv';$('#dFskHint').hidden=!(dType==='tv'&&$('#dFsk').value);
+}
+DF.forEach(([sel,k])=>{$(sel).value=load(k,'');$(sel).addEventListener('change',e=>{save(k,e.target.value);dFilterUi();loadDiscover()})});
+$('#dReset').addEventListener('click',()=>{DF.forEach(([sel,k])=>{$(sel).value='';save(k,'')});dFilterUi();loadDiscover()});
+dFilterUi();
 
 // Einstellungen
 $('#key').value=key;
