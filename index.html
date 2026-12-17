@@ -81,6 +81,7 @@ a.pv{color:inherit;text-decoration:none;min-height:44px}a.pv:hover{border-color:
 .provpick img{width:28px;height:28px;border-radius:6px}
 .seen{display:grid;gap:10px;margin-top:20px}
 .si{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.si a.tl{color:inherit;text-decoration:none}.si a.tl:hover{color:var(--red);text-decoration:underline}
 .si img,.si .ph{width:48px;height:72px;border-radius:6px;object-fit:cover;background:var(--red)}
 .si .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .si button{min-height:40px;padding:0 10px;font-size:14px}
@@ -368,6 +369,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 function closeSheet(){
   if(!$('#sheet').classList.contains('on'))return;
   $('#sheet').classList.remove('on');
+  if(/^#titel\//.test(location.hash))history.replaceState(null,'','#'+(lastView||'entdecken'));
   if(sheetFrom&&document.contains(sheetFrom))sheetFrom.focus();
 }
 let sheetFrom=null;
@@ -436,11 +438,13 @@ async function openDetail(t){
     const g=(d.genres||[]).map(x=>x.name).join(', ');
     const len=t.type==='movie'?(d.runtime?d.runtime+' Min.':''):(d.number_of_seasons?d.number_of_seasons+' Staffel'+(d.number_of_seasons>1?'n':''):'');
     const any=flat(p).length||p.rent||p.buy;
+    if(!t.title){Object.assign(t,norm(d,t.type),{g:(d.genres||[]).map(x=>x.id)});shown.set(uid(t),t)}
+    if(detailK!==uid(t))return;
     curTitle=d.title||d.name||t.title;
     si.innerHTML=`<button class="close">Schließen</button>
       <div class="dtop"><div class="poster">${t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="">`:esc(t.title)}</div>
       <div><h2>${esc(t.title)}</h2><p class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${len?' · '+esc(len):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}</p><p class="cm">${esc(g)}</p>
-      <div class="row" id="seenBtns"></div></div></div>
+      <div class="row" id="seenBtns"></div><p class="hint"><button id="copyLink" class="chip">🔗 Link zu diesem Titel kopieren</button> <span id="copyStat"></span></p></div></div>
       <p>${esc(d.overview||'Keine deutsche Beschreibung vorhanden.')}</p>
       ${cast.length||dir.length?`<div class="chips">${dir.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}">Regie: ${esc(x.name)}</button>`).join('')}${cast.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}" title="${esc(x.character||'')}">${esc(x.name)}</button>`).join('')}</div>`:''}
       <div class="prov">${pvHtml(p.flatrate,'Im Abo')}${pvHtml([...(p.free||[]),...(p.ads||[])],'Kostenlos')}${pvHtml(p.rent,'Leihen')}${pvHtml(p.buy,'Kaufen')}
@@ -448,6 +452,7 @@ async function openDetail(t){
       ${p.link?`<p class="hint"><a href="${esc(p.link)}" target="_blank" rel="noopener">Alle Angebote bei TMDB/JustWatch ansehen</a></p>`:''}</div>
       <h3 class="simh">Ähnliche Titel</h3><div id="sim"><p class="hint">Lade ähnliche Titel …</p></div>`;
     seenButtons(t);similar(t);
+    $('#copyLink').onclick=async()=>{const u=location.origin+location.pathname+'#titel/'+t.type+'/'+t.id;try{await navigator.clipboard.writeText(u);$('#copyStat').textContent='Kopiert.'}catch{$('#copyStat').textContent=u}};
     if(TV)$('#seenBtns button')?.focus();
   }catch(err){si.innerHTML=`<button class="close">Schließen</button><p>${esc(err.message)}</p>`}
 }
@@ -506,7 +511,7 @@ async function renderWatch(){
   const el=$('#watchList'),my=++watchReq;
   if(!watch.length){el.innerHTML='<div class="empty">Noch nichts gemerkt. Tippe bei einem Titel auf „＋ Merken“.</div>';navWatch(0);return}
   watch.forEach(t=>shown.set(uid(t),t));
-  el.innerHTML=`<p class="hint">${watch.length} Titel gemerkt.</p><div class="seen">${watch.map(t=>`<div class="si">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}<div><strong>${esc(t.title)}</strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.added?' · gemerkt am '+esc(t.added):''}</div><div class="cm" data-av="${esc(uid(t))}">${key?'Prüfe Verfügbarkeit …':''}</div></div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-ws="${esc(uid(t))}">Gesehen</button><button data-wd="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
+  el.innerHTML=`<p class="hint">${watch.length} Titel gemerkt.</p><div class="seen">${watch.map(t=>`<div class="si"><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}" aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}">${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.added?' · gemerkt am '+esc(t.added):''}</div><div class="cm" data-av="${esc(uid(t))}">${key?'Prüfe Verfügbarkeit …':''}</div></div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-ws="${esc(uid(t))}">Gesehen</button><button data-wd="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
   if(!key||!$('#v-merkliste').classList.contains('on'))return;
   const res=await Promise.all(watch.map(async t=>({t,f:flat(await providers(t))})));
   if(my!==watchReq)return;
@@ -525,7 +530,8 @@ async function renderWatch(){
   navWatch(0);
 }
 $('#watchList').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
+  const b=e.target.closest('button,a[data-o]');if(!b)return;
+  if(b.tagName==='A'){e.preventDefault();return openDetail(shown.get(b.dataset.o))}
   if(b.dataset.o)return openDetail(shown.get(b.dataset.o));
   const t=shown.get(b.dataset.ws||b.dataset.wd);if(!t)return;
   watch=watch.filter(x=>uid(x)!==uid(t));saveWatch();
@@ -545,10 +551,11 @@ function renderSeen(){
   const el=$('#seenList');
   if(!seen.length){el.innerHTML='<div class="empty">Noch nichts markiert. Suche einen Titel und tippe „Gesehen, gefiel mir“.</div>';return}
   seen.forEach(t=>shown.set(uid(t),t));
-  el.innerHTML=`<p class="hint">${seen.length} Titel, davon ${seen.filter(s=>s.liked!==false).length} gemocht.</p><div class="seen">${seen.map(t=>`<div class="si">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}<div><strong>${esc(t.title)}</strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''} · ${t.liked===false?'gefiel nicht':'gefiel'}${t.date?' · markiert am '+esc(t.date):''}</div></div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-t="${esc(uid(t))}">${t.liked===false?'Doch gemocht':'Nicht gemocht'}</button><button data-d="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
+  el.innerHTML=`<p class="hint">${seen.length} Titel, davon ${seen.filter(s=>s.liked!==false).length} gemocht.</p><div class="seen">${seen.map(t=>`<div class="si"><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}" aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}">${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''} · ${t.liked===false?'gefiel nicht':'gefiel'}${t.date?' · markiert am '+esc(t.date):''}</div></div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-t="${esc(uid(t))}">${t.liked===false?'Doch gemocht':'Nicht gemocht'}</button><button data-d="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
 }
 $('#seenList').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
+  const b=e.target.closest('button,a[data-o]');if(!b)return;
+  if(b.tagName==='A'){e.preventDefault();return openDetail(shown.get(b.dataset.o))}
   if(b.dataset.o)return openDetail(shown.get(b.dataset.o));
   if(b.dataset.t){const s=seen.find(x=>uid(x)===b.dataset.t);s.liked=s.liked===false}
   if(b.dataset.d)seen=seen.filter(x=>uid(x)!==b.dataset.d);
@@ -786,9 +793,20 @@ $('#ghOff').addEventListener('click',()=>{ghTok='';gistId='';synced=false;save('
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ghTok&&Date.now()-lastSync>30000)syncNow()});
 
 // Navigation
+let lastView='';
 function route(){
-  const v=(location.hash.slice(1))||(key?'entdecken':'einstellungen');
+  const h=location.hash.slice(1);
+  const m=h.match(/^titel\/(movie|tv)\/(\d+)$/);
+  if(m){
+    if(!lastView){lastView=key?'entdecken':'einstellungen';showView(lastView)}
+    if(key)openDetail(shown.get(m[1]+':'+m[2])||{type:m[1],id:+m[2]});else location.hash='einstellungen';
+    return;
+  }
+  showView(h||(key?'entdecken':'einstellungen'));
+}
+function showView(v){
   const ok=['entdecken','suche','empfehlungen','merkliste','gesehen','einstellungen'].includes(v)?v:'entdecken';
+  lastView=ok;closeSheet();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
   if(ok==='empfehlungen'&&key){if(recDirty)computeRecs();else loadGenres().then(renderRecs,()=>{})}
