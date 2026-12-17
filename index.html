@@ -6,7 +6,7 @@
 <title>Mein Filmportal</title>
 <meta name="description" content="Persönliches Film- und Serienportal: Titel suchen, Streaming-Anbieter in Deutschland sehen, gesehene Titel merken und Empfehlungen bekommen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
 // TV-Modus: LG webOS und andere Smart-TVs, oder ?tv=1 in der Adresse
 if(/Web0S|webOS|SmartTV|SMART-TV|Tizen|HbbTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search))document.documentElement.classList.add('tv');
@@ -17,11 +17,7 @@ if(/Web0S|webOS|SmartTV|SMART-TV|Tizen|HbbTV/i.test(navigator.userAgent)||/[?&]t
    PICTURE: die Plakatwand der Treffer bzw. Empfehlungen selbst
    COLOUR and TYPE: tiefes Kinorot-Schwarz, Leinwandweiß, Akzent Popcorn-Gelb; Oswald + Inter
    LAYOUT: schmale Kopfleiste mit Reitern, darunter Suchfeld und Plakatraster, Details als Seitenblatt */
-:root{color-scheme:light dark;--bg:#f6f1ea;--panel:#fffdf9;--ink:#1d1215;--mute:#6d5d60;--line:#e3d7cd;--red:#a3122a;--acc:#f4c430}
-/* ohne light-dark(): ältere Browser (z. B. LG webOS) verstehen nur Medienabfragen */
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#140b0d;--panel:#21131a;--ink:#f5ece4;--mute:#b9a6a3;--line:#3a2630;--red:#e0364f}}
-:root[data-theme=dark],html.tv{color-scheme:dark;--bg:#140b0d;--panel:#21131a;--ink:#f5ece4;--mute:#b9a6a3;--line:#3a2630;--red:#e0364f}
-:root[data-theme=light]{color-scheme:light}
+:root{color-scheme:dark;--bg:#0a0a12;--panel:rgb(255 255 255/.045);--panel2:rgb(255 255 255/.08);--ink:#f3f2f8;--mute:#a3a1b8;--line:rgb(255 255 255/.09);--red:#ff4d6d;--acc:#ffb547;--grad:linear-gradient(135deg,#ff4d6d,#ff8a3d 60%,#ffb547);--glass:rgb(14 14 24/.72)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
@@ -123,6 +119,86 @@ html.tv .dtop{grid-template-columns:220px minmax(0,1fr)}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:24px}
 footer a{color:inherit}
 @media(max-width:600px){.dtop{grid-template-columns:100px minmax(0,1fr)}.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}.si{grid-template-columns:48px minmax(0,1fr)}.si .acts{grid-column:1/-1;justify-content:flex-start}}
+/* ===== Design 2: dunkles Streaming-Design mit Glas und Verlauf ===== */
+body{background:var(--bg);font-family:Inter,system-ui,sans-serif;background-image:radial-gradient(900px 500px at 10% -10%,rgb(124 58 237/.28),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgb(255 77 109/.18),transparent 60%);background-attachment:fixed;min-height:100vh}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:700;letter-spacing:-.01em}
+header{position:sticky;top:0;z-index:8;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
+header h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+header h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{margin:0;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px}
+nav a{border-radius:999px;padding:8px 16px;color:var(--mute);font-weight:600;transition:color .15s,background .15s}
+nav a:hover{color:var(--ink)}
+nav a.on{background:var(--grad);color:#1a0a10;box-shadow:0 6px 20px rgb(255 77 109/.35)}
+main{padding-top:28px}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+select option{background:#16161f;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:rgb(255 138 61/.6);outline:none;box-shadow:0 0 0 3px rgb(255 138 61/.2)}
+button{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);transition:background .15s,border-color .15s,transform .1s}
+button:hover{background:var(--panel2);border-color:rgb(255 255 255/.16)}
+button:active{transform:scale(.97)}
+button.pri{background:var(--grad);border:0;color:#1a0a10;box-shadow:0 8px 24px rgb(255 77 109/.3)}
+button.pri:hover{filter:brightness(1.08)}
+button.on{background:var(--grad);border-color:transparent;color:#1a0a10}
+.seg{border-radius:12px;background:var(--panel);border-color:var(--line);padding:3px;gap:3px}
+.seg button{border-radius:9px;border:0;background:none;min-height:38px}
+.seg button.on{background:var(--grad)}
+.chip{background:var(--panel);border:1px solid var(--line)}
+.chip.on{background:var(--grad);border-color:transparent;color:#1a0a10}
+.chip.on .cm{color:#3a1520}
+.hint{color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel2);font-size:13px;margin-right:4px;vertical-align:-6px}
+.dhead h2{font-size:30px}
+.grid{gap:22px}
+.poster{border-radius:16px;background:linear-gradient(160deg,#3b1d5e,#1a0f24);box-shadow:0 10px 30px rgb(0 0 0/.45);font-family:Outfit,sans-serif;transition:transform .2s,box-shadow .2s}
+.poster::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(255 255 255/.08);pointer-events:none}
+.card:hover .poster,.cw:hover .poster{transform:translateY(-4px);box-shadow:0 16px 40px rgb(0 0 0/.55),0 0 0 1px rgb(255 138 61/.35)}
+.ct{font-weight:600;margin-top:10px}
+.cm{color:var(--mute)}
+.badge{background:var(--grad);color:#1a0a10}
+.pick,.wb{position:absolute;right:10px;z-index:2;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1;background:rgb(10 10 18/.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgb(255 255 255/.14);color:#fff;opacity:.92}
+.pick{top:10px}.wb{top:54px}
+.pick:hover,.wb:hover{background:rgb(10 10 18/.85);opacity:1}
+.pick.on{background:var(--grad);border-color:transparent;color:#1a0a10;opacity:1}
+.wb.on{background:#fff;border-color:#fff;color:#1a0a10;opacity:1}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 24px}
+.box a,.hint a,a{color:#ff9a6b}
+.empty{border:1px dashed rgb(255 255 255/.14);border-radius:18px;background:rgb(255 255 255/.02)}
+.si{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.si img,.si .ph{border-radius:10px;background:#2a1a3a}
+#sug{background:#14141d;border-color:var(--line);border-radius:14px}
+#sug li.act,#sug li:hover{background:var(--panel2)}
+#sug mark{color:#ff9a6b}
+#sug img,#sug .ph{background:#2a1a3a}
+.pv{background:var(--panel);border-color:var(--line);border-radius:12px}
+a.pv:hover{border-color:rgb(255 138 61/.6)}
+.pv.mine{border-color:transparent;box-shadow:0 0 0 2px #ff8a3d}
+.provpick label{border-color:var(--line);border-radius:12px;background:var(--panel)}
+.avl{color:#7ee2a8}
+.new{background:var(--grad);color:#1a0a10}
+/* Spotlight */
+.hero{position:relative;border-radius:24px;overflow:hidden;min-height:340px;background:#1a1024 center/cover no-repeat;display:flex;align-items:flex-end;margin-bottom:26px;box-shadow:0 20px 60px rgb(0 0 0/.5)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(10 10 18/.95) 0%,rgb(10 10 18/.75) 38%,rgb(10 10 18/.1) 75%),linear-gradient(0deg,rgb(10 10 18/.8),transparent 50%)}
+.hero-in{position:relative;padding:30px 34px;max-width:620px}
+.hero h2{font-size:clamp(28px,4vw,44px);font-weight:800;margin:6px 0 6px}
+.hero .ov{margin:10px 0 16px;color:#d8d6e6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* Detailblatt */
+#sheet{background:rgb(5 5 10/.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#sheetIn{background:#0f0f18;border-left:1px solid var(--line);padding:22px 26px}
+.close{position:sticky;top:0;float:right;z-index:3;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;font-size:18px;background:rgb(10 10 18/.7);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.dhero{height:260px;margin:-22px -26px 0;background:center/cover no-repeat;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.dtop.up{margin-top:-110px;position:relative}
+.dtop h2{font-size:clamp(26px,4vw,38px);font-weight:800}
+.simh{font-size:20px}
+footer{border-top:1px solid var(--line);margin-top:40px}
+footer a{color:inherit}
+@media(max-width:700px){header{gap:10px}nav{width:100%;overflow-x:auto}.hero{min-height:300px}.hero-in{padding:22px}.hero::before{background:linear-gradient(0deg,rgb(10 10 18/.95) 10%,rgb(10 10 18/.55) 60%,rgb(10 10 18/.2))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* TV */
+html.tv header{padding:18px 48px;position:static}
+html.tv .pick,html.tv .wb{width:52px;height:52px;font-size:22px}html.tv .wb{top:70px}
+html.tv .hero{min-height:420px}
 </style>
 </head>
 <body>
@@ -139,6 +215,7 @@ footer a{color:inherit}
 </header>
 <main>
   <section class="view" id="v-entdecken">
+    <div id="hero"></div>
     <div class="row">
       <div class="seg" role="group" aria-label="Art"><button id="dMovie">Filme</button><button id="dTv">Serien</button></div>
       <select id="dSort" aria-label="Sortierung"><option value="mix">Bunt gemischt</option><option value="pop">Beliebt</option><option value="top">Am besten bewertet</option><option value="new">Neu erschienen</option></select>
@@ -152,7 +229,7 @@ footer a{color:inherit}
     </div>
     <p class="hint" id="dFskHint" hidden>Altersfreigaben (FSK) gibt es bei TMDB nur für Filme, für Serien wird dieser Filter nicht angewendet.</p>
     <div class="chips" id="dGen" aria-label="Rubriken"></div>
-    <p class="hint">Wähle eine oder mehrere Rubriken. Tippe bei Titeln, die dir gefallen, auf „Auswählen“: daraus entstehen deine Empfehlungen. <span id="dPicked"></span></p>
+    <p class="hint legend"><span><b class="ic">♡</b> gesehen und gemocht: daraus entstehen deine Empfehlungen</span><span><b class="ic">＋</b> auf die Merkliste</span> <span id="dPicked"></span></p>
     <div class="dhead"><h2 id="dTitle">Bunt gemischt</h2><button id="dShuffle">🔀 Neu mischen</button></div>
     <div id="dres"></div>
     <button class="more" id="dMore" hidden>Mehr laden</button>
@@ -263,7 +340,8 @@ async function tmdb(path,params={},signal){
   if(!r.ok)throw new Error('TMDB antwortet mit Fehler '+r.status+'.');
   return r.json();
 }
-const norm=(x,type)=>({id:x.id,type:type||x.media_type,title:x.title||x.name||'Ohne Titel',year:(x.release_date||x.first_air_date||'').slice(0,4),poster:x.poster_path||'',vote:x.vote_average||0,g:x.genre_ids||[]});
+const norm=(x,type)=>({id:x.id,type:type||x.media_type,title:x.title||x.name||'Ohne Titel',year:(x.release_date||x.first_air_date||'').slice(0,4),poster:x.poster_path||'',bd:x.backdrop_path||'',vote:x.vote_average||0,g:x.genre_ids||[]});
+const ovs=new Map();
 const tlabel=t=>t.type==='tv'?'Serie':t.type==='person'?'Person'+(t.known?' · '+t.known:''):'Film';
 // Personen (Darsteller, Regie)
 const normP=x=>({id:x.id,type:'person',title:x.name||'Ohne Namen',poster:x.profile_path||'',known:(x.known_for||[]).map(k=>k.title||k.name).filter(Boolean).slice(0,2).join(', ')});
@@ -300,8 +378,8 @@ function card(t,extra=''){
 }
 let shown=new Map();
 const liked=t=>{const s=isSeen(t);return !!s&&s.liked!==false};
-const pickBtn=t=>`<button class="pick${liked(t)?' on':''}" data-p="${esc(uid(t))}" aria-pressed="${liked(t)}">${liked(t)?'♥ Ausgewählt':'♡ Auswählen'}</button>`;
-const watchBtn=t=>`<button class="wb${isWatch(t)?' on':''}" data-w="${esc(uid(t))}" aria-pressed="${isWatch(t)}" title="Merkliste">${isWatch(t)?'✓ Gemerkt':'＋ Merken'}</button>`;
+const pickBtn=t=>`<button class="pick${liked(t)?' on':''}" data-p="${esc(uid(t))}" aria-pressed="${liked(t)}" aria-label="Gesehen und gefällt mir" title="${liked(t)?'Gesehen und gemocht (nochmal tippen zum Entfernen)':'Gesehen und gefällt mir'}">${liked(t)?'♥':'♡'}</button>`;
+const watchBtn=t=>`<button class="wb${isWatch(t)?' on':''}" data-w="${esc(uid(t))}" aria-pressed="${isWatch(t)}" aria-label="Merkliste" title="${isWatch(t)?'Auf der Merkliste (nochmal tippen zum Entfernen)':'Auf die Merkliste'}">${isWatch(t)?'✓':'＋'}</button>`;
 function grid(el,list,extras={},opt={}){
   list.forEach(t=>shown.set(uid(t),t));
   const one=t=>opt.pick?`<div class="cw">${card(t,extras[uid(t)]||'')}${pickBtn(t)}${watchBtn(t)}</div>`:card(t,extras[uid(t)]||'');
@@ -431,7 +509,7 @@ const pvHtml=(arr,label)=>arr?.length?`<h3>${label}</h3><div class="plist">${arr
 let detailK='';
 async function openDetail(t){
   if(!t)return;const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;$('#sheet').classList.add('on');si.scrollTop=0;detailK=uid(t);
-  si.innerHTML='<button class="close">Schließen</button><p>Lade Details …</p>';
+  si.innerHTML='<button class="close" aria-label="Schließen">✕</button><p>Lade Details …</p>';
   try{
     const [d,p]=await Promise.all([tmdb(`/${t.type}/${t.id}`,{append_to_response:'credits'}),providers(t)]);
     const cast=(d.credits?.cast||[]).slice(0,10),dir=(d.credits?.crew||[]).filter(x=>x.job==='Director').slice(0,2);
@@ -441,8 +519,9 @@ async function openDetail(t){
     if(!t.title){Object.assign(t,norm(d,t.type),{g:(d.genres||[]).map(x=>x.id)});shown.set(uid(t),t)}
     if(detailK!==uid(t))return;
     curTitle=d.title||d.name||t.title;
-    si.innerHTML=`<button class="close">Schließen</button>
-      <div class="dtop"><div class="poster">${t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="">`:esc(t.title)}</div>
+    si.innerHTML=`<button class="close" aria-label="Schließen">✕</button>
+      ${d.backdrop_path?`<div class="dhero" style="background-image:url('${IMG}w1280${esc(d.backdrop_path)}')"></div>`:''}
+      <div class="dtop${d.backdrop_path?' up':''}"><div class="poster">${t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="">`:esc(t.title)}</div>
       <div><h2>${esc(t.title)}</h2><p class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${len?' · '+esc(len):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}</p><p class="cm">${esc(g)}</p>
       <div class="row" id="seenBtns"></div><p class="hint"><button id="copyLink" class="chip">🔗 Link zu diesem Titel kopieren</button> <span id="copyStat"></span></p></div></div>
       <p>${esc(d.overview||'Keine deutsche Beschreibung vorhanden.')}</p>
@@ -454,7 +533,7 @@ async function openDetail(t){
     seenButtons(t);similar(t);
     $('#copyLink').onclick=async()=>{const u=location.origin+location.pathname+'#titel/'+t.type+'/'+t.id;try{await navigator.clipboard.writeText(u);$('#copyStat').textContent='Kopiert.'}catch{$('#copyStat').textContent=u}};
     if(TV)$('#seenBtns button')?.focus();
-  }catch(err){si.innerHTML=`<button class="close">Schließen</button><p>${esc(err.message)}</p>`}
+  }catch(err){si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><p>${esc(err.message)}</p>`}
 }
 // Ähnliche Titel im Detailblatt (TMDB-Empfehlungen, sonst „ähnlich“)
 async function similar(t){
@@ -678,9 +757,24 @@ async function loadDiscover(reset=true){
     if(mix)shuffle(d.results);
     const have=new Set(dList.map(uid));
     dList.push(...d.results.map(x=>norm(x,dType)).filter(t=>!have.has(uid(t))));
+    d.results.forEach(x=>x.overview&&ovs.set(dType+':'+x.id,x.overview));
     grid(el,dList,{},{pick:true});
+    if(reset)renderHero();
     $('#dMore').hidden=mix?!dOrder.length:dCur>=dPages;
   }catch(err){if(my===dReq)msg(el,err.message)}
+}
+// Spotlight: ein zufälliger Titel mit Szenenbild
+let heroT=null;
+function renderHero(){
+  const c=dList.filter(t=>t.bd&&!liked(t));heroT=c.length?c[Math.floor(Math.random()*Math.min(c.length,10))]:null;
+  const t=heroT;if(!t){$('#hero').innerHTML='';return}
+  $('#hero').innerHTML=`<div class="hero" style="background-image:url('${IMG}w1280${esc(t.bd)}')"><div class="hero-in">
+    <span class="kicker">Tipp für dich</span><h2>${esc(t.title)}</h2>
+    <p class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}${gNames(t).length?' · '+esc(gNames(t).slice(0,3).join(', ')):''}</p>
+    ${ovs.get(uid(t))?`<p class="ov">${esc(ovs.get(uid(t)))}</p>`:''}
+    <div class="row"><button class="pri" id="heroOpen">Details und Anbieter</button><button id="heroWatch">${isWatch(t)?'✓ Auf der Merkliste':'＋ Merkliste'}</button></div></div></div>`;
+  $('#heroOpen').onclick=()=>openDetail(t);
+  $('#heroWatch').onclick=()=>{toggleWatch(t);$('#heroWatch').textContent=isWatch(t)?'✓ Auf der Merkliste':'＋ Merkliste'};
 }
 function updPicked(){const n=seen.filter(s=>s.liked!==false).length;$('#dPicked').innerHTML=n?`Ausgewählt: ${n}. <a href="#empfehlungen">Zu den Empfehlungen</a>`:''}
 $('#dGen').addEventListener('click',e=>{

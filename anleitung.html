@@ -6,24 +6,24 @@
 <title>Mein Filmportal – Anleitung zum Einrichten</title>
 <meta name="description" content="So richtest du Mein Filmportal in wenigen Minuten mit deinem eigenen kostenlosen TMDB-Schlüssel ein.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#f6f1ea;--panel:#fffdf9;--ink:#1d1215;--mute:#6d5d60;--line:#e3d7cd;--red:#a3122a;--acc:#f4c430}
-@media(prefers-color-scheme:dark){:root{--bg:#140b0d;--panel:#21131a;--ink:#f5ece4;--mute:#b9a6a3;--line:#3a2630;--red:#e0364f}}
+:root{color-scheme:dark;--bg:#0a0a12;--panel:rgb(255 255 255/.045);--ink:#f3f2f8;--mute:#a3a1b8;--line:rgb(255 255 255/.09);--red:#ff9a6b;--acc:#ffb547;--grad:linear-gradient(135deg,#ff4d6d,#ff8a3d 60%,#ffb547)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
-h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.1;margin:0}
-header{background:#140b0d;color:#f5ece4;padding:22px max(5vw,16px);border-bottom:4px solid var(--red)}
-header h1{font-size:clamp(28px,5vw,42px)}header h1 span{color:var(--acc)}
-header p{margin:6px 0 0;color:#d9c9c3}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.01em;font-weight:700;line-height:1.1;margin:0}
+body{background-image:radial-gradient(900px 500px at 10% -10%,rgb(124 58 237/.28),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgb(255 77 109/.18),transparent 60%);background-attachment:fixed}
+header{background:rgb(14 14 24/.72);color:var(--ink);padding:22px max(5vw,16px);border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(28px,5vw,42px)}header h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:6px 0 0;color:var(--mute)}
 main{max-width:820px;margin:0 auto;padding:28px max(4vw,16px) 64px}
 a{color:var(--red);font-weight:600}
-.cta{display:inline-block;background:var(--red);color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;margin-top:10px}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:18px}
+.cta{display:inline-block;background:var(--grad);color:#1a0a10;text-decoration:none;padding:12px 20px;border-radius:10px;margin-top:10px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-top:18px}
 .box h2{font-size:24px;margin-bottom:8px}
 ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
 ol.steps>li{counter-increment:s;position:relative;padding:18px 20px 18px 74px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:14px}
-ol.steps>li::before{content:counter(s);position:absolute;left:18px;top:16px;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#1d1215;font:700 22px/40px Oswald,sans-serif;text-align:center}
+ol.steps>li::before{content:counter(s);position:absolute;left:18px;top:16px;width:40px;height:40px;border-radius:50%;background:var(--grad);color:#1a0a10;font:800 20px/40px Outfit,sans-serif;text-align:center}
 ol.steps h3{font-size:22px;margin-bottom:4px}
 ol.steps p,ol.steps ul{margin:6px 0 0}
 .note{color:var(--mute);font-size:15px}
@@ -80,8 +80,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px}footer a{
       <h3>Loslegen</h3>
       <ul>
         <li><strong>Entdecken:</strong> Rubriken wählen, filtern nach Altersfreigabe, Zeitraum und Bewertung, „Neu mischen“ für neue Vorschläge.</li>
-        <li><strong>♡ Auswählen</strong> bei Titeln, die du gesehen hast und mochtest. Daraus entstehen deine <strong>Empfehlungen</strong>.</li>
-        <li><strong>＋ Merken</strong> für alles, was du noch sehen willst. Die <strong>Merkliste</strong> zeigt, was gerade bei deinen Diensten läuft.</li>
+        <li><strong>♡</strong> auf dem Plakat bei Titeln, die du gesehen hast und mochtest. Daraus entstehen deine <strong>Empfehlungen</strong>.</li>
+        <li><strong>＋</strong> auf dem Plakat für alles, was du noch sehen willst. Die <strong>Merkliste</strong> zeigt, was gerade bei deinen Diensten läuft.</li>
         <li><strong>Suche</strong> nach Titeln oder Personen, zum Beispiel „Meryl Streep“.</li>
       </ul>
     </li>
