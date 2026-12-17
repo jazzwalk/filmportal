@@ -87,6 +87,11 @@ a.pv{color:inherit;text-decoration:none;min-height:44px}a.pv:hover{border-color:
 .pick{position:absolute;top:8px;right:8px;z-index:2;min-height:36px;padding:0 10px;border-radius:99px;font-size:13px;background:rgb(20 11 13/.78);color:#fff;border-color:transparent}
 .pick.on{background:var(--acc);border-color:var(--acc);color:#1d1215}
 .more{display:block;margin:22px auto 0}
+.wb{position:absolute;top:50px;right:8px;z-index:2;min-height:36px;padding:0 10px;border-radius:99px;font-size:13px;background:rgb(20 11 13/.78);color:#fff;border-color:transparent}
+.wb.on{background:#fff;border-color:#fff;color:#1d1215}
+.avl{font-weight:600}.new{background:var(--acc);color:#1d1215;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;margin-left:6px}
+#sim .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-top:10px}
+.simh{font-size:22px;margin:26px 0 0}
 select:disabled{opacity:.5}
 .cw .badge{display:none}.hint a{color:var(--red);font-weight:600}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:24px}
@@ -101,6 +106,7 @@ footer a{color:inherit}
     <a href="#entdecken" data-v="entdecken">Entdecken</a>
     <a href="#suche" data-v="suche">Suche</a>
     <a href="#empfehlungen" data-v="empfehlungen">Empfehlungen</a>
+    <a href="#merkliste" data-v="merkliste" id="navWatch">Merkliste</a>
     <a href="#gesehen" data-v="gesehen">Gesehen</a>
     <a href="#einstellungen" data-v="einstellungen">Einstellungen</a>
   </nav>
@@ -109,7 +115,7 @@ footer a{color:inherit}
   <section class="view" id="v-entdecken">
     <div class="row">
       <div class="seg" role="group" aria-label="Art"><button id="dMovie">Filme</button><button id="dTv">Serien</button></div>
-      <select id="dSort" aria-label="Sortierung"><option value="pop">Beliebt</option><option value="top">Am besten bewertet</option><option value="new">Neu erschienen</option></select>
+      <select id="dSort" aria-label="Sortierung"><option value="mix">Bunt gemischt</option><option value="pop">Beliebt</option><option value="top">Am besten bewertet</option><option value="new">Neu erschienen</option></select>
       <label class="row" style="gap:6px"><input type="checkbox" id="dMine" style="min-height:0;width:20px;height:20px"> Nur bei meinen Anbietern</label>
     </div>
     <div class="row" style="margin-top:10px">
@@ -121,15 +127,15 @@ footer a{color:inherit}
     <p class="hint" id="dFskHint" hidden>Altersfreigaben (FSK) gibt es bei TMDB nur für Filme, für Serien wird dieser Filter nicht angewendet.</p>
     <div class="chips" id="dGen" aria-label="Rubriken"></div>
     <p class="hint">Wähle eine oder mehrere Rubriken. Tippe bei Titeln, die dir gefallen, auf „Auswählen“: daraus entstehen deine Empfehlungen. <span id="dPicked"></span></p>
-    <div class="dhead"><h2 id="dTitle">Beliebt</h2></div>
+    <div class="dhead"><h2 id="dTitle">Bunt gemischt</h2><button id="dShuffle">🔀 Neu mischen</button></div>
     <div id="dres"></div>
     <button class="more" id="dMore" hidden>Mehr laden</button>
   </section>
 
   <section class="view" id="v-suche">
     <form id="sform" class="row">
-      <div class="ac"><input type="search" id="q" placeholder="Film oder Serie suchen, z. B. Dune" autocomplete="off" aria-label="Suchbegriff" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug"><ul id="sug" role="listbox" hidden></ul></div>
-      <select id="qtype" aria-label="Art"><option value="multi">Filme und Serien</option><option value="movie">Nur Filme</option><option value="tv">Nur Serien</option></select>
+      <div class="ac"><input type="search" id="q" placeholder="Film, Serie oder Person suchen, z. B. Dune oder Meryl Streep" autocomplete="off" aria-label="Suchbegriff" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug"><ul id="sug" role="listbox" hidden></ul></div>
+      <select id="qtype" aria-label="Art"><option value="multi">Filme und Serien</option><option value="movie">Nur Filme</option><option value="tv">Nur Serien</option><option value="person">Darsteller und Regie</option></select>
       <button class="pri">Suchen</button>
     </form>
     <p class="hint">Tippe auf ein Plakat, um zu sehen, wo der Titel in Deutschland läuft.</p>
@@ -139,11 +145,17 @@ footer a{color:inherit}
   <section class="view" id="v-empfehlungen">
     <div class="row">
       <button class="pri" id="recBtn">Empfehlungen neu berechnen</button>
+      <button id="recShuffle">🔀 Neu mischen</button>
       <label class="row" style="gap:6px"><input type="checkbox" id="onlyMine" style="min-height:0;width:20px;height:20px"> Nur bei meinen Anbietern</label>
     </div>
     <div class="chips" id="rGen" aria-label="Nach Rubrik filtern"></div>
     <p class="hint">Grundlage sind deine gesehenen Titel, die du nicht mit „Gefiel mir nicht“ markiert hast. Häufig gemeinsam empfohlene Titel stehen oben.</p>
     <div id="rres"></div>
+  </section>
+
+  <section class="view" id="v-merkliste">
+    <p class="hint">Titel, die du noch sehen willst. Was gerade bei deinen Diensten läuft, steht oben. „Neu verfügbar“ heißt: seit deinem letzten Blick auf die Merkliste neu bei einem deiner Dienste.</p>
+    <div id="watchList"></div>
   </section>
 
   <section class="view" id="v-gesehen">
@@ -173,6 +185,16 @@ footer a{color:inherit}
       <div class="row" style="margin-top:10px"><button id="bExp">Liste anzeigen und kopieren</button><button id="bImp">Eingefügte Liste übernehmen</button></div>
       <p class="hint" id="bstat"></p>
     </div>
+    <div class="box">
+      <h2>Geräte-Sync</h2>
+      <p>Gleicht Gesehen, Merkliste und deine Dienste automatisch zwischen deinen Geräten ab. Die Daten liegen in einem geheimen Gist in deinem GitHub-Konto (nicht öffentlich gelistet, aber für jeden mit dem Link lesbar). Dafür brauchst du einen GitHub-Token, der nur Gists darf: <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Filmportal-Sync" target="_blank" rel="noopener">Token bei GitHub anlegen</a> (nur „gist“ angehakt), kopieren und hier einfügen. Auf jedem Gerät denselben Token eintragen.</p>
+      <form id="ghform" class="row">
+        <input type="password" id="ghtok" placeholder="GitHub-Token" style="flex:1 1 280px" autocomplete="off">
+        <button class="pri">Verbinden</button>
+      </form>
+      <div class="row" style="margin-top:10px"><button id="ghSync">Jetzt synchronisieren</button><button id="ghOff">Trennen</button></div>
+      <p class="hint" id="ghstat">Nicht verbunden. Der Token bleibt nur in diesem Browser gespeichert.</p>
+    </div>
   </section>
 </main>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div id="sheetIn"></div></div>
@@ -185,10 +207,12 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let key=load('fp_key',''), seen=load('fp_seen',[]), mine=load('fp_mine',[]), allProv=[];
+let key=load('fp_key',''), seen=load('fp_seen',[]), mine=load('fp_mine',[]), watch=load('fp_watch',[]), allProv=[];
 const provCache=new Map();
 const uid=t=>t.type+':'+t.id;
 const isSeen=t=>seen.find(s=>uid(s)===uid(t));
+const isWatch=t=>watch.some(s=>uid(s)===uid(t));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 async function tmdb(path,params={},signal){
   if(!key){location.hash='einstellungen';throw new Error('Bitte zuerst den TMDB-Schlüssel eintragen.')}
@@ -203,7 +227,27 @@ async function tmdb(path,params={},signal){
   return r.json();
 }
 const norm=(x,type)=>({id:x.id,type:type||x.media_type,title:x.title||x.name||'Ohne Titel',year:(x.release_date||x.first_air_date||'').slice(0,4),poster:x.poster_path||'',vote:x.vote_average||0,g:x.genre_ids||[]});
-const tlabel=t=>t.type==='tv'?'Serie':'Film';
+const tlabel=t=>t.type==='tv'?'Serie':t.type==='person'?'Person'+(t.known?' · '+t.known:''):'Film';
+// Personen (Darsteller, Regie)
+const normP=x=>({id:x.id,type:'person',title:x.name||'Ohne Namen',poster:x.profile_path||'',known:(x.known_for||[]).map(k=>k.title||k.name).filter(Boolean).slice(0,2).join(', ')});
+const personGrid=ps=>`<div class="grid">${ps.map(p=>`<button class="card" data-person="${p.id}" data-pname="${esc(p.title)}"><div class="poster">${p.poster?`<img src="${IMG}w342${esc(p.poster)}" alt="" loading="lazy">`:esc(p.title)}</div><div class="ct">${esc(p.title)}</div><div class="cm">${esc(p.known)}</div></button>`).join('')}</div>`;
+const personChips=ps=>`<h3 class="simh">Personen</h3><div class="chips">${ps.map(p=>`<button class="chip" data-person="${p.id}" data-pname="${esc(p.title)}">${esc(p.title)}</button>`).join('')}</div><h3 class="simh">Filme und Serien</h3>`;
+async function showPerson(id,name){
+  closeSheet();if(location.hash!=='#suche')location.hash='suche';
+  const el=$('#sres');msg(el,`Lade Filme und Serien mit ${name} …`);
+  try{
+    const d=await tmdb(`/person/${id}/combined_credits`);
+    const m=new Map();
+    const add=(x,role)=>{if(x.media_type!=='movie'&&x.media_type!=='tv')return;if(/^(self|himself|herself|selbst)/i.test(x.character||''))return;const t=norm(x);const o=m.get(uid(t));if(o){if(role&&!o.role.includes(role))o.role.push(role)}else m.set(uid(t),{t,role:role?[role]:[],pop:x.popularity||0})};
+    (d.cast||[]).forEach(x=>add(x,x.character?'als '+x.character:''));
+    (d.crew||[]).filter(x=>x.job==='Director').forEach(x=>add(x,'Regie'));
+    const list=[...m.values()].sort((a,b)=>b.pop-a.pop).slice(0,60);
+    const ex={};list.forEach(o=>{if(o.role.length)ex[uid(o.t)]=`<div class="cm">${esc(o.role.join(', '))}</div>`});
+    grid(el,list.map(o=>o.t),ex,{pick:true});
+    el.insertAdjacentHTML('afterbegin',`<div class="dhead"><h2>Mit ${esc(name)}</h2><span class="cm">${m.size} Titel${m.size>60?', die 60 bekanntesten':''}</span></div>`);
+  }catch(err){msg(el,err.message)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-person]');if(b){e.stopPropagation();showPerson(+b.dataset.person,b.dataset.pname)}},true);
 
 async function providers(t){
   const k=uid(t);
@@ -220,9 +264,10 @@ function card(t,extra=''){
 let shown=new Map();
 const liked=t=>{const s=isSeen(t);return !!s&&s.liked!==false};
 const pickBtn=t=>`<button class="pick${liked(t)?' on':''}" data-p="${esc(uid(t))}" aria-pressed="${liked(t)}">${liked(t)?'♥ Ausgewählt':'♡ Auswählen'}</button>`;
+const watchBtn=t=>`<button class="wb${isWatch(t)?' on':''}" data-w="${esc(uid(t))}" aria-pressed="${isWatch(t)}" title="Merkliste">${isWatch(t)?'✓ Gemerkt':'＋ Merken'}</button>`;
 function grid(el,list,extras={},opt={}){
   list.forEach(t=>shown.set(uid(t),t));
-  const one=t=>opt.pick?`<div class="cw">${card(t,extras[uid(t)]||'')}${pickBtn(t)}</div>`:card(t,extras[uid(t)]||'');
+  const one=t=>opt.pick?`<div class="cw">${card(t,extras[uid(t)]||'')}${pickBtn(t)}${watchBtn(t)}</div>`:card(t,extras[uid(t)]||'');
   el.innerHTML=list.length?`<div class="grid">${list.map(one).join('')}</div>`:'<div class="empty">Keine Treffer.</div>';
   list.forEach(async t=>{
     const p=await providers(t), f=flat(p);
@@ -238,8 +283,12 @@ $('#sform').addEventListener('submit',async e=>{
   const el=$('#sres');msg(el,'Suche läuft …');
   try{
     const d=await tmdb('/search/'+ty,{query:q,include_adult:'false'});
+    save('fp_lastq',{q,ty});
+    if(ty==='person'){const ps=d.results.map(normP);el.innerHTML=ps.length?personGrid(ps):'<div class="empty">Keine Personen gefunden.</div>';return}
     const list=d.results.filter(x=>ty!=='multi'||x.media_type==='movie'||x.media_type==='tv').map(x=>norm(x,ty==='multi'?null:ty));
-    save('fp_lastq',{q,ty});grid(el,list);
+    const ps=ty==='multi'?d.results.filter(x=>x.media_type==='person').slice(0,8).map(normP):[];
+    if(!list.length&&ps.length){el.innerHTML=personGrid(ps);return}
+    grid(el,list,{},{pick:true});if(ps.length)el.insertAdjacentHTML('afterbegin',personChips(ps));
   }catch(err){msg(el,err.message)}
 });
 
@@ -260,11 +309,11 @@ qIn.addEventListener('input',()=>{
     sugCtl?.abort();sugCtl=new AbortController();const ty=$('#qtype').value;
     try{const d=await tmdb('/search/'+ty,{query:q,include_adult:'false'},sugCtl.signal);
       if(qIn.value.trim()!==q)return;
-      sugList=d.results.filter(x=>ty!=='multi'||x.media_type==='movie'||x.media_type==='tv').slice(0,8).map(x=>norm(x,ty==='multi'?null:ty));
+      sugList=d.results.filter(x=>ty!=='multi'||['movie','tv','person'].includes(x.media_type)).slice(0,8).map(x=>ty==='person'||x.media_type==='person'?normP(x):norm(x,ty==='multi'?null:ty));
       sugAct=-1;drawSug(q)}catch{}
   },250);
 });
-function pickSug(i){const t=sugList[i];if(!t)return;hideSug();shown.set(uid(t),t);qIn.value=t.title;openDetail(t)}
+function pickSug(i){const t=sugList[i];if(!t)return;hideSug();if(t.type==='person'){qIn.value=t.title;return showPerson(t.id,t.title)}shown.set(uid(t),t);qIn.value=t.title;openDetail(t)}
 qIn.addEventListener('keydown',e=>{
   if(sug.hidden)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=sugList.length;sugAct=e.key==='ArrowDown'?(sugAct+1)%n:(sugAct-1+n)%n;drawSug(qIn.value.trim())}
@@ -300,11 +349,13 @@ const LINKS=[
 const provLink=(name,title)=>{const q=encodeURIComponent(title);const m=LINKS.find(([r])=>r.test(name));return m?m[1](q):'https://www.justwatch.com/de/Suche?q='+q};
 let curTitle='';
 const pvHtml=(arr,label)=>arr?.length?`<h3>${label}</h3><div class="plist">${arr.map(x=>`<a class="pv${mine.includes(x.provider_id)?' mine':''}" href="${esc(provLink(x.provider_name,curTitle))}" target="_blank" rel="noopener" title="Bei ${esc(x.provider_name)} öffnen"><img src="${IMG}w92${esc(x.logo_path)}" alt="">${esc(x.provider_name)} ↗</a>`).join('')}</div>`:'';
+let detailK='';
 async function openDetail(t){
-  if(!t)return;const si=$('#sheetIn');$('#sheet').classList.add('on');
+  if(!t)return;const si=$('#sheetIn');$('#sheet').classList.add('on');si.scrollTop=0;detailK=uid(t);
   si.innerHTML='<button class="close">Schließen</button><p>Lade Details …</p>';
   try{
-    const [d,p]=await Promise.all([tmdb(`/${t.type}/${t.id}`),providers(t)]);
+    const [d,p]=await Promise.all([tmdb(`/${t.type}/${t.id}`,{append_to_response:'credits'}),providers(t)]);
+    const cast=(d.credits?.cast||[]).slice(0,10),dir=(d.credits?.crew||[]).filter(x=>x.job==='Director').slice(0,2);
     const g=(d.genres||[]).map(x=>x.name).join(', ');
     const len=t.type==='movie'?(d.runtime?d.runtime+' Min.':''):(d.number_of_seasons?d.number_of_seasons+' Staffel'+(d.number_of_seasons>1?'n':''):'');
     const any=flat(p).length||p.rent||p.buy;
@@ -314,19 +365,34 @@ async function openDetail(t){
       <div><h2>${esc(t.title)}</h2><p class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${len?' · '+esc(len):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}</p><p class="cm">${esc(g)}</p>
       <div class="row" id="seenBtns"></div></div></div>
       <p>${esc(d.overview||'Keine deutsche Beschreibung vorhanden.')}</p>
+      ${cast.length||dir.length?`<div class="chips">${dir.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}">Regie: ${esc(x.name)}</button>`).join('')}${cast.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}" title="${esc(x.character||'')}">${esc(x.name)}</button>`).join('')}</div>`:''}
       <div class="prov">${pvHtml(p.flatrate,'Im Abo')}${pvHtml([...(p.free||[]),...(p.ads||[])],'Kostenlos')}${pvHtml(p.rent,'Leihen')}${pvHtml(p.buy,'Kaufen')}
       ${any?'':'<p class="empty">Derzeit bei keinem Streaming-Anbieter in Deutschland gelistet.</p>'}
-      ${p.link?`<p class="hint"><a href="${esc(p.link)}" target="_blank" rel="noopener">Alle Angebote bei TMDB/JustWatch ansehen</a></p>`:''}</div>`;
-    seenButtons(t);
+      ${p.link?`<p class="hint"><a href="${esc(p.link)}" target="_blank" rel="noopener">Alle Angebote bei TMDB/JustWatch ansehen</a></p>`:''}</div>
+      <h3 class="simh">Ähnliche Titel</h3><div id="sim"><p class="hint">Lade ähnliche Titel …</p></div>`;
+    seenButtons(t);similar(t);
   }catch(err){si.innerHTML=`<button class="close">Schließen</button><p>${esc(err.message)}</p>`}
+}
+// Ähnliche Titel im Detailblatt (TMDB-Empfehlungen, sonst „ähnlich“)
+async function similar(t){
+  const k=uid(t);
+  try{
+    let d=await tmdb(`/${t.type}/${t.id}/recommendations`);
+    if(!d.results?.length)d=await tmdb(`/${t.type}/${t.id}/similar`);
+    const list=(d.results||[]).slice(0,12).map(x=>norm(x,t.type));
+    if(detailK!==k||!$('#sim'))return;
+    list.length?grid($('#sim'),list,{},{pick:true}):msg($('#sim'),'Keine ähnlichen Titel gefunden.');
+  }catch(err){if(detailK===k&&$('#sim'))msg($('#sim'),err.message)}
 }
 function seenButtons(t){
   const box=$('#seenBtns');if(!box)return;const s=isSeen(t);
-  box.innerHTML=`<button class="${s&&s.liked!==false?'on':''}" data-a="like">${s?'Gesehen, gefiel mir':'Gesehen, gefiel mir'}</button><button class="${s&&s.liked===false?'on':''}" data-a="dislike">Gesehen, gefiel mir nicht</button>${s?'<button data-a="del">Nicht gesehen</button>':''}`;
+  box.innerHTML=`<button class="${s&&s.liked!==false?'on':''}" data-a="like">${s?'Gesehen, gefiel mir':'Gesehen, gefiel mir'}</button><button class="${s&&s.liked===false?'on':''}" data-a="dislike">Gesehen, gefiel mir nicht</button>${s?'<button data-a="del">Nicht gesehen</button>':''}<button class="${isWatch(t)?'on':''}" data-a="watch">${isWatch(t)?'✓ Auf der Merkliste':'＋ Merkliste'}</button>`;
   box.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
+    if(a==='watch'){toggleWatch(t);seenButtons(t);return}
+    if(a!=='del')unwatch(t);
     seen=seen.filter(x=>uid(x)!==uid(t));
     if(a!=='del')seen.unshift({...t,liked:a==='like',date:new Date().toLocaleDateString('de-DE')});
-    save('fp_seen',seen);recDirty=true;seenButtons(t);renderSeen();syncMarks(t);
+    save('fp_seen',seen);changed();recDirty=true;seenButtons(t);renderSeen();syncMarks(t);
   };
 }
 // Markierungen auf allen sichtbaren Plakaten nachziehen
@@ -334,15 +400,67 @@ function syncMarks(t){
   const k=CSS.escape(uid(t));
   document.querySelectorAll(`.card[data-k="${k}"] .poster`).forEach(p=>{p.querySelector('.badge')?.remove();if(isSeen(t))p.insertAdjacentHTML('afterbegin','<span class="badge">Gesehen</span>')});
   document.querySelectorAll(`.pick[data-p="${k}"]`).forEach(b=>b.outerHTML=pickBtn(t));
+  document.querySelectorAll(`.wb[data-w="${k}"]`).forEach(b=>b.outerHTML=watchBtn(t));
+  if(detailK===uid(t))seenButtons(t);
   updPicked();
 }
 // Schnellauswahl auf dem Plakat: als gesehen und gemocht merken (oder wieder entfernen)
 document.addEventListener('click',e=>{
   const b=e.target.closest('.pick');if(!b)return;const t=shown.get(b.dataset.p);if(!t)return;
-  const was=liked(t);seen=seen.filter(x=>uid(x)!==uid(t));
+  const was=liked(t);if(!was)unwatch(t);seen=seen.filter(x=>uid(x)!==uid(t));
   if(!was)seen.unshift({...t,liked:true,date:new Date().toLocaleDateString('de-DE')});
-  save('fp_seen',seen);recDirty=true;renderSeen();syncMarks(t);
+  save('fp_seen',seen);changed();recDirty=true;renderSeen();syncMarks(t);
 });
+
+// Merkliste
+function saveWatch(){save('fp_watch',watch);changed()}
+function unwatch(t){if(isWatch(t)){watch=watch.filter(x=>uid(x)!==uid(t));saveWatch();renderWatch()}}
+function toggleWatch(t){
+  if(isWatch(t))watch=watch.filter(x=>uid(x)!==uid(t));
+  else watch.unshift({...t,added:new Date().toLocaleDateString('de-DE')});
+  saveWatch();renderWatch();syncMarks(t);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.wb');if(!b)return;const t=shown.get(b.dataset.w);if(t)toggleWatch(t)});
+const navWatch=n=>{$('#navWatch').textContent='Merkliste'+(n?` · ${n} neu`:'')};
+const myIds=f=>f.filter(p=>mine.includes(p.provider_id)).map(p=>p.provider_id);
+let watchReq=0;
+async function renderWatch(){
+  const el=$('#watchList'),my=++watchReq;
+  if(!watch.length){el.innerHTML='<div class="empty">Noch nichts gemerkt. Tippe bei einem Titel auf „＋ Merken“.</div>';navWatch(0);return}
+  watch.forEach(t=>shown.set(uid(t),t));
+  el.innerHTML=`<p class="hint">${watch.length} Titel gemerkt.</p><div class="seen">${watch.map(t=>`<div class="si">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}<div><strong>${esc(t.title)}</strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.added?' · gemerkt am '+esc(t.added):''}</div><div class="cm" data-av="${esc(uid(t))}">${key?'Prüfe Verfügbarkeit …':''}</div></div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-ws="${esc(uid(t))}">Gesehen</button><button data-wd="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
+  if(!key||!$('#v-merkliste').classList.contains('on'))return;
+  const res=await Promise.all(watch.map(async t=>({t,f:flat(await providers(t))})));
+  if(my!==watchReq)return;
+  let dirty=false;const top=[];
+  res.forEach(({t,f})=>{
+    const box=el.querySelector(`[data-av="${CSS.escape(uid(t))}"]`);if(!box)return;
+    const ids=myIds(f),neu=Array.isArray(t.avail)?ids.filter(id=>!t.avail.includes(id)):[];
+    const names=ids=>f.filter(p=>ids.includes(p.provider_id)).map(p=>esc(p.provider_name)).join(', ');
+    box.innerHTML=ids.length?`<span class="avl">✓ Bei dir: ${names(ids)}</span>${neu.length?'<span class="new">Neu verfügbar</span>':''}`
+      :f.length?`Im Abo bei: ${f.slice(0,3).map(p=>esc(p.provider_name)).join(', ')}`:'Derzeit nicht im Abo verfügbar';
+    if(ids.length)top.push(box.closest('.si'));
+    if(JSON.stringify(t.avail)!==JSON.stringify(ids)){t.avail=ids;dirty=true}
+  });
+  top.reverse().forEach(r=>r.parentNode.prepend(r));
+  if(dirty)save('fp_watch',watch);
+  navWatch(0);
+}
+$('#watchList').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.o)return openDetail(shown.get(b.dataset.o));
+  const t=shown.get(b.dataset.ws||b.dataset.wd);if(!t)return;
+  watch=watch.filter(x=>uid(x)!==uid(t));saveWatch();
+  if(b.dataset.ws){seen=seen.filter(x=>uid(x)!==uid(t));seen.unshift({...t,liked:true,date:new Date().toLocaleDateString('de-DE')});save('fp_seen',seen);changed();recDirty=true;renderSeen()}
+  renderWatch();syncMarks(t);
+});
+// Beim Start prüfen, ob gemerkte Titel neu bei meinen Diensten sind (nur Hinweis im Reiter)
+async function checkWatchNew(){
+  if(!key||!mine.length||!watch.length)return;
+  let n=0;
+  await Promise.all(watch.slice(0,40).map(async t=>{if(!Array.isArray(t.avail))return;if(myIds(flat(await providers(t))).some(id=>!t.avail.includes(id)))n++}));
+  if(!$('#v-merkliste').classList.contains('on'))navWatch(n);
+}
 
 // Gesehen
 function renderSeen(){
@@ -356,7 +474,7 @@ $('#seenList').addEventListener('click',e=>{
   if(b.dataset.o)return openDetail(shown.get(b.dataset.o));
   if(b.dataset.t){const s=seen.find(x=>uid(x)===b.dataset.t);s.liked=s.liked===false}
   if(b.dataset.d)seen=seen.filter(x=>uid(x)!==b.dataset.d);
-  save('fp_seen',seen);recDirty=true;const t=shown.get(b.dataset.t||b.dataset.d);renderSeen();if(t)syncMarks(t);
+  save('fp_seen',seen);changed();recDirty=true;const t=shown.get(b.dataset.t||b.dataset.d);renderSeen();if(t)syncMarks(t);
 });
 
 // Empfehlungen
@@ -376,6 +494,7 @@ async function computeRecs(){
       });
     }));
     recList=[...score.values()].sort((a,b)=>b.s-a.s||b.t.vote-a.t.vote).slice(0,120);
+    mixRecs();
     recList.forEach(o=>recWhy[uid(o.t)]=`<div class="cm">weil du ${o.from.map(esc).join(' und ')} mochtest</div>`);
     recDirty=false;await loadGenres().catch(()=>{});await renderRecs();
   }catch(err){msg(el,err.message)}
@@ -394,6 +513,9 @@ $('#rGen').addEventListener('click',e=>{
   rSel=n?(rSel.includes(n)?rSel.filter(x=>x!==n):[...rSel,n]):[];
   save('fp_rgen',rSel);renderRecs();
 });
+// Zufall: Punktzahl mit Rauschen, damit starke Treffer meist oben bleiben, die Reihenfolge aber wechselt
+function mixRecs(){recList.forEach(o=>o.r=o.s*(0.6+Math.random()*0.8));recList.sort((a,b)=>b.r-a.r)}
+$('#recShuffle').addEventListener('click',()=>{if(!recList.length)return computeRecs();mixRecs();renderRecs()});
 async function renderRecs(){
   const el=$('#rres');renderRecChips();
   let list=recList.map(o=>o.t);
@@ -417,22 +539,23 @@ function loadGenres(){
     gMovie=m.genres||[];gTv=t.genres||[];[...gMovie,...gTv].forEach(g=>gName.set(g.id,g.name));
   }).catch(err=>{genresP=null;throw err});
 }
-let dType=load('fp_dtype','movie'),dSel=load('fp_dgen',[]),dPage=1,dPages=1,dList=[],dReq=0,dStarted=false;
-$('#dSort').value=load('fp_dsort','pop');$('#dMine').checked=!!load('fp_dmine',false);
+let dCur=1,dOrder=null,dType=load('fp_dtype','movie'),dSel=load('fp_dgen',[]),dPage=1,dPages=1,dList=[],dReq=0,dStarted=false;
+$('#dSort').value=load('fp_dsort','mix');$('#dMine').checked=!!load('fp_dmine',false);
 const dGenres=()=>dType==='movie'?gMovie:gTv;
 function renderDChips(){
   $('#dMovie').classList.toggle('on',dType==='movie');$('#dTv').classList.toggle('on',dType==='tv');
   $('#dMovie').setAttribute('aria-pressed',dType==='movie');$('#dTv').setAttribute('aria-pressed',dType==='tv');
   $('#dGen').innerHTML=`<button class="chip${dSel.length?'':' on'}" data-g="">Alle</button>`+dGenres().map(g=>`<button class="chip${dSel.includes(g.id)?' on':''}" data-g="${g.id}" aria-pressed="${dSel.includes(g.id)}">${esc(g.name)}</button>`).join('');
   const names=dSel.map(id=>gName.get(id)).filter(Boolean);
-  const sortName={pop:'Beliebt',top:'Am besten bewertet',new:'Neu erschienen'}[$('#dSort').value];
+  const sortName={mix:'Bunt gemischt',pop:'Beliebt',top:'Am besten bewertet',new:'Neu erschienen'}[$('#dSort').value];
   $('#dTitle').textContent=(names.length?names.join(' · '):sortName)+' – '+(dType==='movie'?'Filme':'Serien');
 }
 function dParams(){
-  const p={page:dPage,include_adult:'false',watch_region:'DE'};
+  const p={page:dCur,include_adult:'false',watch_region:'DE'};
   const today=new Date().toISOString().slice(0,10),rel=dType==='movie'?'primary_release_date':'first_air_date';
   const so=$('#dSort').value;
   if(so==='pop')p.sort_by='popularity.desc';
+  if(so==='mix'){p.sort_by='popularity.desc';p['vote_count.gte']='100'}
   if(so==='top'){p.sort_by='vote_average.desc';p['vote_count.gte']=dType==='movie'?'500':'200'}
   if(so==='new'){p.sort_by=rel+'.desc';p['vote_count.gte']='10'}
   const yr=$('#dYear').value;
@@ -448,18 +571,23 @@ function dParams(){
 }
 async function loadDiscover(reset=true){
   const el=$('#dres'),my=++dReq;
-  if(reset){dPage=1;dList=[];msg(el,'Lade Titel …')}
+  const mix=$('#dSort').value==='mix';
+  if(reset){dPage=1;dList=[];dOrder=null;dCur=mix?1+Math.floor(Math.random()*5):1;msg(el,'Lade Titel …')}
   $('#dMore').hidden=true;
   if($('#dMine').checked&&!mine.length){msg(el,'Wähle zuerst in den Einstellungen deine Streaming-Dienste.');return}
   try{
     await loadGenres();renderDChips();
-    const d=await tmdb('/discover/'+dType,dParams());
+    let d=await tmdb('/discover/'+dType,dParams());
     if(my!==dReq)return;
+    if(mix&&!d.results.length&&dCur>1){dCur=1;d=await tmdb('/discover/'+dType,dParams());if(my!==dReq)return}
     dPages=Math.min(d.total_pages||1,500);
+    // Gemischt: Seiten aus den ersten 20 in zufälliger Reihenfolge, Titel jeder Seite gemischt
+    if(mix&&!dOrder)dOrder=shuffle([...Array(Math.min(dPages,20)).keys()].map(i=>i+1).filter(n=>n!==dCur));
+    if(mix)shuffle(d.results);
     const have=new Set(dList.map(uid));
     dList.push(...d.results.map(x=>norm(x,dType)).filter(t=>!have.has(uid(t))));
     grid(el,dList,{},{pick:true});
-    $('#dMore').hidden=dPage>=dPages;
+    $('#dMore').hidden=mix?!dOrder.length:dCur>=dPages;
   }catch(err){if(my===dReq)msg(el,err.message)}
 }
 function updPicked(){const n=seen.filter(s=>s.liked!==false).length;$('#dPicked').innerHTML=n?`Ausgewählt: ${n}. <a href="#empfehlungen">Zu den Empfehlungen</a>`:''}
@@ -473,7 +601,8 @@ $('#dMovie').addEventListener('click',()=>setType('movie'));
 $('#dTv').addEventListener('click',()=>setType('tv'));
 $('#dSort').addEventListener('change',e=>{save('fp_dsort',e.target.value);loadDiscover()});
 $('#dMine').addEventListener('change',e=>{save('fp_dmine',e.target.checked);loadDiscover()});
-$('#dMore').addEventListener('click',()=>{dPage++;loadDiscover(false)});
+$('#dMore').addEventListener('click',()=>{dCur=$('#dSort').value==='mix'?dOrder.shift():dCur+1;loadDiscover(false)});
+$('#dShuffle').addEventListener('click',()=>{if($('#dSort').value!=='mix'){$('#dSort').value='mix';save('fp_dsort','mix')}loadDiscover()});
 // Zusatzfilter: Altersfreigabe, Zeitraum, Mindestbewertung
 const DF=[['#dFsk','fp_dfsk'],['#dYear','fp_dyear'],['#dVote','fp_dvote']];
 function dFilterUi(){
@@ -506,22 +635,83 @@ function renderProv(){
   $('#provpick').innerHTML=list.map(p=>`<label><input type="checkbox" value="${p.provider_id}" ${mine.includes(p.provider_id)?'checked':''} style="min-height:0;width:20px;height:20px"><img src="${IMG}w92${esc(p.logo_path)}" alt="">${esc(p.provider_name)}</label>`).join('');
 }
 $('#pfilter').addEventListener('input',renderProv);
-$('#provpick').addEventListener('change',e=>{const id=+e.target.value;mine=e.target.checked?[...new Set([...mine,id])]:mine.filter(x=>x!==id);save('fp_mine',mine);if($('#dMine').checked)dStarted=false});
-$('#bExp').addEventListener('click',async()=>{const t=JSON.stringify({seen,mine});$('#bak').value=t;try{await navigator.clipboard.writeText(t);$('#bstat').textContent='In die Zwischenablage kopiert.'}catch{$('#bstat').textContent='Text oben markieren und kopieren.'}});
-$('#bImp').addEventListener('click',()=>{try{const d=JSON.parse($('#bak').value);if(!Array.isArray(d.seen))throw 0;seen=d.seen;mine=Array.isArray(d.mine)?d.mine:mine;save('fp_seen',seen);save('fp_mine',mine);renderSeen();renderProv();recDirty=true;$('#bstat').textContent=`${seen.length} Titel übernommen.`}catch{$('#bstat').textContent='Das sieht nicht nach einer gültigen Sicherung aus.'}});
+$('#provpick').addEventListener('change',e=>{const id=+e.target.value;mine=e.target.checked?[...new Set([...mine,id])]:mine.filter(x=>x!==id);save('fp_mine',mine);changed();if($('#dMine').checked)dStarted=false});
+$('#bExp').addEventListener('click',async()=>{const t=JSON.stringify({seen,mine,watch});$('#bak').value=t;try{await navigator.clipboard.writeText(t);$('#bstat').textContent='In die Zwischenablage kopiert.'}catch{$('#bstat').textContent='Text oben markieren und kopieren.'}});
+$('#bImp').addEventListener('click',()=>{try{const d=JSON.parse($('#bak').value);if(!Array.isArray(d.seen))throw 0;seen=d.seen;mine=Array.isArray(d.mine)?d.mine:mine;watch=Array.isArray(d.watch)?d.watch:watch;save('fp_watch',watch);renderWatch();save('fp_seen',seen);changed();save('fp_mine',mine);changed();renderSeen();renderProv();recDirty=true;$('#bstat').textContent=`${seen.length} Titel übernommen.`}catch{$('#bstat').textContent='Das sieht nicht nach einer gültigen Sicherung aus.'}});
+
+// Geräte-Sync über ein geheimes GitHub-Gist (letzte Änderung gewinnt; beim ersten Verbinden wird zusammengeführt)
+const GF='filmportal-daten.json';
+let ghTok=load('fp_gh',''),gistId=load('fp_gist',''),upd=load('fp_upd',0),syncT,syncing=false,synced=false,lastSync=0;
+const setSync=t=>{$('#ghstat').textContent=t};
+const nowT=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+async function gh(path,opt={}){
+  const r=await fetch('https://api.github.com'+path,{...opt,headers:{Authorization:'Bearer '+ghTok,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===401)throw new Error('GitHub lehnt den Token ab. Bitte neu eintragen.');
+  if(r.status===403||r.status===404)throw new Error('Der Token darf keine Gists bearbeiten (Häkchen „gist“ fehlt?).');
+  if(!r.ok)throw new Error('GitHub antwortet mit Fehler '+r.status+'.');
+  return r.json();
+}
+const state=()=>({v:1,upd,seen,watch,mine});
+async function findGist(){
+  for(let pg=1;pg<=5;pg++){const l=await gh('/gists?per_page=100&page='+pg);const g=l.find(g=>g.files?.[GF]);if(g)return g.id;if(l.length<100)break}
+  return null;
+}
+async function pull(){
+  const g=await gh('/gists/'+gistId),f=g.files?.[GF];if(!f)return null;
+  const c=f.truncated?await (await fetch(f.raw_url)).text():f.content;
+  try{return JSON.parse(c)}catch{return null}
+}
+const push=()=>gh('/gists/'+gistId,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:JSON.stringify(state())}}})});
+function byUid(a,b){const m=new Map();[...b,...a].forEach(x=>m.set(uid(x),x));return [...m.values()]}
+function applyState(r){
+  seen=r.seen||[];watch=r.watch||[];mine=r.mine||[];if(r.upd)upd=r.upd;
+  save('fp_seen',seen);save('fp_watch',watch);save('fp_mine',mine);save('fp_upd',upd);
+  recDirty=true;renderSeen();renderWatch();if(allProv.length)renderProv();updPicked();shown.forEach(t=>syncMarks(t));
+}
+async function syncNow(merge=false){
+  if(!ghTok||syncing)return;syncing=true;setSync('Synchronisiere …');
+  try{
+    if(!gistId){
+      const id=await findGist();
+      if(id){gistId=id;merge=true}
+      else gistId=(await gh('/gists',{method:'POST',body:JSON.stringify({description:'Mein Filmportal: Daten (automatisch synchronisiert)',public:false,files:{[GF]:{content:JSON.stringify(state())}}})})).id;
+      save('fp_gist',gistId);
+    }
+    const r=await pull();
+    if(r&&merge){
+      const s2=byUid(seen,r.seen||[]);
+      applyState({seen:s2,watch:byUid(watch,r.watch||[]).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(r.mine||[])])],upd:Date.now()});
+      await push();
+    }else if(r&&r.upd>upd)applyState(r);
+    else if(!r||r.upd<upd)await push();
+    synced=true;lastSync=Date.now();setSync('Verbunden. Zuletzt synchronisiert um '+nowT()+'.');
+  }catch(err){setSync(err.message)}finally{syncing=false}
+}
+function changed(){
+  upd=Date.now();save('fp_upd',upd);
+  if(!ghTok||!gistId||!synced)return;
+  clearTimeout(syncT);
+  syncT=setTimeout(()=>push().then(()=>{lastSync=Date.now();setSync('Verbunden. Zuletzt synchronisiert um '+nowT()+'.')}).catch(err=>setSync(err.message)),1500);
+}
+$('#ghtok').value=ghTok;
+$('#ghform').addEventListener('submit',e=>{e.preventDefault();ghTok=$('#ghtok').value.trim();save('fp_gh',ghTok);gistId='';save('fp_gist','');synced=false;if(ghTok)syncNow(true);else setSync('Nicht verbunden.')});
+$('#ghSync').addEventListener('click',()=>ghTok?syncNow():setSync('Erst einen Token eintragen und verbinden.'));
+$('#ghOff').addEventListener('click',()=>{ghTok='';gistId='';synced=false;save('fp_gh','');save('fp_gist','');$('#ghtok').value='';setSync('Getrennt. Die Daten im Gist bleiben erhalten.')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ghTok&&Date.now()-lastSync>30000)syncNow()});
 
 // Navigation
 function route(){
   const v=(location.hash.slice(1))||(key?'entdecken':'einstellungen');
-  const ok=['entdecken','suche','empfehlungen','gesehen','einstellungen'].includes(v)?v:'entdecken';
+  const ok=['entdecken','suche','empfehlungen','merkliste','gesehen','einstellungen'].includes(v)?v:'entdecken';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
   if(ok==='empfehlungen'&&key){if(recDirty)computeRecs();else loadGenres().then(renderRecs,()=>{})}
   if(ok==='entdecken'&&key&&!dStarted){dStarted=true;loadDiscover()}
+  if(ok==='merkliste')renderWatch();
 }
 addEventListener('hashchange',route);
 $('#onlyMine').checked=!!load('fp_only',false);
-renderSeen();updPicked();route();loadProv();
+renderSeen();updPicked();renderWatch();route();loadProv();checkWatchNew();if(ghTok)syncNow();
 const lq=load('fp_lastq',null);if(lq&&key){$('#q').value=lq.q;$('#qtype').value=lq.ty;$('#sform').requestSubmit()}
 }
 </script>
