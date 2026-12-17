@@ -294,9 +294,9 @@ html.tv .hero{min-height:420px}
     </div>
     <div class="box">
       <h2>Sichern und übertragen</h2>
-      <p>Deine Liste liegt nur in diesem Browser. Kopiere sie hier heraus oder füge eine gesicherte Liste ein, um sie auf ein anderes Gerät zu bringen.</p>
+      <p>Deine Liste liegt nur in diesem Browser. Kopiere sie hier heraus oder füge eine gesicherte Liste ein, um sie auf ein anderes Gerät zu bringen. „Nur Streaming-Dienste“ überträgt nur deine angehakten Anbieter, etwa auf den Fernseher oder an jemanden mit denselben Abos; Gesehen und Merkliste bleiben dort unverändert.</p>
       <textarea id="bak" rows="5" style="width:100%" aria-label="Sicherung"></textarea>
-      <div class="row" style="margin-top:10px"><button id="bExp">Liste anzeigen und kopieren</button><button id="bImp">Eingefügte Liste übernehmen</button></div>
+      <div class="row" style="margin-top:10px"><button id="bExp">Komplette Liste kopieren</button><button id="bExpP">Nur Streaming-Dienste kopieren</button><button id="bImp">Eingefügte Liste übernehmen</button></div>
       <p class="hint" id="bstat"></p>
     </div>
     <div class="box">
@@ -823,8 +823,25 @@ function renderProv(){
 }
 $('#pfilter').addEventListener('input',renderProv);
 $('#provpick').addEventListener('change',e=>{const id=+e.target.value;mine=e.target.checked?[...new Set([...mine,id])]:mine.filter(x=>x!==id);save('fp_mine',mine);changed();if($('#dMine').checked)dStarted=false});
-$('#bExp').addEventListener('click',async()=>{const t=JSON.stringify({seen,mine,watch});$('#bak').value=t;try{await navigator.clipboard.writeText(t);$('#bstat').textContent='In die Zwischenablage kopiert.'}catch{$('#bstat').textContent='Text oben markieren und kopieren.'}});
-$('#bImp').addEventListener('click',()=>{try{const d=JSON.parse($('#bak').value);if(!Array.isArray(d.seen))throw 0;seen=d.seen;mine=Array.isArray(d.mine)?d.mine:mine;watch=Array.isArray(d.watch)?d.watch:watch;save('fp_watch',watch);renderWatch();save('fp_seen',seen);changed();save('fp_mine',mine);changed();renderSeen();renderProv();recDirty=true;$('#bstat').textContent=`${seen.length} Titel übernommen.`}catch{$('#bstat').textContent='Das sieht nicht nach einer gültigen Sicherung aus.'}});
+// Sichern: komplette Liste oder nur die Streaming-Dienste
+async function copyOut(t,what){$('#bak').value=t;try{await navigator.clipboard.writeText(t);$('#bstat').textContent=what+' in die Zwischenablage kopiert.'}catch{$('#bstat').textContent='Text oben markieren und kopieren.'}}
+$('#bExp').addEventListener('click',()=>copyOut(JSON.stringify({seen,mine,watch}),'Komplette Liste'));
+$('#bExpP').addEventListener('click',()=>{
+  if(!mine.length){$('#bstat').textContent='Noch keine Streaming-Dienste angehakt.';return}
+  const names=mine.map(id=>allProv.find(p=>p.provider_id===id)?.provider_name).filter(Boolean);
+  copyOut(JSON.stringify({mine,anbieter:names}),`${mine.length} Streaming-Dienste`);
+});
+$('#bImp').addEventListener('click',()=>{
+  let d;try{d=JSON.parse($('#bak').value)}catch{}
+  if(!d||!(Array.isArray(d.seen)||Array.isArray(d.mine)||Array.isArray(d.watch))){$('#bstat').textContent='Das sieht nicht nach einer gültigen Sicherung aus.';return}
+  const done=[];
+  // nur übernehmen, was in der Sicherung steckt; eine reine Anbieterliste lässt Gesehen und Merkliste unverändert
+  if(Array.isArray(d.seen)){seen=d.seen;save('fp_seen',seen);renderSeen();recDirty=true;done.push(seen.length+' gesehene Titel')}
+  if(Array.isArray(d.watch)){watch=d.watch;save('fp_watch',watch);renderWatch();done.push(watch.length+' gemerkte Titel')}
+  if(Array.isArray(d.mine)){mine=d.mine.map(Number).filter(Boolean);save('fp_mine',mine);if(allProv.length)renderProv();done.push(mine.length+' Streaming-Dienste')}
+  changed();updPicked();shown.forEach(t=>syncMarks(t));
+  $('#bstat').textContent='Übernommen: '+done.join(', ')+'.';
+});
 
 // Geräte-Sync über ein geheimes GitHub-Gist (letzte Änderung gewinnt; beim ersten Verbinden wird zusammengeführt)
 const GF='filmportal-daten.json';
