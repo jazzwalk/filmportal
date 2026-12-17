@@ -7,14 +7,21 @@
 <meta name="description" content="Persönliches Film- und Serienportal: Titel suchen, Streaming-Anbieter in Deutschland sehen, gesehene Titel merken und Empfehlungen bekommen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<script>
+// TV-Modus: LG webOS und andere Smart-TVs, oder ?tv=1 in der Adresse
+if(/Web0S|webOS|SmartTV|SMART-TV|Tizen|HbbTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search))document.documentElement.classList.add('tv');
+</script>
 <style>
 /* VOICE: abendliches Kino, ruhig und persönlich
    IDEA: ein Kinoprogramm-Aushang mit Plakatwand
    PICTURE: die Plakatwand der Treffer bzw. Empfehlungen selbst
    COLOUR and TYPE: tiefes Kinorot-Schwarz, Leinwandweiß, Akzent Popcorn-Gelb; Oswald + Inter
    LAYOUT: schmale Kopfleiste mit Reitern, darunter Suchfeld und Plakatraster, Details als Seitenblatt */
-:root{color-scheme:light dark;--bg:light-dark(#f6f1ea,#140b0d);--panel:light-dark(#fffdf9,#21131a);--ink:light-dark(#1d1215,#f5ece4);--mute:light-dark(#6d5d60,#b9a6a3);--line:light-dark(#e3d7cd,#3a2630);--red:light-dark(#a3122a,#e0364f);--acc:#f4c430}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#f6f1ea;--panel:#fffdf9;--ink:#1d1215;--mute:#6d5d60;--line:#e3d7cd;--red:#a3122a;--acc:#f4c430}
+/* ohne light-dark(): ältere Browser (z. B. LG webOS) verstehen nur Medienabfragen */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#140b0d;--panel:#21131a;--ink:#f5ece4;--mute:#b9a6a3;--line:#3a2630;--red:#e0364f}}
+:root[data-theme=dark],html.tv{color-scheme:dark;--bg:#140b0d;--panel:#21131a;--ink:#f5ece4;--mute:#b9a6a3;--line:#3a2630;--red:#e0364f}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
@@ -94,6 +101,23 @@ a.pv{color:inherit;text-decoration:none;min-height:44px}a.pv:hover{border-color:
 .simh{font-size:22px;margin:26px 0 0}
 select:disabled{opacity:.5}
 .cw .badge{display:none}.hint a{color:var(--red);font-weight:600}
+/* ältere Browser ohne aspect-ratio */
+@supports not (aspect-ratio:1){.poster{height:0;padding-top:150%;display:block}}
+/* TV: große Schrift, gut sichtbarer Fokus für die Fernbedienung */
+html.tv body{font-size:22px}
+html.tv main{max-width:none;padding:28px 48px 80px}
+html.tv header{padding:22px 48px 0}
+html.tv nav a{font-size:24px;padding:14px 24px}
+html.tv button,html.tv input,html.tv select{font-size:22px;min-height:56px}
+html.tv .chip{min-height:52px;font-size:21px;padding:0 20px}
+html.tv .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px}
+html.tv .pick,html.tv .wb{font-size:17px;min-height:44px}html.tv .wb{top:60px}
+html.tv .cm,html.tv .hint{font-size:18px}
+html.tv :focus{outline:5px solid var(--acc)!important;outline-offset:4px}
+html.tv .card:focus{outline:none!important}
+html.tv .card:focus .poster{transform:scale(1.06);box-shadow:0 0 0 5px var(--acc),0 10px 30px rgb(0 0 0/.5)}
+html.tv #sheetIn{width:min(900px,100%);padding:32px}
+html.tv .dtop{grid-template-columns:220px minmax(0,1fr)}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:24px}
 footer a{color:inherit}
 @media(max-width:600px){.dtop{grid-template-columns:100px minmax(0,1fr)}.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}.si{grid-template-columns:48px minmax(0,1fr)}.si .acts{grid-column:1/-1;justify-content:flex-start}}
@@ -329,7 +353,48 @@ $('#sform').addEventListener('submit',hideSug);
 document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openDetail(shown.get(c.dataset.k))});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('.close'))closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-function closeSheet(){$('#sheet').classList.remove('on')}
+function closeSheet(){
+  if(!$('#sheet').classList.contains('on'))return;
+  $('#sheet').classList.remove('on');
+  if(sheetFrom&&document.contains(sheetFrom))sheetFrom.focus();
+}
+let sheetFrom=null;
+// Fernbedienung: Pfeiltasten springen zum nächsten Element in dieser Richtung, Zurück schließt das Detailblatt
+const TV=document.documentElement.classList.contains('tv');
+if(TV){
+  const FOC='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea';
+  const visible=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'};
+  addEventListener('keydown',e=>{
+    if(e.keyCode===461||e.key==='GoBack'||e.key==='BrowserBack'){
+      if($('#sheet').classList.contains('on')){e.preventDefault();closeSheet()}
+      return;
+    }
+    const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+    if(!d||e.defaultPrevented)return;
+    const a=document.activeElement;
+    // im Textfeld bewegen links/rechts den Cursor
+    if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!['checkbox','button','submit'].includes(a.type)))&&d[0]!==0)return;
+    const scope=$('#sheet').classList.contains('on')?$('#sheetIn'):document;
+    const all=[...scope.querySelectorAll(FOC)].filter(el=>!(scope===document&&el.closest('#sheet'))&&visible(el));
+    if(!a||a===document.body||!all.includes(a)){e.preventDefault();(all.find(el=>el.matches('nav a.on'))||all[0])?.focus();return}
+    const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    let best=null,bs=Infinity;
+    for(const el of all){
+      if(el===a)continue;
+      const q=el.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,dx=x-cx,dy=y-cy;
+      const along=dx*d[0]+dy*d[1];if(along<=4)continue;
+      // überlappt das Ziel quer zur Richtung, zählt nur der Abstand in Richtung
+      const ov=d[0]?Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top):Math.min(r.right,q.right)-Math.max(r.left,q.left);
+      const across=ov>0?0:Math.abs(dx*d[1]+dy*d[0]);
+      const sc=along+across*(d[0]?3:1.5);
+      if(sc<bs){bs=sc;best=el}
+    }
+    e.preventDefault();
+    if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'})}
+    else if(d[1]<0)scrollBy({top:-400,behavior:'smooth'});
+  });
+  addEventListener('load',()=>{if(document.activeElement===document.body)$('#nav a.on')?.focus()});
+}
 // Direktlinks: TMDB liefert keine Titel-Links je Anbieter, daher Suche beim Anbieter mit dem Titel; sonst JustWatch-Suche
 const LINKS=[
   [/netflix/i,q=>'https://www.netflix.com/search?q='+q],
@@ -351,7 +416,7 @@ let curTitle='';
 const pvHtml=(arr,label)=>arr?.length?`<h3>${label}</h3><div class="plist">${arr.map(x=>`<a class="pv${mine.includes(x.provider_id)?' mine':''}" href="${esc(provLink(x.provider_name,curTitle))}" target="_blank" rel="noopener" title="Bei ${esc(x.provider_name)} öffnen"><img src="${IMG}w92${esc(x.logo_path)}" alt="">${esc(x.provider_name)} ↗</a>`).join('')}</div>`:'';
 let detailK='';
 async function openDetail(t){
-  if(!t)return;const si=$('#sheetIn');$('#sheet').classList.add('on');si.scrollTop=0;detailK=uid(t);
+  if(!t)return;const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;$('#sheet').classList.add('on');si.scrollTop=0;detailK=uid(t);
   si.innerHTML='<button class="close">Schließen</button><p>Lade Details …</p>';
   try{
     const [d,p]=await Promise.all([tmdb(`/${t.type}/${t.id}`,{append_to_response:'credits'}),providers(t)]);
@@ -371,6 +436,7 @@ async function openDetail(t){
       ${p.link?`<p class="hint"><a href="${esc(p.link)}" target="_blank" rel="noopener">Alle Angebote bei TMDB/JustWatch ansehen</a></p>`:''}</div>
       <h3 class="simh">Ähnliche Titel</h3><div id="sim"><p class="hint">Lade ähnliche Titel …</p></div>`;
     seenButtons(t);similar(t);
+    if(TV)$('#seenBtns button')?.focus();
   }catch(err){si.innerHTML=`<button class="close">Schließen</button><p>${esc(err.message)}</p>`}
 }
 // Ähnliche Titel im Detailblatt (TMDB-Empfehlungen, sonst „ähnlich“)
@@ -535,7 +601,8 @@ $('#onlyMine').addEventListener('change',e=>{save('fp_only',e.target.checked);re
 let gMovie=[],gTv=[];const gName=new Map();let genresP=null;
 function loadGenres(){
   if(!key)return Promise.resolve();
-  return genresP??=Promise.all([tmdb('/genre/movie/list'),tmdb('/genre/tv/list')]).then(([m,t])=>{
+  if(genresP)return genresP;
+  return genresP=Promise.all([tmdb('/genre/movie/list'),tmdb('/genre/tv/list')]).then(([m,t])=>{
     gMovie=m.genres||[];gTv=t.genres||[];[...gMovie,...gTv].forEach(g=>gName.set(g.id,g.name));
   }).catch(err=>{genresP=null;throw err});
 }
