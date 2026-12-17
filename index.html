@@ -195,6 +195,36 @@ footer{border-top:1px solid var(--line);margin-top:40px}
 footer a{color:inherit}
 @media(max-width:700px){header{gap:10px}nav{width:100%;overflow-x:auto}.hero{min-height:300px}.hero-in{padding:22px}.hero::before{background:linear-gradient(0deg,rgb(10 10 18/.95) 10%,rgb(10 10 18/.55) 60%,rgb(10 10 18/.2))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Reiter: Symbole und Kurzformen nur auf dem Handy */
+nav .ni,nav .sh{display:none}
+.nb{margin-left:6px;font-size:11px;font-weight:700;background:var(--grad);color:#1a0a10;border-radius:99px;padding:1px 7px}
+.filtbtn{display:none}
+@media(max-width:700px){
+  /* ohne backdrop-filter, sonst hängt die feste Reiterleiste an der Kopfzeile statt am Bildschirm */
+  header{padding:12px 16px;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(10 10 18/.94)}
+  header h1{font-size:22px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:9;width:auto;margin:0;border-radius:0;border:0;border-top:1px solid var(--line);background:rgb(12 12 20/.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr);gap:2px;overflow:visible}
+  nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;font-size:11px;line-height:1.2;text-align:center;position:relative}
+  nav .ni{display:block;font-size:20px;line-height:1}
+  nav .lg{display:none}nav .sh{display:inline}
+  nav a.on{background:rgb(255 255 255/.08);color:var(--ink);box-shadow:none}
+  nav a.on .nl{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+  .nb{position:absolute;top:2px;right:6px;margin:0;font-size:9px;padding:0 5px}
+  body{padding-bottom:76px}
+  .filtbtn{display:block;width:100%;margin-top:10px;text-align:left}
+  .filt{display:none!important}.filt.open{display:flex!important}
+  .dtop{grid-template-columns:96px minmax(0,1fr);gap:4px 14px;align-items:start}
+  .dtop>.poster{grid-row:span 3}
+  .dtop>div:last-child{display:contents}
+  .dtop h2{font-size:24px;padding-right:44px}
+  .dtop #seenBtns,.dtop>div:last-child>.hint{grid-column:1/-1}
+  #seenBtns{margin-top:10px;gap:8px}
+  #seenBtns button{min-height:40px;font-size:14px;padding:0 12px}
+  #sheetIn{padding:16px}
+  .dhero{margin:-16px -16px 0;height:200px}
+  .dtop.up{margin-top:-70px}
+  .si{grid-template-columns:48px minmax(0,1fr)}
+}
 /* TV */
 html.tv header{padding:18px 48px;position:static}
 html.tv .pick,html.tv .wb{width:52px;height:52px;font-size:22px}html.tv .wb{top:70px}
@@ -205,12 +235,12 @@ html.tv .hero{min-height:420px}
 <header>
   <h1>Mein <span>Film</span>portal</h1>
   <nav id="nav">
-    <a href="#entdecken" data-v="entdecken">Entdecken</a>
-    <a href="#suche" data-v="suche">Suche</a>
-    <a href="#empfehlungen" data-v="empfehlungen">Empfehlungen</a>
-    <a href="#merkliste" data-v="merkliste" id="navWatch">Merkliste</a>
-    <a href="#gesehen" data-v="gesehen">Gesehen</a>
-    <a href="#einstellungen" data-v="einstellungen">Einstellungen</a>
+    <a href="#entdecken" data-v="entdecken"><span class="ni" aria-hidden="true">🎬</span><span class="nl">Entdecken</span></a>
+    <a href="#suche" data-v="suche"><span class="ni" aria-hidden="true">🔍</span><span class="nl">Suche</span></a>
+    <a href="#empfehlungen" data-v="empfehlungen"><span class="ni" aria-hidden="true">✨</span><span class="nl"><span class="lg">Empfehlungen</span><span class="sh">Für dich</span></span></a>
+    <a href="#merkliste" data-v="merkliste" id="navWatch"><span class="ni" aria-hidden="true">🔖</span><span class="nl">Merkliste</span><span class="nb" hidden></span></a>
+    <a href="#gesehen" data-v="gesehen"><span class="ni" aria-hidden="true">✅</span><span class="nl">Gesehen</span></a>
+    <a href="#einstellungen" data-v="einstellungen"><span class="ni" aria-hidden="true">⚙️</span><span class="nl"><span class="lg">Einstellungen</span><span class="sh">Optionen</span></span></a>
   </nav>
 </header>
 <main>
@@ -221,7 +251,8 @@ html.tv .hero{min-height:420px}
       <select id="dSort" aria-label="Sortierung"><option value="mix">Bunt gemischt</option><option value="pop">Beliebt</option><option value="top">Am besten bewertet</option><option value="new">Neu erschienen</option></select>
       <label class="row" style="gap:6px"><input type="checkbox" id="dMine" style="min-height:0;width:20px;height:20px"> Nur bei meinen Anbietern</label>
     </div>
-    <div class="row" style="margin-top:10px">
+    <button id="dFiltBtn" class="filtbtn" aria-expanded="false" aria-controls="dFilt">Filter: Altersfreigabe, Jahre, Bewertung</button>
+    <div class="row filt" id="dFilt" style="margin-top:10px">
       <select id="dFsk" aria-label="Altersfreigabe"><option value="">Jede Altersfreigabe</option><option value="0">FSK 0</option><option value="6">bis FSK 6</option><option value="12">bis FSK 12</option><option value="16">bis FSK 16</option></select>
       <select id="dYear" aria-label="Erscheinungszeitraum"><option value="">Alle Jahre</option><option value="2020-">ab 2020</option><option value="2010-2019">2010er</option><option value="2000-2009">2000er</option><option value="1990-1999">1990er</option><option value="1980-1989">1980er</option><option value="-1979">vor 1980</option></select>
       <select id="dVote" aria-label="Mindestbewertung"><option value="">Jede Bewertung</option><option value="6">ab ★ 6</option><option value="7">ab ★ 7</option><option value="8">ab ★ 8</option></select>
@@ -584,7 +615,7 @@ function toggleWatch(t){
   saveWatch();renderWatch();syncMarks(t);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.wb');if(!b)return;const t=shown.get(b.dataset.w);if(t)toggleWatch(t)});
-const navWatch=n=>{$('#navWatch').textContent='Merkliste'+(n?` · ${n} neu`:'')};
+const navWatch=n=>{const b=$('#navWatch .nb');b.hidden=!n;b.textContent=n?n+' neu':'';$('#navWatch').setAttribute('aria-label','Merkliste'+(n?`, ${n} neu verfügbar`:''))};
 const myIds=f=>f.filter(p=>mine.includes(p.provider_id)).map(p=>p.provider_id);
 let watchReq=0;
 async function renderWatch(){
@@ -834,10 +865,13 @@ $('#dShuffle').addEventListener('click',()=>{if($('#dSort').value!=='mix'){$('#d
 // Zusatzfilter: Altersfreigabe, Zeitraum, Mindestbewertung
 const DF=[['#dFsk','fp_dfsk'],['#dYear','fp_dyear'],['#dVote','fp_dvote']];
 function dFilterUi(){
-  $('#dReset').hidden=!DF.some(([sel])=>$(sel).value);
+  const nAct=DF.filter(([sel])=>$(sel).value).length;
+  $('#dReset').hidden=!nAct;
+  $('#dFiltBtn').textContent='Filter: Altersfreigabe, Jahre, Bewertung'+(nAct?` (${nAct} aktiv)`:'');
   $('#dFsk').disabled=dType==='tv';$('#dFskHint').hidden=!(dType==='tv'&&$('#dFsk').value);
 }
 DF.forEach(([sel,k])=>{$(sel).value=load(k,'');$(sel).addEventListener('change',e=>{save(k,e.target.value);dFilterUi();loadDiscover()})});
+$('#dFiltBtn').addEventListener('click',()=>{const o=$('#dFilt').classList.toggle('open');$('#dFiltBtn').setAttribute('aria-expanded',o)});
 $('#dReset').addEventListener('click',()=>{DF.forEach(([sel,k])=>{$(sel).value='';save(k,'')});dFilterUi();loadDiscover()});
 dFilterUi();
 
