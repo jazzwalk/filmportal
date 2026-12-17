@@ -255,6 +255,7 @@ html.tv .hero{min-height:420px}
     <div class="chips" id="rGen" aria-label="Nach Rubrik filtern"></div>
     <p class="hint">Grundlage sind deine gesehenen Titel, die du nicht mit „Gefiel mir nicht“ markiert hast. Häufig gemeinsam empfohlene Titel stehen oben.</p>
     <div id="rres"></div>
+    <button class="more" id="rMore" hidden>Mehr laden</button>
   </section>
 
   <section class="view" id="v-merkliste">
@@ -642,24 +643,47 @@ $('#seenList').addEventListener('click',e=>{
 });
 
 // Empfehlungen
-let recDirty=true,recList=[],recWhy={};
+let recDirty=true,recList=[],recWhy={},recCount=36,recBase=[],recUsed=0,recPage=1,recBusy=false;
+const REC_STEP=24,REC_BASE=15,REC_PAGES=3;
+const allLiked=()=>seen.filter(s=>s.liked!==false);
+// Holt eine Seite TMDB-Empfehlungen für die Grundlage und rechnet sie in die Punkte ein
+async function addRecs(base,page,offset){
+  const score=new Map(recList.map(o=>[uid(o.t),o]));const fresh=[];
+  await Promise.all(base.map(async(b,i)=>{
+    const d=await tmdb(`/${b.type}/${b.id}/recommendations`,{page}).catch(()=>({results:[]}));
+    (d.results||[]).slice(0,20).forEach((x,r)=>{
+      const t=norm(x,b.type);if(isSeen(t))return;const k=uid(t);
+      const w=((20-r)/20+(1-(i+offset)/Math.max(allLiked().length,1))*.3)/page;
+      let o=score.get(k);
+      if(!o){o={t,s:0,from:[]};score.set(k,o);fresh.push(o)}
+      o.s+=w;if(o.from.length<2&&!o.from.includes(b.title))o.from.push(b.title);
+    });
+  }));
+  fresh.forEach(o=>o.r=o.s*(0.6+Math.random()*0.8));
+  fresh.sort((a,b)=>b.r-a.r);
+  recList.push(...fresh);
+  recList.forEach(o=>recWhy[uid(o.t)]=`<div class="cm">weil du ${o.from.map(esc).join(' und ')} mochtest</div>`);
+  return fresh.length;
+}
+const canFetchMore=()=>recPage<REC_PAGES||recUsed<allLiked().length;
+// nächste Stufe: weitere Seite für die bisherige Grundlage, danach weitere gemochte Titel als Grundlage
+async function fetchMoreRecs(){
+  if(recPage<REC_PAGES){recPage++;return addRecs(recBase,recPage,0)}
+  if(recUsed<allLiked().length){
+    const next=allLiked().slice(recUsed,recUsed+REC_BASE);const off=recUsed;
+    recBase=next;recUsed+=next.length;recPage=1;
+    return addRecs(next,1,off);
+  }
+  return 0;
+}
 async function computeRecs(){
-  const el=$('#rres');const base=seen.filter(s=>s.liked!==false).slice(0,15);
-  if(!base.length){msg(el,'Markiere zuerst ein paar Titel als gesehen und gemocht.');return}
-  msg(el,`Werte ${base.length} gemochte Titel aus …`);
-  const score=new Map();recWhy={};
+  const el=$('#rres');const liked=allLiked();
+  if(!liked.length){msg(el,'Markiere zuerst ein paar Titel als gesehen und gemocht.');$('#rMore').hidden=true;return}
+  recBase=liked.slice(0,REC_BASE);recUsed=recBase.length;recPage=1;recList=[];recWhy={};recCount=36;
+  msg(el,`Werte ${recBase.length} gemochte Titel aus …`);$('#rMore').hidden=true;
   try{
-    await Promise.all(base.map(async(b,i)=>{
-      const d=await tmdb(`/${b.type}/${b.id}/recommendations`).catch(()=>({results:[]}));
-      d.results.slice(0,20).forEach((x,r)=>{
-        const t=norm(x,b.type);if(isSeen(t))return;const k=uid(t);
-        const w=(20-r)/20+(1-i/base.length)*.3;
-        const o=score.get(k)||{t,s:0,from:[]};o.s+=w;if(o.from.length<2)o.from.push(b.title);score.set(k,o);
-      });
-    }));
-    recList=[...score.values()].sort((a,b)=>b.s-a.s||b.t.vote-a.t.vote).slice(0,120);
+    await addRecs(recBase,1,0);
     mixRecs();
-    recList.forEach(o=>recWhy[uid(o.t)]=`<div class="cm">weil du ${o.from.map(esc).join(' und ')} mochtest</div>`);
     recDirty=false;await loadGenres().catch(()=>{});await renderRecs();
   }catch(err){msg(el,err.message)}
 }
@@ -668,7 +692,7 @@ let rSel=load('fp_rgen',[]);
 const gNames=t=>(t.g||[]).map(id=>gName.get(id)).filter(Boolean);
 let rType=load('fp_rtype','');
 const recOfType=()=>recList.filter(o=>!rType||o.t.type===rType);
-$('#rType').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;rType=b.dataset.rt;save('fp_rtype',rType);renderRecs()});
+$('#rType').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;rType=b.dataset.rt;save('fp_rtype',rType);recCount=36;renderRecs()});
 function renderRecChips(){
   document.querySelectorAll('#rType [data-rt]').forEach(b=>{b.classList.toggle('on',b.dataset.rt===rType);b.setAttribute('aria-pressed',b.dataset.rt===rType)});
   const nm=recList.filter(o=>o.t.type==='movie').length,nt=recList.length-nm;
@@ -681,25 +705,43 @@ function renderRecChips(){
 $('#rGen').addEventListener('click',e=>{
   const b=e.target.closest('.chip');if(!b)return;const n=b.dataset.r;
   rSel=n?(rSel.includes(n)?rSel.filter(x=>x!==n):[...rSel,n]):[];
-  save('fp_rgen',rSel);renderRecs();
+  save('fp_rgen',rSel);recCount=36;renderRecs();
 });
 // Zufall: Punktzahl mit Rauschen, damit starke Treffer meist oben bleiben, die Reihenfolge aber wechselt
 function mixRecs(){recList.forEach(o=>o.r=o.s*(0.6+Math.random()*0.8));recList.sort((a,b)=>b.r-a.r)}
 $('#recShuffle').addEventListener('click',()=>{if(!recList.length)return computeRecs();mixRecs();renderRecs()});
+const recFiltered=()=>{let l=recOfType().map(o=>o.t);if(rSel.length)l=l.filter(t=>gNames(t).some(n=>rSel.includes(n)));return l};
 async function renderRecs(){
   const el=$('#rres');renderRecChips();
-  let list=recOfType().map(o=>o.t);
-  if(rSel.length)list=list.filter(t=>gNames(t).some(n=>rSel.includes(n)));
+  let list=recFiltered();
   if($('#onlyMine').checked){
-    if(!mine.length){msg(el,'Wähle zuerst in den Einstellungen deine Streaming-Dienste.');return}
-    msg(el,'Prüfe Verfügbarkeit bei deinen Diensten …');
-    const ok=await Promise.all(list.map(async t=>flat(await providers(t)).some(p=>mine.includes(p.provider_id))));
-    list=list.filter((t,i)=>ok[i]);
+    if(!mine.length){msg(el,'Wähle zuerst in den Einstellungen deine Streaming-Dienste.');$('#rMore').hidden=true;return}
+    if(!el.querySelector('.grid'))msg(el,'Prüfe Verfügbarkeit bei deinen Diensten …');
+    // nur so viele Titel prüfen, wie angezeigt werden sollen
+    const ok=[];
+    for(let i=0;i<list.length&&ok.length<recCount;i+=REC_STEP){
+      const part=list.slice(i,i+REC_STEP);
+      const r=await Promise.all(part.map(async t=>flat(await providers(t)).some(p=>mine.includes(p.provider_id))));
+      part.forEach((t,j)=>r[j]&&ok.push(t));
+    }
+    list=ok;
   }
-  list.length?grid(el,list.slice(0,36),recWhy,{pick:true}):msg(el,rType&&!recOfType().length?(rType==='tv'?'Keine Serien-Empfehlungen. Sie entstehen aus Serien, die du als gesehen und gemocht markierst.':'Keine Film-Empfehlungen. Sie entstehen aus Filmen, die du als gesehen und gemocht markierst.'):rSel.length?'Keine Empfehlungen in diesen Rubriken. Wähle andere oder „Alle Rubriken“.':'Keine passenden Empfehlungen gefunden.');
+  const more=list.length>recCount||canFetchMore();
+  $('#rMore').hidden=!more||!list.length;
+  list.length?grid(el,list.slice(0,recCount),recWhy,{pick:true}):msg(el,rType&&!recOfType().length?(rType==='tv'?'Keine Serien-Empfehlungen. Sie entstehen aus Serien, die du als gesehen und gemocht markierst.':'Keine Film-Empfehlungen. Sie entstehen aus Filmen, die du als gesehen und gemocht markierst.'):rSel.length?'Keine Empfehlungen in diesen Rubriken. Wähle andere oder „Alle Rubriken“.':'Keine passenden Empfehlungen gefunden.');
 }
+$('#rMore').addEventListener('click',async()=>{
+  if(recBusy)return;recBusy=true;const b=$('#rMore');b.disabled=true;b.textContent='Lade weitere Empfehlungen …';
+  try{
+    recCount+=REC_STEP;
+    // so lange nachladen, bis genug passende Titel da sind oder nichts mehr kommt
+    let guard=0;
+    while(recFiltered().length<recCount&&canFetchMore()&&guard++<6)await fetchMoreRecs();
+    await renderRecs();
+  }catch(err){msg($('#rres'),err.message)}finally{recBusy=false;b.disabled=false;b.textContent='Mehr laden'}
+});
 $('#recBtn').addEventListener('click',computeRecs);
-$('#onlyMine').addEventListener('change',e=>{save('fp_only',e.target.checked);recList.length?renderRecs():computeRecs()});
+$('#onlyMine').addEventListener('change',e=>{save('fp_only',e.target.checked);recCount=36;recList.length?renderRecs():computeRecs()});
 
 // Entdecken: Rubriken (Genres) durchstöbern
 let gMovie=[],gTv=[];const gName=new Map();let genresP=null;
