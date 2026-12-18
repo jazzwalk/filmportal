@@ -501,6 +501,19 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
 #pairQr{width:min(340px,70vw);margin:8px auto;background:#fff;border-radius:16px;padding:6px;display:block}#pairQr svg{display:block;width:100%;height:auto}
 .pcode{font:700 30px Outfit,sans-serif;letter-spacing:.18em;text-align:center;margin:8px 0}
 @media(max-width:900px){html:not(.tv) #pairBox{display:none}}
+@media(max-width:600px){.lsw{width:100%}.lsw a{flex:1 1 auto;justify-content:center;padding:0 6px;font-size:14px;white-space:nowrap}}
+/* Schaue ich gerade: eine Zeile ganz oben, Tipp springt direkt zum Dienst */
+#nowbar{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-width:0}#nowbar[hidden]{display:none}
+.nwl{flex:none;font:600 15px Outfit,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nwr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:3px}.nwr::-webkit-scrollbar{display:none}
+.nwb{flex:none;display:flex;align-items:center;gap:10px;max-width:260px;height:56px;padding:4px 14px 4px 5px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none}
+.nwb:hover{border-color:var(--acc)}.nwb img,.nwb .ph{flex:none;width:31px;height:46px;border-radius:6px;object-fit:cover;background:var(--panel2)}
+.nwb span{min-width:0}.nwb b,.nwb i{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;line-height:1.3}.nwb b{font-size:14px;font-weight:600}.nwb i{font-size:12px;color:var(--acc)}
+html.tv .nwl{font-size:22px}html.tv .nwb{height:78px;max-width:380px}html.tv .nwb img,html.tv .nwb .ph{width:44px;height:66px}html.tv .nwb b{font-size:21px}html.tv .nwb i{font-size:18px}html.tv .nwr{padding:9px}
+@media(max-width:600px){.nwl span{display:none}#nowbar{gap:8px}}
+.db{position:absolute;right:10px;top:98px;z-index:2;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;background:rgb(10 10 18/.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgb(255 255 255/.14);color:#fff;opacity:.92}
+.db:hover{background:rgb(10 10 18/.85);opacity:1}.db.on{background:var(--grad);border-color:transparent;color:#1a0a10;opacity:1}
+html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
 </style>
 </head>
 <body>
@@ -513,11 +526,12 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
     <a href="#entdecken" data-v="entdecken"><span class="ni" aria-hidden="true">🎬</span><span class="nl">Entdecken</span></a>
     <a href="#suche" data-v="suche"><span class="ni" aria-hidden="true">🔍</span><span class="nl">Suche</span></a>
     <a href="#empfehlungen" data-v="empfehlungen"><span class="ni" aria-hidden="true">✨</span><span class="nl"><span class="lg">Empfehlungen</span><span class="sh">Für dich</span></span></a>
-    <a href="#merkliste" data-v="merkliste" data-v2="gesehen" id="navWatch"><span class="ni" aria-hidden="true">🔖</span><span class="nl"><span class="lg">Meine Listen</span><span class="sh">Listen</span></span><span class="nb" hidden></span></a>
+    <a href="#merkliste" data-v="merkliste" data-v2="gesehen schaue" id="navWatch"><span class="ni" aria-hidden="true">🔖</span><span class="nl"><span class="lg">Meine Listen</span><span class="sh">Listen</span></span><span class="nb" hidden></span></a>
   </nav>
 </header>
 <main>
   <section class="view" id="v-entdecken">
+    <div id="nowbar" hidden></div>
     <div id="hero"></div>
     <div class="fbar">
     <div class="row">
@@ -535,8 +549,8 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
     <p class="hint" id="dFskHint" hidden>Altersfreigaben (FSK) gibt es bei TMDB nur für Filme, für Serien wird dieser Filter nicht angewendet.</p>
     <div class="chips" id="dGen" aria-label="Rubriken"></div>
     </div>
-    <div class="tipcard" id="dTip" hidden><strong>So geht’s:</strong> Auf jedem Plakat sind zwei Knöpfe.
-      <ul><li><b class="ic">♡</b> <span><b>Gesehen und gemocht.</b> Daraus entstehen deine Empfehlungen unter „Für dich“.</span></li><li><b class="ic">＋</b> <span><b>Merken.</b> Der Titel kommt auf deine Merkliste.</span></li></ul>
+    <div class="tipcard" id="dTip" hidden><strong>So geht’s:</strong> Auf jedem Plakat sind drei Knöpfe.
+      <ul><li><b class="ic">♡</b> <span><b>Gesehen und gemocht.</b> Daraus entstehen deine Empfehlungen unter „Für dich“.</span></li><li><b class="ic">＋</b> <span><b>Merken.</b> Der Titel kommt auf deine Merkliste.</span></li><li><b class="ic">▶︎</b> <span><b>Schaue ich gerade.</b> Der Titel steht beim Start ganz oben.</span></li></ul>
       <button type="button" class="chip" id="dTipOk">Verstanden</button></div>
     <p class="hint" id="dPicked"></p>
     <div class="dhead"><h2 id="dTitle">Bunt gemischt</h2><button id="dShuffle">🔀 Neu mischen</button></div>
@@ -572,14 +586,20 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
     <button class="more" id="rMore" hidden>Mehr laden</button>
   </section>
 
+  <section class="view" id="v-schaue">
+    <div class="seg lsw" role="tablist" aria-label="Meine Listen"><a href="#schaue" data-l="schaue">▶️ Schaue ich <span class="lc" data-c="n"></span></a><a href="#merkliste" data-l="merkliste">🔖 Merkliste <span class="lc" data-c="w"></span></a><a href="#gesehen" data-l="gesehen">✅ Gesehen <span class="lc" data-c="s"></span></a></div>
+    <p class="hint">Filme und Serien, die du gerade schaust.</p>
+    <div id="doingList"></div>
+  </section>
+
   <section class="view" id="v-merkliste">
-    <div class="seg lsw" role="tablist" aria-label="Meine Listen"><a href="#merkliste" data-l="merkliste">🔖 Merkliste <span class="lc" data-c="w"></span></a><a href="#gesehen" data-l="gesehen">✅ Gesehen <span class="lc" data-c="s"></span></a></div>
+    <div class="seg lsw" role="tablist" aria-label="Meine Listen"><a href="#schaue" data-l="schaue">▶️ Schaue ich <span class="lc" data-c="n"></span></a><a href="#merkliste" data-l="merkliste">🔖 Merkliste <span class="lc" data-c="w"></span></a><a href="#gesehen" data-l="gesehen">✅ Gesehen <span class="lc" data-c="s"></span></a></div>
     <p class="hint">Titel, die du noch sehen willst. Was bei deinen Diensten läuft, steht oben.</p>
     <div id="watchList"></div>
   </section>
 
   <section class="view" id="v-gesehen">
-    <div class="seg lsw" role="tablist" aria-label="Meine Listen"><a href="#merkliste" data-l="merkliste">🔖 Merkliste <span class="lc" data-c="w"></span></a><a href="#gesehen" data-l="gesehen">✅ Gesehen <span class="lc" data-c="s"></span></a></div>
+    <div class="seg lsw" role="tablist" aria-label="Meine Listen"><a href="#schaue" data-l="schaue">▶️ Schaue ich <span class="lc" data-c="n"></span></a><a href="#merkliste" data-l="merkliste">🔖 Merkliste <span class="lc" data-c="w"></span></a><a href="#gesehen" data-l="gesehen">✅ Gesehen <span class="lc" data-c="s"></span></a></div>
     <div id="seenList"></div>
   </section>
 
@@ -637,16 +657,17 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
 
 <script>
 {
-const VERSION='2026-12-18.3';
+const VERSION='2026-12-18.4';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let key=load('fp_key',''), seen=load('fp_seen',[]), mine=load('fp_mine',[]), watch=load('fp_watch',[]), allProv=[];
+let key=load('fp_key',''), seen=load('fp_seen',[]), mine=load('fp_mine',[]), watch=load('fp_watch',[]), doing=load('fp_now',[]), allProv=[];
 const provCache=new Map();
 const uid=t=>t.type+':'+t.id;
 const isSeen=t=>seen.find(s=>uid(s)===uid(t));
+const isDoing=t=>doing.some(s=>uid(s)===uid(t));
 const isWatch=t=>watch.some(s=>uid(s)===uid(t));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -719,16 +740,18 @@ const flat=p=>[...(p.flatrate||[]),...(p.free||[]),...(p.ads||[])];
 
 function card(t,extra=''){
   const img=t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="" loading="lazy">`:esc(t.title);
-  const b=isSeen(t)?'<span class="badge">Gesehen</span>':'';
+  const b=badge(t);
   return `<button class="card" data-k="${esc(uid(t))}"><div class="poster">${b}${img}<div class="logos" data-logos="${esc(uid(t))}"></div></div><div class="ct">${esc(t.title)}</div><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}<span class="rt" data-run="${esc(uid(t))}"></span></div>${extra}</button>`;
 }
 let shown=new Map();
+function badge(t){return isDoing(t)?'<span class="badge">▶ Schaue ich</span>':isSeen(t)?'<span class="badge">Gesehen</span>':''}
 const liked=t=>{const s=isSeen(t);return !!s&&s.liked!==false};
 const pickBtn=t=>`<button class="pick${liked(t)?' on':''}" data-p="${esc(uid(t))}" aria-pressed="${liked(t)}" aria-label="Gesehen und gefällt mir" title="${liked(t)?'Gesehen und gemocht (nochmal tippen zum Entfernen)':'Gesehen und gefällt mir'}">${liked(t)?'♥':'♡'}</button>`;
+const doingBtn=t=>`<button class="db${isDoing(t)?' on':''}" data-g="${esc(uid(t))}" aria-pressed="${isDoing(t)}" aria-label="Schaue ich gerade" title="${isDoing(t)?'Schaue ich gerade (nochmal tippen zum Entfernen)':'Schaue ich gerade'}">▶\uFE0E</button>`;
 const watchBtn=t=>`<button class="wb${isWatch(t)?' on':''}" data-w="${esc(uid(t))}" aria-pressed="${isWatch(t)}" aria-label="Merkliste" title="${isWatch(t)?'Auf der Merkliste (nochmal tippen zum Entfernen)':'Auf die Merkliste'}">${isWatch(t)?'✓':'＋'}</button>`;
 function grid(el,list,extras={},opt={}){
   list.forEach(t=>shown.set(uid(t),t));
-  const one=t=>opt.pick?`<div class="cw">${card(t,extras[uid(t)]||'')}${pickBtn(t)}${watchBtn(t)}</div>`:card(t,extras[uid(t)]||'');
+  const one=t=>opt.pick?`<div class="cw">${card(t,extras[uid(t)]||'')}${pickBtn(t)}${watchBtn(t)}${doingBtn(t)}</div>`:card(t,extras[uid(t)]||'');
   if(list.length)el.innerHTML=`<div class="grid">${list.map(one).join('')}</div>`;else emptyBox(el,{i:'🔍',t:'Keine Treffer',x:opt.none||'Versuch es mit einem anderen Begriff oder lockere die Filter.'});
   list.forEach(t=>details(t).then(d=>{
     const r=runShort(t,d),box=el.querySelector(`[data-run="${CSS.escape(uid(t))}"]`);
@@ -927,14 +950,15 @@ async function lgOpen(ids,params,url){
   if(await lgLaunch('com.webos.app.browser',{target:url}))return false;
   location.href=url;return false}
 document.addEventListener('click',e=>{
-  const a=e.target.closest('a.pv,a.trl');if(!a)return;
+  const a=e.target.closest('a.pv,a.trl,a.nwb[data-p]');if(!a)return;
+  const title=a.dataset.title||curTitle;
   const name=a.dataset.p||'',lg=typeof PalmServiceBridge!=='undefined';
-  if(!lg){if(/disney/i.test(name)){try{navigator.clipboard.writeText(curTitle).then(()=>toast(`„${curTitle}“ ist kopiert. Bei Disney+ in die Suche einfügen.`),()=>{})}catch(x){}}return}
+  if(!lg){if(/disney/i.test(name)){try{navigator.clipboard.writeText(title).then(()=>toast(`„${title}“ ist kopiert. Bei Disney+ in die Suche einfügen.`),()=>{})}catch(x){}}return}
   e.preventDefault();
   if(a.classList.contains('trl')){const v=(a.href.match(/[?&]v=([^&]+)/)||[])[1];
     lgOpen(v?['youtube.leanback.v4']:[],v?{contentTarget:'https://www.youtube.com/tv?v='+v}:null,a.href);return}
   const m=LGAPPS.find(([r])=>r.test(name));
-  toast(m?`${name} wird geöffnet. Suche dort nach „${curTitle}“.`:`${name} wird im Browser geöffnet.`);
+  toast(m?`${name} wird geöffnet. Suche dort nach „${title}“.`:`${name} wird im Browser geöffnet.`);
   lgOpen(m?m[1]:[],null,a.href);
 });
 const pvHtml=(arr,label)=>arr?.length?`<h3>${label}${arr.some(x=>mine.includes(x.provider_id))?' <span class="cm" style="font:500 13px Inter,sans-serif">· ✓ = hast du</span>':''}</h3><div class="plist">${arr.map(x=>`<a class="pv${mine.includes(x.provider_id)?' mine':''}" data-p="${esc(x.provider_name)}" href="${esc(provLink(x.provider_name,curTitle))}" target="_blank" rel="noopener" title="Bei ${esc(x.provider_name)} öffnen"><img src="${IMG}w92${esc(x.logo_path)}" alt="">${mine.includes(x.provider_id)?'<span class="mk" title="Hast du">✓</span>':''}${esc(x.provider_name)} ↗</a>`).join('')}</div>`:'';
@@ -1070,7 +1094,7 @@ if(!key||(!mine.length&&!load('fp_wizdone',0)))setTimeout(()=>{if(!$('#wiz').hid
  si.addEventListener('touchend',()=>{if(y0==null)return;si.style.transform='';if(dy>110)closeSheet();y0=null});}
 // ===== Scroll-Hinweise: überall zeigen, wo man weiter scrollen kann =====
 if(!TV){
-  const SEL='.chips,.fbar>.row,#sim .grid,#sheetIn,#bellP,.provpick,.wprov,#sug';
+  const SEL='.chips,.nwr,.fbar>.row,#sim .grid,#sheetIn,#bellP,.provpick,.wprov,#sug';
   const box=document.createElement('div');box.id='cues';box.setAttribute('aria-hidden','true');document.body.appendChild(box);
   const items=new Map();
   const mk=(cls,txt)=>{const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.className='scue '+cls;b.textContent=txt;box.appendChild(b);return b};
@@ -1152,9 +1176,10 @@ async function similar(t){
 }
 function seenButtons(t){
   const box=$('#seenBtns');if(!box)return;const s=isSeen(t);
-  box.innerHTML=`<span class="cm sl">Gesehen:</span><button class="${s&&s.liked!==false?'on':''}" data-a="like" title="Gesehen, gefiel mir">♥ Gefiel mir</button><button class="${s&&s.liked===false?'on':''}" data-a="dislike" title="Gesehen, gefiel mir nicht">✕ Nicht so</button>${s?'<button data-a="del" title="Doch nicht gesehen">Zurücksetzen</button>':''}<button class="${isWatch(t)?'on':''}" data-a="watch">${isWatch(t)?'✓ Auf der Merkliste':'＋ Merkliste'}</button>`;
+  box.innerHTML=`<span class="cm sl">Gesehen:</span><button class="${s&&s.liked!==false?'on':''}" data-a="like" title="Gesehen, gefiel mir">♥ Gefiel mir</button><button class="${s&&s.liked===false?'on':''}" data-a="dislike" title="Gesehen, gefiel mir nicht">✕ Nicht so</button>${s?'<button data-a="del" title="Doch nicht gesehen">Zurücksetzen</button>':''}<button class="${isWatch(t)?'on':''}" data-a="watch">${isWatch(t)?'✓ Auf der Merkliste':'＋ Merkliste'}</button><button class="${isDoing(t)?'on':''}" data-a="doing" aria-pressed="${isDoing(t)}">${isDoing(t)?'✓ Schaue ich gerade':'▶ Schaue ich gerade'}</button>`;
   box.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
     if(a==='watch'){toggleWatch(t);seenButtons(t);return}
+    if(a==='doing'){toggleDoing(t);return}
     if(a!=='del')unwatch(t);
     seen=seen.filter(x=>uid(x)!==uid(t));
     if(a!=='del')seen.unshift({...t,liked:a==='like',date:new Date().toLocaleDateString('de-DE')});
@@ -1164,9 +1189,10 @@ function seenButtons(t){
 // Markierungen auf allen sichtbaren Plakaten nachziehen
 function syncMarks(t){
   const k=CSS.escape(uid(t));
-  document.querySelectorAll(`.card[data-k="${k}"] .poster`).forEach(p=>{p.querySelector('.badge')?.remove();if(isSeen(t))p.insertAdjacentHTML('afterbegin','<span class="badge">Gesehen</span>')});
+  document.querySelectorAll(`.card[data-k="${k}"] .poster`).forEach(p=>{p.querySelector('.badge')?.remove();p.insertAdjacentHTML('afterbegin',badge(t))});
   document.querySelectorAll(`.pick[data-p="${k}"]`).forEach(b=>b.outerHTML=pickBtn(t));
   document.querySelectorAll(`.wb[data-w="${k}"]`).forEach(b=>b.outerHTML=watchBtn(t));
+  document.querySelectorAll(`.db[data-g="${k}"]`).forEach(b=>b.outerHTML=doingBtn(t));
   if(detailK===uid(t))seenButtons(t);
   updPicked();
 }
@@ -1181,10 +1207,10 @@ document.addEventListener('click',e=>{
 
 // Merkliste
 function saveWatch(){save('fp_watch',watch);changed()}
-function unwatch(t){if(isWatch(t)){watch=watch.filter(x=>uid(x)!==uid(t));saveWatch();renderWatch()}}
+function unwatch(t){if(isDoing(t)){doing=doing.filter(x=>uid(x)!==uid(t));saveDoing();renderDoing()}if(isWatch(t)){watch=watch.filter(x=>uid(x)!==uid(t));saveWatch();renderWatch()}}
 function toggleWatch(t){
   if(isWatch(t))watch=watch.filter(x=>uid(x)!==uid(t));
-  else watch.unshift({...t,added:new Date().toLocaleDateString('de-DE')});
+  else{unwatch(t);watch.unshift({...t,added:new Date().toLocaleDateString('de-DE')})}
   saveWatch();renderWatch();syncMarks(t);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.wb');if(!b)return;const t=shown.get(b.dataset.w);if(!t)return;toggleWatch(t);updListCounts();tipCount();
@@ -1202,7 +1228,7 @@ async function renderWatch(){
   const el=$('#watchList'),my=++watchReq;
   if(!watch.length){emptyBox(el,{i:'🔖',t:'Deine Merkliste ist leer',x:'Tippe bei einem Plakat auf ＋, um es dir für später zu merken. Bei Serien erinnert dich dann die 🔔 Glocke an neue Folgen.',a:'<a class="chip" href="#entdecken">Titel entdecken</a>'});navWatch(0);return}
   watch.forEach(t=>shown.set(uid(t),t));
-  el.innerHTML=`<p class="hint">${watch.length} Titel gemerkt.</p><div class="seen">${watch.map(t=>`<div class="si"><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}" aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}">${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.added?' · gemerkt am '+esc(t.added):''}</div><div class="cm" data-av="${esc(uid(t))}">${key?'Prüfe Verfügbarkeit …':''}</div>${t.type==='tv'?`<div class="cm epl" data-ep="${esc(uid(t))}"></div>`:''}</div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-ws="${esc(uid(t))}">✓ Schon gesehen</button><button data-wd="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
+  el.innerHTML=`<p class="hint">${watch.length} Titel gemerkt.</p><div class="seen">${watch.map(t=>`<div class="si"><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}" aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}">${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.added?' · gemerkt am '+esc(t.added):''}</div><div class="cm" data-av="${esc(uid(t))}">${key?'Prüfe Verfügbarkeit …':''}</div>${t.type==='tv'?`<div class="cm epl" data-ep="${esc(uid(t))}"></div>`:''}</div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-wn="${esc(uid(t))}">▶ Schaue ich gerade</button><button data-ws="${esc(uid(t))}">✓ Schon gesehen</button><button data-wd="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
   if(!key||!$('#v-merkliste').classList.contains('on'))return;
   fillEpisodes(el,my);
   const res=await Promise.all(watch.map(async t=>({t,f:flat(await providers(t))})));
@@ -1225,10 +1251,61 @@ $('#watchList').addEventListener('click',e=>{
   const b=e.target.closest('button,a[data-o]');if(!b)return;
   if(b.tagName==='A'){e.preventDefault();return openDetail(shown.get(b.dataset.o))}
   if(b.dataset.o)return openDetail(shown.get(b.dataset.o));
+  if(b.dataset.wn){const t=shown.get(b.dataset.wn);if(t)toggleDoing(t);return}
   const t=shown.get(b.dataset.ws||b.dataset.wd);if(!t)return;
   watch=watch.filter(x=>uid(x)!==uid(t));saveWatch();
   if(b.dataset.ws){seen=seen.filter(x=>uid(x)!==uid(t));seen.unshift({...t,liked:true,date:new Date().toLocaleDateString('de-DE')});save('fp_seen',seen);changed();recDirty=true;renderSeen()}
   renderWatch();syncMarks(t);
+});
+// Schaue ich gerade: ein Titel steht entweder hier oder auf der Merkliste
+function saveDoing(){save('fp_now',doing);changed()}
+function moveUndo(){const w=watch,d=doing,s=seen;return ()=>{watch=w;doing=d;seen=s;save('fp_seen',seen);saveWatch();saveDoing();recDirty=true;renderWatch();renderDoing();renderSeen();shown.forEach(t=>syncMarks(t));updListCounts()}}
+function toggleDoing(t){
+  const on=!isDoing(t),undo=moveUndo();
+  doing=doing.filter(x=>uid(x)!==uid(t));
+  if(on){watch=watch.filter(x=>uid(x)!==uid(t));doing=[{...t,since:new Date().toLocaleDateString('de-DE')},...doing];saveWatch();renderWatch()}
+  saveDoing();recDirty=true;renderDoing();syncMarks(t);updListCounts();
+  toast(on?'▶ Steht jetzt unter „Schaue ich gerade“.':'Aus „Schaue ich gerade“ entfernt.',undo);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.db');if(!b)return;const t=shown.get(b.dataset.g);if(t){toggleDoing(t);tipCount()}});
+// Zeile oben auf der Startseite: erster eigener Dienst, sonst irgendein Abo-Dienst, sonst das Detailblatt
+let nowReq=0,nowFoc=false;
+async function nowBar(){
+  const el=$('#nowbar'),my=++nowReq;el.hidden=!key||!doing.length;if(el.hidden){el.innerHTML='';return}
+  doing.forEach(t=>shown.set(uid(t),t));
+  const list=doing.slice(0,20),ps=await Promise.all(list.map(t=>providers(t).then(flat).catch(()=>[])));
+  if(my!==nowReq)return;
+  el.innerHTML=`<a class="nwl" href="#schaue" aria-label="Schaue ich gerade">▶ <span>Schaue ich gerade</span></a><div class="nwr">${list.map((t,i)=>{
+    const p=ps[i].find(x=>mine.includes(x.provider_id))||ps[i][0],pic=t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>';
+    return p?`<a class="nwb" data-p="${esc(p.provider_name)}" data-title="${esc(t.title)}" href="${esc(provLink(p.provider_name,t.title))}" target="_blank" rel="noopener" title="${esc(t.title)} bei ${esc(p.provider_name)} öffnen">${pic}<span><b>${esc(t.title)}</b><i>${esc(p.provider_name)} ↗</i></span></a>`
+      :`<a class="nwb" data-o="${esc(uid(t))}" href="#titel/${esc(t.type)}/${t.id}">${pic}<span><b>${esc(t.title)}</b><i>Details</i></span></a>`}).join('')}</div>`;
+  // Fernseher: beim Start gleich auf dem ersten Titel stehen, OK öffnet den Dienst
+  if(TV&&!nowFoc){nowFoc=true;const f=document.activeElement;if((!f||f===document.body||f.closest('#nav'))&&$('#v-entdecken').classList.contains('on')&&$('#wiz').hidden)el.querySelector('.nwb')?.focus({preventScroll:true})}
+}
+let doingReq=0;
+async function renderDoing(){
+  nowBar();
+  const el=$('#doingList'),my=++doingReq;
+  if(!doing.length){emptyBox(el,{i:'▶️',t:'Du schaust gerade nichts',x:'Tippe bei einem Plakat auf ▶. Der Titel steht dann beim Start ganz oben, mit direktem Sprung zum Dienst.',a:'<a class="chip" href="#merkliste">Zur Merkliste</a>'});return}
+  doing.forEach(t=>shown.set(uid(t),t));
+  el.innerHTML=`<div class="seen">${doing.map(t=>{const u=esc(uid(t)),h=`href="#titel/${esc(t.type)}/${t.id}" data-o="${u}"`;return `<div class="si"><a class="tl" ${h} aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" ${h}>${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.since?' · seit '+esc(t.since):''}</div><div class="cm" data-av="${u}"></div>${t.type==='tv'?`<div class="cm epl" data-ep="${u}"></div>`:''}</div><div class="acts"><button data-o="${u}">Details</button><button data-nf="${u}">✓ Fertig gesehen</button><button data-nd="${u}">Entfernen</button></div></div>`}).join('')}</div>`;
+  if(!key||!$('#v-schaue').classList.contains('on'))return;
+  doing.forEach(async t=>{
+    const at=a=>my===doingReq?el.querySelector(`[${a}="${CSS.escape(uid(t))}"]`):null;
+    providers(t).then(p=>{const f=flat(p),ids=myIds(f),b=at('data-av');if(b)b.innerHTML=ids.length?`<span class="avl">✓ Bei dir: ${f.filter(x=>ids.includes(x.provider_id)).map(x=>esc(x.provider_name)).join(', ')}</span>`:f.length?`Im Abo bei: ${f.slice(0,3).map(x=>esc(x.provider_name)).join(', ')}`:'Derzeit nicht im Abo verfügbar'}).catch(()=>{});
+    if(t.type==='tv')details(t).then(d=>{const b=at('data-ep');if(b)b.innerHTML=epLine(epInfo(d))}).catch(()=>{});
+  });
+}
+$('#doingList').addEventListener('click',e=>{
+  const b=e.target.closest('button,a[data-o]');if(!b)return;
+  if(b.dataset.o){e.preventDefault();return openDetail(shown.get(b.dataset.o))}
+  const t=shown.get(b.dataset.nf||b.dataset.nd);if(!t)return;
+  if(b.dataset.nd)return toggleDoing(t);
+  const undo=moveUndo(),was=isSeen(t);
+  doing=doing.filter(x=>uid(x)!==uid(t));
+  seen=[{...t,liked:was?was.liked!==false:true,date:new Date().toLocaleDateString('de-DE')},...seen.filter(x=>uid(x)!==uid(t))];
+  save('fp_seen',seen);saveDoing();recDirty=true;renderDoing();renderSeen();syncMarks(t);updListCounts();
+  toast('✓ Fertig! Steht jetzt unter „Gesehen“.',undo);
 });
 // Neue und bald kommende Folgen bei Serien auf der Merkliste
 const NEW_DAYS=14,SOON_DAYS=30;
@@ -1245,7 +1322,7 @@ const inTxt=n=>n===0?'heute':n===1?'morgen':`am ${fmtDate(new Date(Date.now()+n*
 const epLine=i=>[i.neu?`<span class="epn">Neue Folge ${epCode(i.neu.e)}</span> ${agoTxt(i.neu.days)}${i.neu.e.name?' · „'+esc(i.neu.e.name)+'“':''}`:'',
   i.next?`${i.next.soon?'<span class="eps">Bald</span> ':''}${i.next.e.episode_number===1?'Neue Staffel '+i.next.e.season_number:'Nächste Folge '+epCode(i.next.e)} ${inTxt(i.next.days)}`:''].filter(Boolean).join('<br>');
 async function epScan(){
-  const m=new Map();[...watch,...seen.filter(t=>t.liked!==false)].forEach(t=>{if(t.type==='tv'&&!m.has(uid(t)))m.set(uid(t),t)});
+  const m=new Map();[...doing,...watch,...seen.filter(t=>t.liked!==false)].forEach(t=>{if(t.type==='tv'&&!m.has(uid(t)))m.set(uid(t),t)});
   const tv=[...m.values()].slice(0,60);
   const out=await Promise.all(tv.map(async t=>{try{return {t,i:epInfo(await details(t))}}catch{return {t,i:{}}}}));
   return out;
@@ -1272,14 +1349,14 @@ function bellOpen(o){
 $('#bell').addEventListener('click',e=>{e.stopPropagation();bellOpen($('#bellP').hidden)});
 document.addEventListener('click',e=>{if(!$('#bellP').hidden&&!e.target.closest('.bellw'))bellOpen(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bellP').hidden)bellOpen(false)});
-$('#bellL').addEventListener('click',e=>{const a=e.target.closest('a[data-o]');if(!a)return;e.preventDefault();const t=watch.find(x=>uid(x)===a.dataset.o)||seen.find(x=>uid(x)===a.dataset.o)||shown.get(a.dataset.o);bellOpen(false);if(t)openDetail(t)});
+$('#bellL').addEventListener('click',e=>{const a=e.target.closest('a[data-o]');if(!a)return;e.preventDefault();const t=doing.find(x=>uid(x)===a.dataset.o)||watch.find(x=>uid(x)===a.dataset.o)||seen.find(x=>uid(x)===a.dataset.o)||shown.get(a.dataset.o);bellOpen(false);if(t)openDetail(t)});
 async function fillEpisodes(el,my){
   const list=await epScan();if(my!==watchReq)return;
   list.forEach(({t,i})=>{const b=el.querySelector(`[data-ep="${CSS.escape(uid(t))}"]`);if(b)b.innerHTML=epLine(i)});
   bellRender(list);
 }
 async function checkEpisodes(){
-  if(!key||![...watch,...seen].some(t=>t.type==='tv'))return 0;
+  if(!key||![...doing,...watch,...seen].some(t=>t.type==='tv'))return 0;
   const list=await epScan();
   bellRender(list);
 }
@@ -1323,7 +1400,7 @@ async function addRecs(base,page,offset){
   await Promise.all(base.map(async(b,i)=>{
     const d=await tmdb(`/${b.type}/${b.id}/recommendations`,{page}).catch(()=>({results:[]}));
     (d.results||[]).slice(0,20).forEach((x,r)=>{
-      const t=norm(x,b.type);if(isSeen(t))return;const k=uid(t);
+      const t=norm(x,b.type);if(isSeen(t)||isDoing(t))return;const k=uid(t);
       const w=((20-r)/20+(1-(i+offset)/Math.max(allLiked().length,1))*.3)/page;
       let o=score.get(k);
       if(!o){o={t,s:0,from:[]};score.set(k,o);fresh.push(o)}
@@ -1555,7 +1632,7 @@ $('#pfilter').addEventListener('input',renderProv);
 $('#provpick').addEventListener('change',e=>{const id=+e.target.value;mine=e.target.checked?[...new Set([...mine,id])]:mine.filter(x=>x!==id);save('fp_mine',mine);changed();if($('#dMine').checked)dStarted=false});
 // Sichern: komplette Liste oder nur die Streaming-Dienste
 async function copyOut(t,what){$('#bak').value=t;try{await navigator.clipboard.writeText(t);$('#bstat').textContent=what+' in die Zwischenablage kopiert.'}catch{$('#bstat').textContent='Text oben markieren und kopieren.'}}
-$('#bExp').addEventListener('click',()=>copyOut(JSON.stringify({seen,mine,watch}),'Komplette Liste'));
+$('#bExp').addEventListener('click',()=>copyOut(JSON.stringify({seen,mine,watch,doing}),'Komplette Liste'));
 $('#bExpP').addEventListener('click',()=>{
   if(!mine.length){$('#bstat').textContent='Noch keine Streaming-Dienste angehakt.';return}
   const names=mine.map(id=>allProv.find(p=>p.provider_id===id)?.provider_name).filter(Boolean);
@@ -1568,6 +1645,7 @@ $('#bImp').addEventListener('click',()=>{
   // nur übernehmen, was in der Sicherung steckt; eine reine Anbieterliste lässt Gesehen und Merkliste unverändert
   if(Array.isArray(d.seen)){seen=d.seen;save('fp_seen',seen);renderSeen();recDirty=true;done.push(seen.length+' gesehene Titel')}
   if(Array.isArray(d.watch)){watch=d.watch;save('fp_watch',watch);renderWatch();done.push(watch.length+' gemerkte Titel')}
+  if(Array.isArray(d.doing)){doing=d.doing;save('fp_now',doing);renderDoing();done.push(doing.length+' laufende Titel')}
   if(Array.isArray(d.mine)){mine=d.mine.map(Number).filter(Boolean);save('fp_mine',mine);if(allProv.length)renderProv();done.push(mine.length+' Streaming-Dienste')}
   changed();updPicked();shown.forEach(t=>syncMarks(t));
   $('#bstat').textContent='Übernommen: '+done.join(', ')+'.';
@@ -1585,7 +1663,7 @@ async function gh(path,opt={}){
   if(!r.ok)throw new Error('GitHub antwortet mit Fehler '+r.status+'.');
   return r.json();
 }
-const state=()=>({v:1,upd,seen,watch,mine});
+const state=()=>({v:1,upd,seen,watch,doing,mine});
 async function findGist(){
   for(let pg=1;pg<=5;pg++){const l=await gh('/gists?per_page=100&page='+pg);const g=l.find(g=>g.files?.[GF]);if(g)return g.id;if(l.length<100)break}
   return null;
@@ -1598,9 +1676,9 @@ async function pull(){
 const push=()=>gh('/gists/'+gistId,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:JSON.stringify(state())}}})});
 function byUid(a,b){const m=new Map();[...b,...a].forEach(x=>m.set(uid(x),x));return [...m.values()]}
 function applyState(r){
-  seen=r.seen||[];watch=r.watch||[];mine=r.mine||[];if(r.upd)upd=r.upd;
-  save('fp_seen',seen);save('fp_watch',watch);save('fp_mine',mine);save('fp_upd',upd);
-  recDirty=true;renderSeen();renderWatch();if(allProv.length)renderProv();updPicked();shown.forEach(t=>syncMarks(t));
+  seen=r.seen||[];if(Array.isArray(r.doing))doing=r.doing;watch=(r.watch||[]).filter(t=>!isDoing(t));mine=r.mine||[];if(r.upd)upd=r.upd;
+  save('fp_seen',seen);save('fp_watch',watch);save('fp_now',doing);save('fp_mine',mine);save('fp_upd',upd);
+  recDirty=true;renderSeen();renderWatch();renderDoing();updListCounts();if(allProv.length)renderProv();updPicked();shown.forEach(t=>syncMarks(t));
 }
 async function syncNow(merge=false){
   if(!ghTok||syncing)return;syncing=true;setSync('Synchronisiere …');
@@ -1614,7 +1692,7 @@ async function syncNow(merge=false){
     const r=await pull();
     if(r&&merge){
       const s2=byUid(seen,r.seen||[]);
-      applyState({seen:s2,watch:byUid(watch,r.watch||[]).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(r.mine||[])])],upd:Date.now()});
+      applyState({seen:s2,doing:byUid(doing,r.doing||[]),watch:byUid(watch,r.watch||[]).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(r.mine||[])])],upd:Date.now()});
       await push();
     }else if(r&&r.upd>upd)applyState(r);
     else if(!r||r.upd<upd)await push();
@@ -1699,7 +1777,7 @@ async function pairShow(){
 async function pairApply(d){
   if(d.key)await saveKey(d.key);
   const s2=byUid(d.seen||[],seen);
-  applyState({seen:s2,watch:byUid(d.watch||[],watch).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(d.mine||[])])],upd:Date.now()});
+  applyState({seen:s2,doing:byUid(d.doing||[],doing),watch:byUid(d.watch||[],watch).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(d.mine||[])])],upd:Date.now()});
   if(d.tok){ghTok=d.tok;save('fp_gh',ghTok);$('#ghtok').value=ghTok;gistId='';save('fp_gist','');synced=false;syncNow(true)}
 }
 // Sender (Handy): erst nach ausdrücklicher Bestätigung schicken
@@ -1713,7 +1791,7 @@ async function pairSend(ch,raw){
   pairS=me;
   pairUi('Mit diesem Gerät verbinden?',`<p>Steht auf deinem Fernseher gerade diese Zahl?</p><div class="pcode">${me.code}</div><p>Dann werden dein TMDB-Schlüssel${ghTok?', dein GitHub-Token':''}, deine Dienste, Gesehen und Merkliste verschlüsselt dorthin geschickt.</p><p class="hint"><b>Nur verbinden, wenn du den Code gerade selbst auf deinem eigenen Gerät gescannt hast.</b></p><p class="wst" id="pairSt" role="status"></p>`,LATER+'<button class="pri" id="pairGo">Verbinden</button>');
   $('#pairGo').onclick=async()=>{const st=$('#pairSt'),go=$('#pairGo');go.disabled=true;st.className='wst';st.textContent='Sende …';
-    for(let i=0;i<16&&!ok&&pairS===me;i++){if(me.isUp()&&i%2===0)await me.send({t:'data',key,tok:ghTok||'',seen,watch,mine});await new Promise(r=>setTimeout(r,1000))}
+    for(let i=0;i<16&&!ok&&pairS===me;i++){if(me.isUp()&&i%2===0)await me.send({t:'data',key,tok:ghTok||'',seen,watch,doing,mine});await new Promise(r=>setTimeout(r,1000))}
     if(!ok&&pairS===me){go.disabled=false;st.className='wst bad';st.textContent='Keine Antwort. Ist der Code auf dem Fernseher noch zu sehen? Dann tippe noch einmal auf „Verbinden“.'}};
 }
 $('#pairBtn').addEventListener('click',pairShow);
@@ -1733,16 +1811,18 @@ function route(){
   }
   showView(h||(key?'entdecken':'einstellungen'));
 }
-function updListCounts(){document.querySelectorAll('.lc[data-c=w]').forEach(e=>e.textContent=watch.length?'('+watch.length+')':'');document.querySelectorAll('.lc[data-c=s]').forEach(e=>e.textContent=seen.length?'('+seen.length+')':'')}
+function updListCounts(){document.querySelectorAll('.lc[data-c=n]').forEach(e=>e.textContent=doing.length?'('+doing.length+')':'');document.querySelectorAll('.lc[data-c=w]').forEach(e=>e.textContent=watch.length?'('+watch.length+')':'');document.querySelectorAll('.lc[data-c=s]').forEach(e=>e.textContent=seen.length?'('+seen.length+')':'')}
 function showView(v){
-  const ok=['entdecken','suche','empfehlungen','merkliste','gesehen','einstellungen'].includes(v)?v:'entdecken';
+  const ok=['entdecken','suche','empfehlungen','schaue','merkliste','gesehen','einstellungen'].includes(v)?v:'entdecken';
   lastView=ok;closeSheet();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok||a.dataset.v2===ok));$('#gear').classList.toggle('on',ok==='einstellungen');
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok||(a.dataset.v2||'').split(' ').includes(ok)));$('#gear').classList.toggle('on',ok==='einstellungen');
   document.querySelectorAll('.lsw [data-l]').forEach(a=>{const on=a.dataset.l===ok;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')});updListCounts();
   if(ok==='empfehlungen'&&key){if(recDirty)computeRecs();else loadGenres().then(renderRecs,()=>{})}
   if(ok==='entdecken'&&key&&!dStarted){dStarted=true;loadDiscover()}
   if(ok==='merkliste')renderWatch();
+  if(ok==='schaue')renderDoing();
+  if(ok==='entdecken')nowBar();
 }
 addEventListener('hashchange',route);
 $('#onlyMine').checked=!!load('fp_only',false);
