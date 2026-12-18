@@ -236,6 +236,13 @@ html.tv header{padding:18px 48px;position:static}
 html.tv .pick,html.tv .wb{width:52px;height:52px;font-size:22px}html.tv .wb{top:70px}
 html.tv .hero{min-height:420px}
 a.chip.trl{display:inline-flex;align-items:center;text-decoration:none;background:var(--grad);border:0;color:#fff;font-weight:600}
+.eplist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:12px}
+.ep{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.ep img,.ep .ph{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--panel2,#222)}
+.ep b{display:block;line-height:1.3}.ep p{margin:6px 0 0;font-size:14px;color:var(--mute);line-height:1.45}
+.ep.fut{opacity:.6}
+#seasons .chip.on{background:var(--grad);color:#fff;border-color:transparent}#seasons .chip.on .cm{color:#fff}
+@media(max-width:520px){.ep{grid-template-columns:96px minmax(0,1fr)}.ep img,.ep .ph{width:96px}}
 </style>
 </head>
 <body>
@@ -571,9 +578,9 @@ const LINKS=[
 const provLink=(name,title)=>{const q=encodeURIComponent(title);const m=LINKS.find(([r])=>r.test(name));return m?m[1](q):'https://www.justwatch.com/de/Suche?q='+q};
 let curTitle='';
 const pvHtml=(arr,label)=>arr?.length?`<h3>${label}</h3><div class="plist">${arr.map(x=>`<a class="pv${mine.includes(x.provider_id)?' mine':''}" href="${esc(provLink(x.provider_name,curTitle))}" target="_blank" rel="noopener" title="Bei ${esc(x.provider_name)} öffnen"><img src="${IMG}w92${esc(x.logo_path)}" alt="">${esc(x.provider_name)} ↗</a>`).join('')}</div>`:'';
-let detailK='';
+let detailK='',detailT=null;
 async function openDetail(t){
-  if(!t)return;const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;$('#sheet').classList.add('on');si.scrollTop=0;detailK=uid(t);
+  if(!t)return;const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;$('#sheet').classList.add('on');si.scrollTop=0;detailK=uid(t);detailT=t;
   si.innerHTML='<button class="close" aria-label="Schließen">✕</button><p>Lade Details …</p>';
   try{
     const [d,p]=await Promise.all([details(t),providers(t)]);
@@ -594,12 +601,44 @@ async function openDetail(t){
       <div class="prov">${pvHtml(p.flatrate,'Im Abo')}${pvHtml([...(p.free||[]),...(p.ads||[])],'Kostenlos')}${pvHtml(p.rent,'Leihen')}${pvHtml(p.buy,'Kaufen')}
       ${any?'':'<p class="empty">Derzeit bei keinem Streaming-Anbieter in Deutschland gelistet.</p>'}
       ${p.link?`<p class="hint"><a href="${esc(p.link)}" target="_blank" rel="noopener">Alle Angebote bei TMDB/JustWatch ansehen</a></p>`:''}</div>
+      ${t.type==='tv'?seasonBlock(d):''}
       <h3 class="simh">Ähnliche Titel</h3><div id="sim"><p class="hint">Lade ähnliche Titel …</p></div>`;
     seenButtons(t);similar(t);
+    if(t.type==='tv'){const s0=pickSeason(d);if(s0!=null)showSeason(t,s0)}
     $('#copyLink').onclick=async()=>{const u=location.origin+location.pathname+'#titel/'+t.type+'/'+t.id;try{await navigator.clipboard.writeText(u);$('#copyStat').textContent='Kopiert.'}catch{$('#copyStat').textContent=u}};
     if(TV)$('#seenBtns button')?.focus();
   }catch(err){si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><p>${esc(err.message)}</p>`}
 }
+// Staffeln und Folgen (nur Serien)
+const fmtDate=s=>s?new Date(s+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}):'';
+const seasonList=d=>(d.seasons||[]).filter(x=>x.episode_count>0).sort((a,b)=>(a.season_number||99)-(b.season_number||99));
+const pickSeason=d=>{const l=seasonList(d);if(!l.length)return null;const r=l.filter(x=>x.season_number>0);return (r[0]||l[0]).season_number};
+function seasonBlock(d){
+  const l=seasonList(d);if(!l.length)return '';
+  const eps=d.number_of_episodes?` · ${d.number_of_episodes} Folgen`:'';
+  return `<h3 class="simh">Staffeln und Folgen</h3><p class="hint">${l.filter(x=>x.season_number>0).length} Staffel${l.filter(x=>x.season_number>0).length===1?'':'n'}${eps}</p>
+    <div class="chips" id="seasons">${l.map(x=>`<button class="chip" data-season="${x.season_number}" title="${esc(x.name)}${x.air_date?' · '+esc(x.air_date.slice(0,4)):''}">${x.season_number?'Staffel '+x.season_number:esc(x.name||'Specials')} <span class="cm">(${x.episode_count})</span></button>`).join('')}</div>
+    <div id="eps"></div>`;
+}
+const seasonCache=new Map();
+async function showSeason(t,n){
+  const box=$('#eps');if(!box)return;const k=uid(t);
+  document.querySelectorAll('#seasons .chip').forEach(b=>{const on=+b.dataset.season===n;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  box.innerHTML='<p class="hint">Lade Folgen …</p>';
+  const ck=k+':'+n;
+  if(!seasonCache.has(ck))seasonCache.set(ck,tmdb(`/tv/${t.id}/season/${n}`).catch(e=>{seasonCache.delete(ck);throw e}));
+  try{
+    const s=await seasonCache.get(ck);
+    if(detailK!==k)return;
+    const today=new Date().toISOString().slice(0,10);
+    box.innerHTML=(s.overview?`<p class="hint">${esc(s.overview)}</p>`:'')+`<ol class="eplist">${(s.episodes||[]).map(e=>{
+      const fut=e.air_date&&e.air_date>today;
+      const meta=[fmtDate(e.air_date)+(fut?' (kommt noch)':''),e.runtime?fmtMin(e.runtime):'',e.vote_average&&e.vote_count?'★ '+e.vote_average.toFixed(1):''].filter(Boolean).join(' · ');
+      return `<li class="ep${fut?' fut':''}">${e.still_path?`<img src="${IMG}w300${esc(e.still_path)}" alt="" loading="lazy">`:'<div class="ph"></div>'}
+        <div><b>${e.episode_number}. ${esc(e.name||'Folge '+e.episode_number)}</b><div class="cm">${esc(meta)}</div>${e.overview?`<p>${esc(e.overview)}</p>`:''}</div></li>`}).join('')}</ol>`;
+  }catch(err){if(detailK===k)box.innerHTML=`<p class="hint">${esc(err.message)}</p>`}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-season]');if(!b)return;const t=detailT;if(t)showSeason(t,+b.dataset.season)});
 // Ähnliche Titel im Detailblatt (TMDB-Empfehlungen, sonst „ähnlich“)
 async function similar(t){
   const k=uid(t);
