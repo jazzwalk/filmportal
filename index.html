@@ -880,7 +880,7 @@ function wizRender(){
   if(wizI===4){$('#wizKeyIn').value=key||'';$('#wizKey').onsubmit=async e=>{e.preventDefault();const v=$('#wizKeyIn').value.trim(),ws=$('#wizSt');
     if(!v){ws.textContent='Das Feld ist noch leer. Füge zuerst den Schlüssel ein.';return}
     ws.className='wst';ws.textContent='Einen Moment, ich prüfe den Schlüssel …';
-    try{await saveKey(v);ws.className='wst ok';ws.textContent='✓ Der Schlüssel funktioniert!';setTimeout(()=>{wizI=5;wizRender()},900)}
+    try{await saveKey(v);$('#wizKeyIn').value=key;ws.className='wst ok';ws.textContent='✓ Der Schlüssel funktioniert!';setTimeout(()=>{wizI=5;wizRender()},900)}
     catch(err){ws.className='wst bad';ws.textContent=/Schlüssel/.test(err.message)?'Das hat nicht geklappt. Bitte prüfe, ob du die ganze Zeile bei „API Key“ kopiert hast, und versuche es noch einmal.':err.message}}}
   if(wizI===5)wizProv();
   (TV?$('#wizIn .pri, #wizIn input'):$('#wizT'))?.focus?.();
@@ -1318,8 +1318,15 @@ dFilterUi();
 // Einstellungen
 $('#key').value=key;
 $('#welcome').hidden=!!key;
+// Schlüssel aus eingefügtem Text heraussuchen: ganze Zeilen, Leerzeichen, Zeilenumbrüche oder das lange Lesezugriffstoken
+function extractKey(raw){
+  const t=String(raw||'');
+  const hex=t.match(/(?:^|[^0-9a-f])([0-9a-f]{32})(?![0-9a-f])/i);if(hex)return hex[1].toLowerCase();
+  const jwt=t.replace(/\s+/g,'').match(/eyJ[\w-]+\.[\w-]+\.[\w-]+/);if(jwt)return jwt[0];
+  return t.replace(/\s+/g,'').replace(/^["'„“]+|["'„“]+$/g,'');
+}
 async function saveKey(v){
-  key=v.trim();save('fp_key',key);$('#key').value=key;provCache.clear();detCache.clear();
+  key=extractKey(v);save('fp_key',key);$('#key').value=key;provCache.clear();detCache.clear();
   await tmdb('/configuration',{});
   $('#welcome').hidden=true;genresP=null;dStarted=false;await loadProv();
 }
