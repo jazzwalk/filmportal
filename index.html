@@ -899,7 +899,7 @@ $('#wiz').addEventListener('click',async e=>{
   wizI=+w;wizRender();
 });
 function wizOpen(i){wizI=i??(key?7:0);$('#wiz').hidden=false;document.body.classList.add('wizon');wizRender()}
-function wizClose(){$('#wiz').hidden=true;document.body.classList.remove('wizon')}
+function wizClose(){if(key)save('fp_wizdone',1);$('#wiz').hidden=true;document.body.classList.remove('wizon')}
 addEventListener('keydown',e=>{if(!$('#wiz').hidden&&(e.key==='Escape'||e.keyCode===461)){e.preventDefault();wizClose()}});
 document.addEventListener('click',e=>{if(e.target.closest('.wizOpen')){e.preventDefault();wizOpen(key?6:0)}});
 if(!key||(!mine.length&&!load('fp_wizdone',0)))setTimeout(()=>wizOpen(),300);
