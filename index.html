@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
 // TV-Modus: LG webOS und andere Smart-TVs, oder ?tv=1 in der Adresse
-if(/Web0S|webOS|SmartTV|SMART-TV|Tizen|HbbTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search))document.documentElement.classList.add('tv');
+if(/Web0S|webOS|NetCast|SmartTV|SMART-TV|Tizen|HbbTV|Android TV|GoogleTV|BRAVIA|VIDAA|PhilipsTV|Viera|\bAFT[A-Z0-9]+\b/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search))document.documentElement.classList.add('tv');
 </script>
 <style>
 /* VOICE: abendliches Kino, ruhig und persönlich
@@ -629,7 +629,7 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
 
 <script>
 {
-const VERSION='2026-12-18.1';
+const VERSION='2026-12-18.2';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -828,7 +828,7 @@ if(TV){
     if(m!==document.scrollingElement&&!m.contains(el))return;
     const v=view(m),r=el.getBoundingClientRect();glide(m,m.scrollTop+(r.top+r.bottom)/2-(v.top+v.bottom)/2)};
   addEventListener('keydown',e=>{
-    if(e.keyCode===461||e.key==='GoBack'||e.key==='BrowserBack'){
+    if(e.keyCode===461||e.keyCode===10009||e.key==='GoBack'||e.key==='BrowserBack'){
       if($('#sheet').classList.contains('on')){e.preventDefault();closeSheet()}
       return;
     }
@@ -884,13 +884,13 @@ if(TV){
 const LINKS=[
   [/netflix/i,q=>'https://www.netflix.com/search?q='+q],
   [/amazon|prime video/i,q=>'https://www.amazon.de/s?i=instant-video&k='+q],
-  [/disney/i,q=>'https://www.disneyplus.com/de-de/search?q='+q],
+  [/disney/i,()=>'https://www.disneyplus.com/home'] /* Disney+ hat keine öffentliche Such-Adresse mehr (404) */,
   [/apple tv/i,q=>'https://tv.apple.com/de/search?term='+q],
   [/google play/i,q=>'https://play.google.com/store/search?c=movies&q='+q],
   [/youtube/i,q=>'https://www.youtube.com/results?search_query='+q],
   [/rtl/i,q=>'https://plus.rtl.de/suche?q='+q],
   [/joyn/i,q=>'https://www.joyn.de/suche?q='+q],
-  [/ard/i,q=>'https://www.ardmediathek.de/suche/'+q],
+  [/\bard\b/i,q=>'https://www.ardmediathek.de/suche/'+q],
   [/zdf/i,q=>'https://www.zdf.de/suche?q='+q],
   [/arte/i,q=>'https://www.arte.tv/de/search/?q='+q],
   [/mubi/i,q=>'https://mubi.com/de/search/films?query='+q],
@@ -898,7 +898,38 @@ const LINKS=[
 ];
 const provLink=(name,title)=>{const q=encodeURIComponent(title);const m=LINKS.find(([r])=>r.test(name));return m?m[1](q):'https://www.justwatch.com/de/Suche?q='+q};
 let curTitle='';
-const pvHtml=(arr,label)=>arr?.length?`<h3>${label}${arr.some(x=>mine.includes(x.provider_id))?' <span class="cm" style="font:500 13px Inter,sans-serif">· ✓ = hast du</span>':''}</h3><div class="plist">${arr.map(x=>`<a class="pv${mine.includes(x.provider_id)?' mine':''}" href="${esc(provLink(x.provider_name,curTitle))}" target="_blank" rel="noopener" title="Bei ${esc(x.provider_name)} öffnen"><img src="${IMG}w92${esc(x.logo_path)}" alt="">${mine.includes(x.provider_id)?'<span class="mk" title="Hast du">✓</span>':''}${esc(x.provider_name)} ↗</a>`).join('')}</div>`:'';
+// Anbieter-Knöpfe sind immer normale Weblinks (Handy, Computer, andere Fernseher). Nur in der LG-App, wo es die
+// PalmServiceBridge gibt, wird zuerst die installierte TV-App gestartet; klappt das nicht, öffnet sich der Weblink.
+const LGAPPS=[
+  [/netflix/i,['netflix']],[/amazon|prime video/i,['amazon']],[/disney/i,['com.disney.disneyplus-prod']],
+  [/apple tv/i,['com.apple.appletv','com.apple.appletv.web']],[/youtube/i,['youtube.leanback.v4']],[/hbo|^max$/i,['com.wbd.stream']],
+  [/joyn/i,['joyn']],[/\bard\b/i,['ard.mediathek']],[/\barte\b/i,['com.arte.tv','com.3827031.168353']],[/\bwow\b/i,['de.sky.skyonline']],[/dazn/i,['dazn']],
+];
+const lgCalls=new Set();
+const lgLaunch=(id,params)=>new Promise(res=>{
+  let b,done=false;const end=ok=>{if(done)return;done=true;lgCalls.delete(b);res(ok)};
+  try{b=new PalmServiceBridge();lgCalls.add(b);
+    b.onservicecallback=r=>{let ok=false;try{ok=JSON.parse(r).returnValue===true}catch(x){}end(ok)};
+    b.call('luna://com.webos.applicationManager/launch',JSON.stringify(params?{id,params}:{id}));
+    // keine Antwort: ist die Seite inzwischen verdeckt, läuft die App schon
+    setTimeout(()=>end(document.hidden),3000);
+  }catch(x){end(false)}});
+async function lgOpen(ids,params,url){
+  for(const id of ids)if(await lgLaunch(id,params))return true;
+  if(await lgLaunch('com.webos.app.browser',{target:url}))return false;
+  location.href=url;return false}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a.pv,a.trl');if(!a)return;
+  const name=a.dataset.p||'',lg=typeof PalmServiceBridge!=='undefined';
+  if(!lg){if(/disney/i.test(name)){try{navigator.clipboard.writeText(curTitle).then(()=>toast(`„${curTitle}“ ist kopiert. Bei Disney+ in die Suche einfügen.`),()=>{})}catch(x){}}return}
+  e.preventDefault();
+  if(a.classList.contains('trl')){const v=(a.href.match(/[?&]v=([^&]+)/)||[])[1];
+    lgOpen(v?['youtube.leanback.v4']:[],v?{contentTarget:'https://www.youtube.com/tv?v='+v}:null,a.href);return}
+  const m=LGAPPS.find(([r])=>r.test(name));
+  toast(m?`${name} wird geöffnet. Suche dort nach „${curTitle}“.`:`${name} wird im Browser geöffnet.`);
+  lgOpen(m?m[1]:[],null,a.href);
+});
+const pvHtml=(arr,label)=>arr?.length?`<h3>${label}${arr.some(x=>mine.includes(x.provider_id))?' <span class="cm" style="font:500 13px Inter,sans-serif">· ✓ = hast du</span>':''}</h3><div class="plist">${arr.map(x=>`<a class="pv${mine.includes(x.provider_id)?' mine':''}" data-p="${esc(x.provider_name)}" href="${esc(provLink(x.provider_name,curTitle))}" target="_blank" rel="noopener" title="Bei ${esc(x.provider_name)} öffnen"><img src="${IMG}w92${esc(x.logo_path)}" alt="">${mine.includes(x.provider_id)?'<span class="mk" title="Hast du">✓</span>':''}${esc(x.provider_name)} ↗</a>`).join('')}</div>`:'';
 let detailK='',detailT=null;
 async function openDetail(t){
   if(!t)return;const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;$('#sheet').classList.add('on');si.scrollTop=0;detailK=uid(t);detailT=t;
