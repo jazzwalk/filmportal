@@ -39,18 +39,19 @@ ol.steps img{display:block;width:100%;max-width:560px;border-radius:14px;margin:
 table.vals{border-collapse:collapse;margin:10px 0;width:100%;font-size:15px}table.vals th,table.vals td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}table.vals th{color:var(--mute);font-weight:600;white-space:nowrap}table.vals td{word-break:break-all}
 @media(max-width:600px){ol.steps>li{padding:62px 16px 16px}ol.steps>li::before{top:14px;left:16px}table.vals th{white-space:normal}}
 @media print{body{background:#fff;color:#000}header,.box,ol.steps>li{background:#fff;color:#000;border-color:#ccc}.btn,.cta{display:none}a{color:#000}}
+ol.steps h4{display:flex;align-items:center;gap:10px;font:700 19px Outfit,Inter,sans-serif;margin:20px 0 4px}ol.steps h4 span{width:28px;height:28px;border-radius:50%;background:var(--grad);color:#1a0a10;display:grid;place-items:center;font-size:15px}
 </style>
 </head>
 <body>
 <header>
   <h1>Mein <span>Film</span>portal</h1>
-  <p>Einrichten in etwa 10 Minuten, mit deinem eigenen kostenlosen Zugang</p>
+  <p>Einrichten in 4 Schritten, etwa 10 Minuten, mit deinem eigenen kostenlosen Schlüssel</p>
 </header>
 <main>
   <div class="box">
     <h2>Worum geht es?</h2>
     <p class="lead">Das Filmportal zeigt dir, <b>wo ein Film oder eine Serie gerade läuft</b>, zum Beispiel bei Netflix oder in der ARD Mediathek. Außerdem schlägt es dir Filme vor, die dir gefallen könnten.</p>
-    <p>Bevor es losgeht, richtest du die Seite <b>einmal</b> ein. Das dauert etwa <b>10 Minuten</b>.</p>
+    <p>Bevor es losgeht, richtest du die Seite <b>einmal</b> ein. Das geht in <b>4 Schritten</b> und dauert etwa <b>10 Minuten</b>.</p>
     <ul class="need"><li>💻 Du brauchst einen <b>Computer</b> oder ein <b>Tablet</b>.</li><li>✉️ Du brauchst deine <b>E-Mail-Adresse</b>.</li><li>💶 Es kostet <b>nichts</b>.</li></ul>
     <p class="tip"><b>Gut zu wissen:</b> Die Filmdaten kommen von einer kostenlosen Film-Datenbank im Internet. Sie heißt <b>TMDB</b>. Dort holst du dir einen <b>Schlüssel</b>. Das ist so etwas wie ein Passwort, mit dem das Filmportal die Filmdaten abrufen darf.</p>
     <p class="tip"><b>Am einfachsten:</b> Öffne das Filmportal. Beim ersten Mal führt dich eine <b>Einrichtungshilfe</b> mit genau diesen Schritten durch. Diese Seite hier kannst du zusätzlich ausdrucken oder daneben offen lassen.</p>
@@ -71,27 +72,25 @@ table.vals{border-collapse:collapse;margin:10px 0;width:100%;font-size:15px}tabl
       <p class="note">Keine E-Mail da? Schau auch im Ordner „Spam“ oder „Werbung“ nach.</p>
     </li>
     <li>
-      <h3>Den Schlüssel anfordern</h3>
-      <p>Öffne die Schlüssel-Seite. Klicke auf <b>„Create“</b> (heißt „Erstellen“). Wähle <b>„Developer“</b> und klicke auf <b>„Accept“</b> (heißt „Zustimmen“).</p>
+      <h3>Den Schlüssel anfordern und kopieren</h3>
+      <p>Öffne die Schlüssel-Seite. Mach dort diese drei Dinge:</p>
       <a class="btn" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Schlüssel-Seite öffnen ↗</a>
+      <h4><span>a</span> Erstellen</h4>
+      <p>Klicke auf <b>„Create“</b> (heißt „Erstellen“). Wähle <b>„Developer“</b> und klicke auf <b>„Accept“</b> (heißt „Zustimmen“).</p>
       <img src="img/schritt2-api.svg" alt="Skizze: Einstellungen bei TMDB, links API markiert, rechts die Knöpfe Create und Developer" loading="lazy">
-    </li>
-    <li>
-      <h3>Ein kurzes Formular ausfüllen</h3>
-      <p>TMDB möchte wissen, wofür du den Schlüssel brauchst. Bei <b>„Type of Use“</b> wählst du <b>„Personal“</b> (privat). In die anderen Felder schreibst du:</p>
+      <h4><span>b</span> Formular ausfüllen</h4>
+      <p>Bei <b>„Type of Use“</b> wählst du <b>„Personal“</b> (privat). In die anderen Felder schreibst du:</p>
       <table class="vals">
         <tr><th>Application Name</th><td>Mein Filmportal</td></tr>
         <tr><th>Application URL</th><td>https://jazzwalk.github.io/filmportal/</td></tr>
         <tr><th>Application Summary</th><td>Private Seite, um Filme und Serien zu finden.</td></tr>
       </table>
       <p>Danach fragt TMDB nach deinem <b>Namen</b> und deiner <b>Adresse</b>. Das ist normal. Zum Schluss klickst du auf <b>„Submit“</b> (heißt „Absenden“).</p>
-      <img src="img/schritt3-formular.svg" alt="Skizze: Formular bei TMDB mit den Feldern Type of Use, Application Name, Application URL und Application Summary" loading="lazy">
-    </li>
-    <li>
-      <h3>Den Schlüssel kopieren</h3>
-      <p>Jetzt siehst du deinen Schlüssel. Er steht bei <b>„API Key“</b> und ist eine lange Reihe aus Buchstaben und Zahlen. Markiere diese Zeile und kopiere sie.</p>
+      <img src="img/schritt3-formular.svg" alt="Skizze: Formular bei TMDB" loading="lazy">
+      <h4><span>c</span> Schlüssel kopieren</h4>
+      <p>Jetzt siehst du deinen Schlüssel bei <b>„API Key“</b>. Er ist eine lange Reihe aus Buchstaben und Zahlen. Markiere diese Zeile und kopiere sie.</p>
       <ul><li>Am Computer: <b>Strg + C</b> drücken (am Mac <b>⌘ + C</b>).</li><li>Am Tablet: Finger auf die Zeile halten und „Kopieren“ wählen.</li></ul>
-      <img src="img/schritt4-schluessel.svg" alt="Skizze: Die fertige Schlüssel-Seite, die Zeile API Key ist hervorgehoben" loading="lazy">
+      <img src="img/schritt4-schluessel.svg" alt="Skizze: die Zeile API Key ist hervorgehoben" loading="lazy">
     </li>
     <li>
       <h3>Den Schlüssel im Filmportal einfügen</h3>
@@ -100,12 +99,12 @@ table.vals{border-collapse:collapse;margin:10px 0;width:100%;font-size:15px}tabl
       <p>Erscheint <b>„✓ Der Schlüssel funktioniert!“</b>, hat alles geklappt.</p>
       <img src="img/schritt5-einfuegen.png" alt="Bildschirmfoto: Einrichtungshilfe im Filmportal mit dem eingefügten Schlüssel und der Meldung Der Schlüssel funktioniert" loading="lazy">
     </li>
-    <li>
-      <h3>Deine Streaming-Dienste antippen</h3>
-      <p>Zum Schluss siehst du große Kacheln mit den bekannten Diensten. Tippe alle an, die du hast. Sie bekommen dann ein <b>Häkchen ✓</b>. Fehlt dein Dienst, tippe auf <b>„Mein Dienst ist nicht dabei“</b> und gib den Namen ein.</p>
-      <p>Dann auf <b>„Fertig“</b> tippen. Geschafft! 🎉</p>
-    </li>
   </ol>
+
+  <div class="box done">
+    <h2>🎉 Geschafft! Zum Schluss: deine Streaming-Dienste</h2>
+    <p>Nach Schritt 4 siehst du große Kacheln mit den bekannten Diensten. Tippe alle an, die du hast. Sie bekommen dann ein <b>Häkchen ✓</b>. Fehlt dein Dienst, tippe auf <b>„Mein Dienst ist nicht dabei“</b> und gib den Namen ein. Dann auf <b>„Fertig“</b> tippen.</p>
+  </div>
 
   <div class="box">
     <h2>So benutzt du das Filmportal</h2>
