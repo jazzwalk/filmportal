@@ -288,6 +288,67 @@ html.tv .ep summary{padding:14px 16px;font-size:21px}
 @media(prefers-reduced-motion:reduce){#sheet.on #sheetIn{animation:none}}
 .sb-i{display:none}
 @media(max-width:600px){#sform .ac{flex:1 1 100%}#qseg{flex:1 1 0;display:flex}#qseg button{flex:1 1 auto;padding:0 4px}#sform>button.pri{padding:0;width:48px}.sb-l{display:none}.sb-i{display:inline}}
+/* Filterleisten bleiben beim Scrollen unter der Kopfzeile stehen */
+.fbar{position:-webkit-sticky;position:sticky;top:var(--hh,64px);z-index:6;margin:0 calc(-1*max(4vw,16px));padding:10px max(4vw,16px);background:rgb(10 10 18/.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .15s}
+.fbar.stuck{border-bottom-color:var(--line);box-shadow:0 10px 24px rgb(0 0 0/.35)}
+.fbar>.row:first-child,.fbar>form:first-child{margin-top:0}
+.fbar .chips{margin-top:10px}
+.fbar #dFilt{margin-top:10px}
+.fbar.stuck .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fbar.stuck .chips::-webkit-scrollbar{display:none}
+.fbar.stuck .chip{flex:none}
+@media(max-width:900px){
+  .fbar{padding:8px 16px;margin:0 -16px}
+  .fbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:8px;padding-bottom:2px}
+  .fbar .chips::-webkit-scrollbar{display:none}
+  .fbar .chip{flex:none;min-height:36px;font-size:14px}
+  .fbar .row{gap:8px}
+  .fbar .filtbtn{margin-top:8px;min-height:38px}
+}
+html.tv .fbar{position:static;margin:0;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.ls{display:none}
+@media(min-width:901px){.fbar .filtbtn{display:none}}
+@media(max-width:900px){
+  .fbar>.row:first-child{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .fbar>.row:first-child::-webkit-scrollbar{display:none}
+  .fbar>.row:first-child>*{flex:none}
+  .fbar .seg button{min-height:38px;padding:0 10px;font-size:14px}
+  .fbar select{min-height:38px;font-size:14px;max-width:118px;padding:0 6px}
+  .fbar .mine .lt,.fbar .filtbtn .lt{display:none}.fbar .mine .ls,.fbar .filtbtn .ls{display:inline}
+  .fbar .mine{min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;font-weight:600}
+  .fbar .mine input{width:16px!important;height:16px!important}
+  .fbar .filtbtn{display:block;width:auto;margin:0;min-height:38px;padding:0 10px;font-size:14px}
+  .fbar #dFilt.open{margin-top:8px}
+  .fbar .filt select{max-width:none;flex:1 1 30%}
+  #rTypeHint:empty{display:none}
+}
+@media(max-width:900px){
+  .fbar .seg button{padding:0 8px}
+  .fbar select{max-width:98px}
+  .fbar .mine input{position:absolute;opacity:0;pointer-events:none}
+  .fbar .mine:has(input:checked){background:var(--grad);color:#1a0a10;border-color:transparent}
+  .fbar .mine:has(input:focus-visible){outline:3px solid var(--acc)}
+  .fbar .filtbtn{width:40px;padding:0;text-align:center}
+  #v-empfehlungen>.row:first-child .lt{display:none}#v-empfehlungen>.row:first-child .ls{display:inline}
+  #v-empfehlungen>.row:first-child{flex-wrap:nowrap}#v-empfehlungen>.row:first-child button{min-height:40px;font-size:14px}
+}
+.fbar .mine{position:relative}
+/* große Bildschirme: größere Cover, breiteres Detailfenster */
+@media(min-width:1200px){
+  html:not(.tv) #sheetIn{width:min(880px,62vw)}
+  html:not(.tv) .dtop{grid-template-columns:200px minmax(0,1fr)}
+  html:not(.tv) .ovw{-webkit-line-clamp:8}
+  html:not(.tv) #sim .grid>*{flex-basis:160px}
+}
+@media(min-width:1500px){
+  html:not(.tv) main{max-width:1680px}
+  html:not(.tv) .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px}
+  html:not(.tv) .ct{font-size:17px}
+}
+@media(min-width:2000px){
+  html:not(.tv) main{max-width:2200px}
+  html:not(.tv) .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+}
 </style>
 </head>
 <body>
@@ -305,12 +366,13 @@ html.tv .ep summary{padding:14px 16px;font-size:21px}
 <main>
   <section class="view" id="v-entdecken">
     <div id="hero"></div>
+    <div class="fbar">
     <div class="row">
       <div class="seg" role="group" aria-label="Art"><button id="dMovie">Filme</button><button id="dTv">Serien</button></div>
       <select id="dSort" aria-label="Sortierung"><option value="mix">Bunt gemischt</option><option value="pop">Beliebt</option><option value="top">Am besten bewertet</option><option value="new">Neu erschienen</option></select>
-      <label class="row" style="gap:6px"><input type="checkbox" id="dMine" style="min-height:0;width:20px;height:20px"> Nur bei meinen Anbietern</label>
+      <label class="row mine" style="gap:6px" title="Nur bei meinen Anbietern"><input type="checkbox" id="dMine" style="min-height:0;width:20px;height:20px"> <span class="lt">Nur bei meinen Anbietern</span><span class="ls">Meine</span></label>
+      <button id="dFiltBtn" class="filtbtn" aria-expanded="false" aria-controls="dFilt"><span class="lt">Filter: Altersfreigabe, Jahre, Bewertung</span><span class="ls" aria-hidden="true">⚙</span><span class="fn"></span></button>
     </div>
-    <button id="dFiltBtn" class="filtbtn" aria-expanded="false" aria-controls="dFilt">Filter: Altersfreigabe, Jahre, Bewertung</button>
     <div class="row filt" id="dFilt" style="margin-top:10px">
       <select id="dFsk" aria-label="Altersfreigabe"><option value="">Jede Altersfreigabe</option><option value="0">FSK 0</option><option value="6">bis FSK 6</option><option value="12">bis FSK 12</option><option value="16">bis FSK 16</option></select>
       <select id="dYear" aria-label="Erscheinungszeitraum"><option value="">Alle Jahre</option><option value="2020-">ab 2020</option><option value="2010-2019">2010er</option><option value="2000-2009">2000er</option><option value="1990-1999">1990er</option><option value="1980-1989">1980er</option><option value="-1979">vor 1980</option></select>
@@ -319,6 +381,7 @@ html.tv .ep summary{padding:14px 16px;font-size:21px}
     </div>
     <p class="hint" id="dFskHint" hidden>Altersfreigaben (FSK) gibt es bei TMDB nur für Filme, für Serien wird dieser Filter nicht angewendet.</p>
     <div class="chips" id="dGen" aria-label="Rubriken"></div>
+    </div>
     <p class="hint legend"><span><b class="ic">♡</b> gesehen und gemocht: daraus entstehen deine Empfehlungen</span><span><b class="ic">＋</b> auf die Merkliste</span> <span id="dPicked"></span></p>
     <div class="dhead"><h2 id="dTitle">Bunt gemischt</h2><button id="dShuffle">🔀 Neu mischen</button></div>
     <div id="dres"></div>
@@ -326,24 +389,28 @@ html.tv .ep summary{padding:14px 16px;font-size:21px}
   </section>
 
   <section class="view" id="v-suche">
+    <div class="fbar">
     <form id="sform" class="row">
       <div class="ac"><input type="search" id="q" placeholder="Film, Serie oder Person suchen, z. B. Dune oder Meryl Streep" autocomplete="off" aria-label="Suchbegriff" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug"><ul id="sug" role="listbox" hidden></ul></div>
       <div class="seg" id="qseg" role="group" aria-label="Art"><button type="button" data-q="multi">Alles</button><button type="button" data-q="movie">Filme</button><button type="button" data-q="tv">Serien</button><button type="button" data-q="person">Personen</button></div>
       <select id="qtype" aria-label="Art" hidden><option value="multi">Filme und Serien</option><option value="movie">Nur Filme</option><option value="tv">Nur Serien</option><option value="person">Darsteller und Regie</option></select>
       <button class="pri" aria-label="Suchen"><span class="sb-l">Suchen</span><span class="sb-i" aria-hidden="true">🔍</span></button>
     </form>
+    </div>
     <p class="hint">Tippe auf ein Plakat, um zu sehen, wo der Titel in Deutschland läuft.</p>
     <div id="sres"></div>
   </section>
 
   <section class="view" id="v-empfehlungen">
     <div class="row">
-      <button class="pri" id="recBtn">Empfehlungen neu berechnen</button>
-      <button id="recShuffle">🔀 Neu mischen</button>
-      <label class="row" style="gap:6px"><input type="checkbox" id="onlyMine" style="min-height:0;width:20px;height:20px"> Nur bei meinen Anbietern</label>
+      <button class="pri" id="recBtn"><span class="lt">Empfehlungen neu berechnen</span><span class="ls">↻ Neu berechnen</span></button>
+      <button id="recShuffle">🔀 <span class="lt">Neu </span>mischen</button>
     </div>
-    <div class="row" style="margin-top:12px"><div class="seg" role="group" aria-label="Art" id="rType"><button data-rt="">Alle</button><button data-rt="movie">Filme</button><button data-rt="tv">Serien</button></div><span class="cm" id="rTypeHint"></span></div>
+    <div class="fbar" style="margin-top:12px">
+    <div class="row"><div class="seg" role="group" aria-label="Art" id="rType"><button data-rt="">Alle</button><button data-rt="movie">Filme</button><button data-rt="tv">Serien</button></div>
+      <label class="row mine" style="gap:6px" title="Nur bei meinen Anbietern"><input type="checkbox" id="onlyMine" style="min-height:0;width:20px;height:20px"> <span class="lt">Nur bei meinen Anbietern</span><span class="ls">Meine</span></label><span class="cm" id="rTypeHint"></span></div>
     <div class="chips" id="rGen" aria-label="Nach Rubrik filtern"></div>
+    </div>
     <p class="hint">Grundlage sind deine gesehenen Titel, die du nicht mit „Gefiel mir nicht“ markiert hast. Häufig gemeinsam empfohlene Titel stehen oben.</p>
     <div id="rres"></div>
     <button class="more" id="rMore" hidden>Mehr laden</button>
@@ -655,7 +722,7 @@ async function openDetail(t){
       <div class="ovw" id="ovw"><p>${esc(d.overview||'Keine deutsche Beschreibung vorhanden.')}</p></div><button class="chip ovmore" id="ovMore" hidden aria-expanded="false">Mehr lesen ▾</button>
       <div class="prov">${pvHtml(p.flatrate,'Im Abo')}${pvHtml(free,'Kostenlos')}
       ${any?(flat(p).length?'':'<p class="hint">Nicht im Abo oder kostenlos, nur zum Leihen oder Kaufen.</p>'):'<p class="empty">Derzeit bei keinem Streaming-Anbieter in Deutschland gelistet.</p>'}</div>
-      ${rb||p.link?`<details class="dsec"${flat(p).length?'':' open'}><summary>Leihen oder kaufen <span class="cnt">${rb?rb+' Angebote':''}</span></summary><div class="prov">${pvHtml(p.rent,'Leihen')}${pvHtml(p.buy,'Kaufen')}
+      ${rb||p.link?`<details class="dsec"${flat(p).length?'':' open'}><summary>Leihen oder kaufen <span class="cnt">${rb?rb+(rb===1?' Angebot':' Angebote'):''}</span></summary><div class="prov">${pvHtml(p.rent,'Leihen')}${pvHtml(p.buy,'Kaufen')}
       ${p.link?`<p class="hint"><a href="${esc(p.link)}" target="_blank" rel="noopener">Alle Angebote bei TMDB/JustWatch ansehen</a></p>`:''}</div></details>`:''}
       ${t.type==='tv'&&seasonList(d).length?`<details class="dsec" id="dSeasons"><summary>Staffeln und Folgen <span class="cnt">${nS} Staffel${nS===1?'':'n'}${d.number_of_episodes?' · '+d.number_of_episodes+' Folgen':''}</span></summary>${seasonBlock(d)}</details>`:''}
       ${cast.length||dir.length?`<details class="dsec"><summary>Besetzung und Regie <span class="cnt">${esc([...dir,...cast].slice(0,3).map(x=>x.name).join(', '))}</span></summary><div class="chips">${dir.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}">Regie: ${esc(x.name)}</button>`).join('')}${cast.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}" title="${esc(x.character||'')}">${esc(x.name)}</button>`).join('')}</div></details>`:''}
@@ -664,11 +731,17 @@ async function openDetail(t){
     const ovw=$('#ovw');if(ovw.scrollHeight>ovw.clientHeight+4){const mb=$('#ovMore');mb.hidden=false;mb.onclick=()=>{const o=ovw.classList.toggle('full');mb.textContent=o?'Weniger ▴':'Mehr lesen ▾';mb.setAttribute('aria-expanded',o)}}
     const lazy=(el,fn)=>{if(!el)return;let done=false;el.addEventListener('toggle',()=>{if(el.open&&!done){done=true;fn()}})};
     lazy($('#dSim'),()=>similar(t));
+    // großer Bildschirm: alle Bereiche gleich aufgeklappt
+    const big=!TV&&matchMedia('(min-width:1200px)').matches;
     lazy($('#dSeasons'),()=>{const s0=pickSeason(d);if(s0!=null)showSeason(t,s0)});
+    if(big)si.querySelectorAll('details.dsec').forEach(x=>x.open=true);
     $('#copyLink').onclick=async()=>{const u=location.origin+location.pathname+'#titel/'+t.type+'/'+t.id;try{await navigator.clipboard.writeText(u);$('#copyStat').textContent='Kopiert.'}catch{$('#copyStat').textContent=u}};
     if(TV)$('#seenBtns button')?.focus();
   }catch(err){si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><p>${esc(err.message)}</p>`}
 }
+// Höhe der Kopfzeile merken, damit die Filterleisten direkt darunter kleben
+{const hd=document.querySelector('header');const setH=()=>document.documentElement.style.setProperty('--hh',(getComputedStyle(hd).position==='sticky'?hd.offsetHeight:0)+'px');setH();addEventListener('resize',setH);addEventListener('load',setH);
+ const bars=[...document.querySelectorAll('.fbar')];const chk=()=>{const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||0;bars.forEach(b=>{if(b.offsetParent)b.classList.toggle('stuck',b.getBoundingClientRect().top<=hh+1&&scrollY>0)})};addEventListener('scroll',chk,{passive:true});}
 // „Nach oben“-Knopf und Wischen zum Schließen des Bottom Sheets
 {const tt=$('#toTop');let on=false;addEventListener('scroll',()=>{const v=scrollY>900&&!TV;if(v!==on){on=v;tt.hidden=!v}},{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'})}
 {const si=$('#sheetIn');let y0=null,dy=0;
@@ -1004,7 +1077,7 @@ const DF=[['#dFsk','fp_dfsk'],['#dYear','fp_dyear'],['#dVote','fp_dvote']];
 function dFilterUi(){
   const nAct=DF.filter(([sel])=>$(sel).value).length;
   $('#dReset').hidden=!nAct;
-  $('#dFiltBtn').textContent='Filter: Altersfreigabe, Jahre, Bewertung'+(nAct?` (${nAct} aktiv)`:'');
+  $('#dFiltBtn .fn').textContent=nAct?` (${nAct})`:'';
   $('#dFsk').disabled=dType==='tv';$('#dFskHint').hidden=!(dType==='tv'&&$('#dFsk').value);
 }
 DF.forEach(([sel,k])=>{$(sel).value=load(k,'');$(sel).addEventListener('change',e=>{save(k,e.target.value);dFilterUi();loadDiscover()})});
