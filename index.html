@@ -349,11 +349,30 @@ html.tv .fbar{position:static;margin:0;padding:0;background:none;-webkit-backdro
   html:not(.tv) main{max-width:2200px}
   html:not(.tv) .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 }
+.epl{margin-top:2px}.epn,.eps{background:var(--grad);color:#1a0a10;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}.eps{background:var(--acc)}
+.bellw{position:relative;margin-left:auto;order:3}
+#bell{position:relative;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:20px;background:var(--panel);border:1px solid var(--line);filter:grayscale(1);opacity:.7}
+#bell.has{filter:none;opacity:1}
+#bell .bc{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--grad);color:#1a0a10;font:700 11px/19px Inter,sans-serif}
+#bell .bc[hidden]{display:none}
+#bellP{position:absolute;right:0;top:52px;z-index:30;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;background:#14141f;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px rgb(0 0 0/.6);padding:10px}
+#bellP[hidden]{display:none}
+#bellP .bh{display:flex;justify-content:space-between;align-items:baseline;padding:4px 6px 8px}
+#bellP ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#bellP li a{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;padding:6px;border-radius:10px;color:var(--ink);text-decoration:none}
+#bellP li a:hover,#bellP li a:focus{background:var(--panel2)}
+#bellP li img,#bellP li .ph{width:36px;height:54px;border-radius:6px;object-fit:cover;background:var(--panel2)}
+#bellP li b{display:block;font-size:15px}#bellP li .cm{font-size:13px}
+#bellP li.un b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:2px}
+#bellP .hint{padding:0 6px 6px;margin:0}
+html.tv #bell{width:60px;height:60px;font-size:26px}
 </style>
 </head>
 <body>
 <header>
   <h1>Mein <span>Film</span>portal</h1>
+  <div class="bellw"><button id="bell" aria-label="Benachrichtigungen" aria-expanded="false" aria-controls="bellP" title="Neue Folgen deiner Serien">🔔<span class="bc" hidden></span></button>
+    <div id="bellP" hidden><div class="bh"><strong>Deine Serien</strong><span class="cm">Merkliste</span></div><div id="bellL"><p class="hint">Keine neuen Folgen.</p></div></div></div>
   <nav id="nav">
     <a href="#entdecken" data-v="entdecken"><span class="ni" aria-hidden="true">🎬</span><span class="nl">Entdecken</span></a>
     <a href="#suche" data-v="suche"><span class="ni" aria-hidden="true">🔍</span><span class="nl">Suche</span></a>
@@ -832,8 +851,9 @@ async function renderWatch(){
   const el=$('#watchList'),my=++watchReq;
   if(!watch.length){el.innerHTML='<div class="empty">Noch nichts gemerkt. Tippe bei einem Titel auf „＋ Merken“.</div>';navWatch(0);return}
   watch.forEach(t=>shown.set(uid(t),t));
-  el.innerHTML=`<p class="hint">${watch.length} Titel gemerkt.</p><div class="seen">${watch.map(t=>`<div class="si"><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}" aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}">${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.added?' · gemerkt am '+esc(t.added):''}</div><div class="cm" data-av="${esc(uid(t))}">${key?'Prüfe Verfügbarkeit …':''}</div></div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-ws="${esc(uid(t))}">Gesehen</button><button data-wd="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
+  el.innerHTML=`<p class="hint">${watch.length} Titel gemerkt.</p><div class="seen">${watch.map(t=>`<div class="si"><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}" aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}">${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.added?' · gemerkt am '+esc(t.added):''}</div><div class="cm" data-av="${esc(uid(t))}">${key?'Prüfe Verfügbarkeit …':''}</div>${t.type==='tv'?`<div class="cm epl" data-ep="${esc(uid(t))}"></div>`:''}</div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-ws="${esc(uid(t))}">Gesehen</button><button data-wd="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
   if(!key||!$('#v-merkliste').classList.contains('on'))return;
+  fillEpisodes(el,my);
   const res=await Promise.all(watch.map(async t=>({t,f:flat(await providers(t))})));
   if(my!==watchReq)return;
   let dirty=false;const top=[];
@@ -859,11 +879,64 @@ $('#watchList').addEventListener('click',e=>{
   if(b.dataset.ws){seen=seen.filter(x=>uid(x)!==uid(t));seen.unshift({...t,liked:true,date:new Date().toLocaleDateString('de-DE')});save('fp_seen',seen);changed();recDirty=true;renderSeen()}
   renderWatch();syncMarks(t);
 });
+// Neue und bald kommende Folgen bei Serien auf der Merkliste
+const NEW_DAYS=14,SOON_DAYS=30;
+const dayDiff=s=>Math.round((new Date(s+'T12:00:00')-new Date(new Date().toISOString().slice(0,10)+'T12:00:00'))/864e5);
+const epCode=e=>`S${e.season_number}E${e.episode_number}`;
+function epInfo(d){
+  const l=d.last_episode_to_air,n=d.next_episode_to_air,r={};
+  if(l?.air_date){const dd=dayDiff(l.air_date);if(dd<=0&&dd>=-NEW_DAYS)r.neu={e:l,days:-dd}}
+  if(n?.air_date){const dd=dayDiff(n.air_date);if(dd>=0)r.next={e:n,days:dd,soon:dd<=SOON_DAYS}}
+  return r;
+}
+const agoTxt=n=>n===0?'heute':n===1?'gestern':`vor ${n} Tagen`;
+const inTxt=n=>n===0?'heute':n===1?'morgen':`am ${fmtDate(new Date(Date.now()+n*864e5).toISOString().slice(0,10))}`;
+const epLine=i=>[i.neu?`<span class="epn">Neue Folge ${epCode(i.neu.e)}</span> ${agoTxt(i.neu.days)}${i.neu.e.name?' · „'+esc(i.neu.e.name)+'“':''}`:'',
+  i.next?`${i.next.soon?'<span class="eps">Bald</span> ':''}${i.next.e.episode_number===1?'Neue Staffel '+i.next.e.season_number:'Nächste Folge '+epCode(i.next.e)} ${inTxt(i.next.days)}`:''].filter(Boolean).join('<br>');
+async function epScan(){
+  const tv=watch.filter(t=>t.type==='tv').slice(0,40);
+  const out=await Promise.all(tv.map(async t=>{try{return {t,i:epInfo(await details(t))}}catch{return {t,i:{}}}}));
+  return out;
+}
+let epAck=load('fp_epack',[]);
+const hotList=list=>list.filter(x=>x.i.neu||x.i.next?.soon).sort((a,b)=>(a.i.neu?a.i.neu.days-100:a.i.next.days)-(b.i.neu?b.i.neu.days-100:b.i.next.days));
+const hotKey=x=>x.i.neu?'n'+x.i.neu.e.id:'s'+x.i.next.e.id;
+let bellItems=[];
+function bellRender(list){
+  bellItems=hotList(list);
+  const unread=bellItems.filter(x=>!epAck.includes(hotKey(x))).length;
+  const bc=$('#bell .bc');bc.hidden=!unread;bc.textContent=unread>9?'9+':unread;
+  $('#bell').setAttribute('aria-label','Benachrichtigungen'+(unread?`, ${unread} neu`:''));
+  $('#bell').classList.toggle('has',bellItems.length>0);
+  $('#bellL').innerHTML=bellItems.length?`<ul>${bellItems.map(x=>{const {t,i}=x,u=!epAck.includes(hotKey(x));
+    return `<li class="${u?'un':''}"><a href="#titel/tv/${t.id}" data-o="${esc(uid(t))}">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<span class="ph"></span>'}<span><b>${esc(t.title)}</b><span class="cm">${i.neu?`Neue Folge ${epCode(i.neu.e)} ${agoTxt(i.neu.days)}`:`${i.next.e.episode_number===1?'Neue Staffel '+i.next.e.season_number:'Folge '+epCode(i.next.e)} kommt ${inTxt(i.next.days)}`}</span></span></a></li>`}).join('')}</ul>`
+    :'<p class="hint">Gerade keine neuen oder bald erscheinenden Folgen bei Serien auf deiner Merkliste.</p>';
+}
+function bellOpen(o){
+  $('#bellP').hidden=!o;$('#bell').setAttribute('aria-expanded',o);
+  if(o){const keys=bellItems.map(hotKey);epAck=[...new Set([...keys,...epAck])].slice(0,300);save('fp_epack',epAck);$('#bell .bc').hidden=true;if(TV)$('#bellL a')?.focus()}
+  else bellRender(bellItems.map(x=>x));
+}
+$('#bell').addEventListener('click',e=>{e.stopPropagation();bellOpen($('#bellP').hidden)});
+document.addEventListener('click',e=>{if(!$('#bellP').hidden&&!e.target.closest('.bellw'))bellOpen(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bellP').hidden)bellOpen(false)});
+$('#bellL').addEventListener('click',e=>{const a=e.target.closest('a[data-o]');if(!a)return;e.preventDefault();const t=watch.find(x=>uid(x)===a.dataset.o)||shown.get(a.dataset.o);bellOpen(false);if(t)openDetail(t)});
+async function fillEpisodes(el,my){
+  const list=await epScan();if(my!==watchReq)return;
+  list.forEach(({t,i})=>{const b=el.querySelector(`[data-ep="${CSS.escape(uid(t))}"]`);if(b)b.innerHTML=epLine(i)});
+  bellRender(list);
+}
+async function checkEpisodes(){
+  if(!key||!watch.some(t=>t.type==='tv'))return 0;
+  const list=await epScan();
+  bellRender(list);
+}
 // Beim Start prüfen, ob gemerkte Titel neu bei meinen Diensten sind (nur Hinweis im Reiter)
 async function checkWatchNew(){
-  if(!key||!mine.length||!watch.length)return;
+  if(!key||!watch.length)return;
+  checkEpisodes().catch(()=>{});
   let n=0;
-  await Promise.all(watch.slice(0,40).map(async t=>{if(!Array.isArray(t.avail))return;if(myIds(flat(await providers(t))).some(id=>!t.avail.includes(id)))n++}));
+  if(mine.length)await Promise.all(watch.slice(0,40).map(async t=>{if(!Array.isArray(t.avail))return;if(myIds(flat(await providers(t))).some(id=>!t.avail.includes(id)))n++}));
   if(!$('#v-merkliste').classList.contains('on'))navWatch(n);
 }
 
