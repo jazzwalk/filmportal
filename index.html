@@ -604,6 +604,12 @@ html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
   </section>
 
   <section class="view" id="v-einstellungen">
+    <div class="box" id="lgBox" hidden>
+      <h2>Direkt zum Titel springen</h2>
+      <p>Jede TV-App nimmt den Titel etwas anders entgegen. Hier findest du mit ein paar Versuchen heraus, was an deinem Fernseher klappt. Das musst du je App nur einmal machen.</p>
+      <div class="row"><button type="button" data-lt="netflix">Netflix testen</button><button type="button" data-lt="disney">Disney+ testen</button></div>
+      <p class="hint" id="lgSt"></p>
+    </div>
     <div class="box" id="pairBox">
       <h2>Mit dem Handy einrichten</h2>
       <p>Nichts abtippen: Dieses Gerät zeigt einen QR-Code. Du scannst ihn mit dem Handy, auf dem dein Filmportal schon läuft. Dann kommen Schlüssel, Dienste, Gesehen und Merkliste hierher.</p>
@@ -657,7 +663,7 @@ html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
 
 <script>
 {
-const VERSION='2026-12-18.5';
+const VERSION='2026-12-19.1';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -992,10 +998,54 @@ document.addEventListener('click',e=>{
   if(a.classList.contains('trl')){const v=(a.href.match(/[?&]v=([^&]+)/)||[])[1];
     lgOpen(v?['youtube.leanback.v4']:[],v?{contentTarget:'https://www.youtube.com/tv?v='+v}:null,a.href);return}
   const m=LGAPPS.find(([r])=>r.test(name));
-  const dir=!!a.dataset.direct,nf=dir&&(a.href.match(/netflix\.com\/title\/(\d+)/)||[])[1];
+  const params=a.dataset.direct?lgParams(a.href):null,dir=!!params;
   toast(!m?`${name} wird im Browser geöffnet.`:dir?`„${title}“ wird bei ${name} geöffnet.`:`${name} wird geöffnet. Suche dort nach „${title}“.`);
-  lgOpen(m?m[1]:[],nf?{contentTarget:`m=https://www.netflix.com/watch/${nf}&source_type=4`}:dir?{contentTarget:a.href}:null,a.href);
+  // Titel merken: nach Anmeldung oder Profilauswahl geht es von hier mit einem OK nochmal direkt hin
+  if(m&&dir)save('fp_back',{at:Date.now(),name,title,url:a.href,n:0});
+  lgOpen(m?m[1]:[],params,a.href).then(ok=>{if(!ok)save('fp_back',null)});
 });
+// Formate, in denen LG-Apps einen Titel annehmen könnten. Netflix bekommt ihn erst, wenn eines bestätigt ist (sonst Fehlermeldung).
+const both=x=>({contentTarget:x,contentId:x}),encm=x=>both('m='+encodeURIComponent(x)+'&source_type=4');
+const LGF={
+  netflix:{app:'netflix',name:'Netflix',title:'Stranger Things',url:'https://www.netflix.com/title/80057281',id:/netflix\.com\/title\/(\d+)/,
+    f:[i=>encm('http://api.netflix.com/catalog/titles/movies/'+i),i=>encm('http://api.netflix.com/catalog/titles/series/'+i),i=>encm('https://www.netflix.com/title/'+i),i=>both('https://www.netflix.com/title/'+i),i=>encm('https://www.netflix.com/watch/'+i)]},
+  disney:{app:'com.disney.disneyplus-prod',name:'Disney+',title:'Die Simpsons',url:'https://www.disneyplus.com/de-de/browse/entity-cac75c8f-a9e2-4d95-ac73-1cf1cc7b9568',id:/disneyplus\.com\/(?:de-de\/)?(.+)$/,
+    f:[i=>({contentTarget:'https://www.disneyplus.com/de-de/'+i}),i=>both('https://www.disneyplus.com/'+i),i=>both(i.replace('browse/',''))]},
+};
+let lgf=load('fp_lgf',{});
+function lgParams(url){
+  for(const k in LGF){const c=LGF[k],i=(url.match(c.id)||[])[1];if(!i)continue;
+    const w=lgf[k];if(w===-1||(w===undefined&&k==='netflix'))return null;return c.f[w||0](i)}
+  return {contentTarget:url};
+}
+const lgStat=()=>{$('#lgBox').hidden=typeof PalmServiceBridge==='undefined';$('#lgSt').textContent=Object.entries(LGF).map(([k,c])=>`${c.name}: ${lgf[k]===undefined?'noch nicht getestet':lgf[k]===-1?'öffnet nur die App':'✓ springt direkt zum Titel'}`).join(' · ')};
+function lgUi(title,body,nav){pairStop();pairUi(title,body,nav);$('#wizIn .wtop .cm').textContent='Direkt zum Titel'}
+function lgAsk(k,i){const c=LGF[k];
+  lgUi(`Bereit für Versuch ${i+1} von ${c.f.length}?`,`<ol class="do"><li>Wähle <b>„Los“</b>. ${c.name} öffnet sich.</li><li>Wähle dort dein Profil, falls es danach fragt.</li><li>Schau, ob du bei <b>„${esc(c.title)}“</b> landest.</li><li>Geh dann zurück ins Filmportal. Dort geht es weiter.</li></ol>`,LATER+`<button class="pri" data-lg="go" data-k="${k}" data-i="${i}">Los</button>`)}
+async function lgTry(k,i){const c=LGF[k],x=c.url.match(c.id)[1];
+  save('fp_back',{at:Date.now(),test:k,i});wizClose();
+  if(!await lgLaunch(c.app,c.f[i](x))){save('fp_back',null);toast(`${c.name} ließ sich nicht öffnen. Ist die App installiert?`)}}
+// zurück im Filmportal: Testfrage oder „Nochmal zum Titel“
+function lgBack(){
+  const b=load('fp_back',null);if(!b||typeof PalmServiceBridge==='undefined'||!$('#wiz').hidden)return;
+  if(Date.now()-b.at>(b.test?30:10)*60000){save('fp_back',null);return}
+  if(b.test){const c=LGF[b.test],last=b.i>=c.f.length-1;if(!c)return;save('fp_back',null);
+    lgUi(`Bist du bei „${esc(c.title)}“ gelandet?`,`<p>Das war Versuch ${b.i+1} von ${c.f.length}. Musstest du dich erst anmelden oder ein Profil wählen? Dann wiederhole den Versuch, jetzt ist ${c.name} schon bereit.</p>`,
+      `<button class="wbk" data-lg="go" data-k="${b.test}" data-i="${b.i}">Wiederholen</button><button class="wbk" data-lg="${last?'none':'ask'}" data-k="${b.test}" data-i="${b.i+1}">Nein${last?'':', nächster Versuch'}</button><button class="pri" data-lg="yes" data-k="${b.test}" data-i="${b.i}">Ja, genau dort</button>`);return}
+  save('fp_back',{...b,n:2});if(b.n>=2){save('fp_back',null);return}
+  lgUi(`Nochmal zu „${esc(b.title)}“?`,`<p>Hat ${esc(b.name)} erst nach Anmeldung oder Profil gefragt? Dein Titel ist gemerkt. Mit <b>OK</b> springst du direkt hin.</p>`,`<button class="wbk" data-lg="done">Nein, danke</button><button class="pri" data-lg="again">▶ Zu „${esc(b.title)}“</button>`);
+}
+$('#wiz').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-lg]');if(!b)return;const a=b.dataset.lg,k=b.dataset.k,i=+b.dataset.i;
+  if(a==='go')return lgTry(k,i);
+  if(a==='ask')return lgAsk(k,i);
+  if(a==='yes'||a==='none'){lgf={...lgf,[k]:a==='yes'?i:-1};save('fp_lgf',lgf);lgStat();wizClose();toast(a==='yes'?`✓ Gespeichert. ${LGF[k].name} springt ab jetzt direkt zum Titel.`:`${LGF[k].name} nimmt den Titel nicht an und öffnet ab jetzt nur die App.`);return}
+  const bk=load('fp_back',null);wizClose();
+  if(a==='again'&&bk){const m=LGAPPS.find(([r])=>r.test(bk.name));save('fp_back',{...bk,at:Date.now()});lgOpen(m?m[1]:[],lgParams(bk.url),bk.url)}else save('fp_back',null);
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(b)lgAsk(b.dataset.lt,0)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(lgBack,300)});
+setTimeout(()=>{lgStat();lgBack()},600);
 const pvHtml=(arr,label)=>arr?.length?`<h3>${label}${arr.some(x=>mine.includes(x.provider_id))?' <span class="cm" style="font:500 13px Inter,sans-serif">· ✓ = hast du</span>':''}</h3><div class="plist">${arr.map(x=>`<a class="pv${mine.includes(x.provider_id)?' mine':''}" data-p="${esc(x.provider_name)}" href="${esc(provLink(x.provider_name,curTitle))}" target="_blank" rel="noopener" title="Bei ${esc(x.provider_name)} öffnen"><img src="${IMG}w92${esc(x.logo_path)}" alt="">${mine.includes(x.provider_id)?'<span class="mk" title="Hast du">✓</span>':''}${esc(x.provider_name)} ↗</a>`).join('')}</div>`:'';
 let detailK='',detailT=null;
 async function openDetail(t){
