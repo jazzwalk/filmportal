@@ -324,7 +324,7 @@ html.tv .fbar{position:static;margin:0;padding:0;background:none;-webkit-backdro
 }
 @media(max-width:900px){
   .fbar .seg button{padding:0 8px}
-  .fbar select{max-width:98px}
+  .fbar select{max-width:90px}
   .fbar .mine input{position:absolute;opacity:0;pointer-events:none}
   .fbar .mine:has(input:checked){background:var(--grad);color:#1a0a10;border-color:transparent}
   .fbar .mine:has(input:focus-visible){outline:3px solid var(--acc)}
@@ -454,6 +454,18 @@ html.tv #wizIn{width:min(900px,100%);font-size:22px}html.tv .wtile{min-height:14
 @media(prefers-reduced-motion:reduce){#wizIn.more .wcue{animation:none}}
 html.tv .wcuew{display:none}
 @media(max-width:600px){.wcuew{margin:0 -16px -16px;bottom:-16px}}
+/* Scroll-Hinweise */
+#cues{position:fixed;inset:0;pointer-events:none;z-index:60}
+.scue{position:fixed;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;min-height:0;border:0;padding:0;transition:opacity .2s,transform .2s;box-shadow:0 6px 18px rgb(0 0 0/.55);font-weight:800}
+.scue.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.scue.h{width:34px;height:34px;border-radius:50%;background:rgb(20 20 32/.92);color:var(--ink);font-size:22px;line-height:30px;border:1px solid rgb(255 255 255/.18)}
+.scue.v{height:32px;padding:0 14px;border-radius:99px;background:var(--grad);color:#1a0a10;font-size:13px;white-space:nowrap}
+.scue.v.on{animation:cueBob 1.6s ease-in-out infinite}
+@keyframes cueBob{50%{transform:translate(-50%,calc(-50% - 4px))}}
+.sc-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+.sc-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px);mask-image:linear-gradient(90deg,transparent,#000 56px)}
+.sc-l.sc-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+@media(prefers-reduced-motion:reduce){.scue.v.on{animation:none}}
 </style>
 </head>
 <body>
@@ -938,6 +950,48 @@ if(!key||(!mine.length&&!load('fp_wizdone',0)))setTimeout(()=>wizOpen(),300);
  si.addEventListener('touchstart',e=>{y0=si.scrollTop<=0&&matchMedia('(max-width:900px)').matches?e.touches[0].clientY:null;dy=0},{passive:true});
  si.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0)si.style.transform=`translateY(${dy}px)`;else{y0=null;si.style.transform=''}},{passive:true});
  si.addEventListener('touchend',()=>{if(y0==null)return;si.style.transform='';if(dy>110)closeSheet();y0=null});}
+// ===== Scroll-Hinweise: überall zeigen, wo man weiter scrollen kann =====
+if(!TV){
+  const SEL='.chips,.fbar>.row,#sim .grid,#sheetIn,#bellP,.provpick,.wprov,#sug';
+  const box=document.createElement('div');box.id='cues';box.setAttribute('aria-hidden','true');document.body.appendChild(box);
+  const items=new Map();
+  const mk=(cls,txt)=>{const b=document.createElement('button');b.type='button';b.tabIndex=-1;b.className='scue '+cls;b.textContent=txt;box.appendChild(b);return b};
+  function reg(el){if(items.has(el)||el.id==='wizS')return;
+    const it={el,r:mk('h r','›'),l:mk('h l','‹'),b:mk('v b','▼ mehr')};
+    it.r.onclick=()=>el.scrollBy({left:el.clientWidth*.7,behavior:'smooth'});it.l.onclick=()=>el.scrollBy({left:-el.clientWidth*.7,behavior:'smooth'});
+    it.b.onclick=()=>el.scrollBy({top:el.clientHeight*.7,behavior:'smooth'});
+    items.set(el,it)}
+  // die Seite selbst
+  const page={el:document.scrollingElement,b:mk('v b pg','▼ Nach unten scrollen')};page.b.onclick=()=>scrollBy({top:innerHeight*.7,behavior:'smooth'});
+  let pageUsed=false,lastView='';
+  const hitOk=(el,x,y)=>{const h=document.elementsFromPoint(x,y).find(e=>!e.closest('#cues'));return !!h&&el.contains(h)};
+  const place=(btn,on,x,y)=>{if(!on){btn.classList.remove('on');return}btn.style.left=x+'px';btn.style.top=y+'px';btn.classList.add('on')};
+  function upd(){
+    for(const [el,it] of items){
+      if(!el.isConnected){[it.r,it.l,it.b].forEach(b=>b.remove());items.delete(el);continue}
+      const r=el.getBoundingClientRect(),vis=r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
+      const cs=getComputedStyle(el),hx=/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+4,vy=/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+4;
+      const R=hx&&el.scrollLeft+el.clientWidth<el.scrollWidth-6,L=hx&&el.scrollLeft>6,B=vy&&el.scrollTop+el.clientHeight<el.scrollHeight-40;
+      el.classList.toggle('sc-r',R);el.classList.toggle('sc-l',L);
+      const cy=Math.max(r.top,0)+Math.min(r.height,innerHeight)/2,by=Math.min(r.bottom,innerHeight)-46;
+      place(it.r,vis&&R&&hitOk(el,r.right-20,cy),r.right-18,cy);
+      place(it.l,vis&&L&&hitOk(el,r.left+20,cy),r.left+18,cy);
+      place(it.b,vis&&B&&hitOk(el,r.left+r.width/2,by),r.left+r.width/2,by);
+    }
+    const v=location.hash;if(v!==lastView){lastView=v;pageUsed=false}
+    const more=document.documentElement.scrollHeight-scrollY-innerHeight>120;
+    const navH=matchMedia('(max-width:900px)').matches?88:0;
+    const y=innerHeight-navH-40;
+    place(page.b,!pageUsed&&more&&scrollY<60&&!$('#sheet').classList.contains('on')&&$('#wiz').hidden&&hitOk(document.body,innerWidth/2,y),innerWidth/2,y);
+  }
+  let q=0;const sched=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;upd()})};
+  const scan=()=>{document.querySelectorAll(SEL).forEach(reg);sched()};
+  addEventListener('scroll',e=>{if(e.target===document||e.target===document.documentElement){if(scrollY>60)pageUsed=true}sched()},{capture:true,passive:true});
+  addEventListener('resize',sched);
+  let mq=0;new MutationObserver(()=>{if(!mq)mq=setTimeout(()=>{mq=0;scan()},120)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','open']});
+  document.addEventListener('load',sched,true);
+  scan();setInterval(sched,1500);
+}
 // Staffeln und Folgen (nur Serien)
 const fmtDate=s=>s?new Date(s+'T12:00:00').toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}):'';
 const seasonList=d=>(d.seasons||[]).filter(x=>x.episode_count>0).sort((a,b)=>(a.season_number||99)-(b.season_number||99));
