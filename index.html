@@ -653,11 +653,11 @@ html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
 <button id="toTop" aria-label="Nach oben" title="Nach oben" hidden>↑</button>
 <div id="wiz" role="dialog" aria-modal="true" aria-labelledby="wizT" hidden><div id="wizIn"></div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div id="sheetIn"></div></div>
-<footer><a href="anleitung.html">Anleitung zum Einrichten</a> · Daten und Bilder: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Streaming-Angaben: <a href="https://www.justwatch.com/de" target="_blank" rel="noopener">JustWatch</a>. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</footer>
+<footer><a href="anleitung.html">Anleitung zum Einrichten</a> · Daten und Bilder: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Streaming-Angaben: <a href="https://www.justwatch.com/de" target="_blank" rel="noopener">JustWatch</a>. Direktlinks: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</footer>
 
 <script>
 {
-const VERSION='2026-12-18.4';
+const VERSION='2026-12-18.5';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -929,6 +929,40 @@ const LINKS=[
 ];
 const provLink=(name,title)=>{const q=encodeURIComponent(title);const m=LINKS.find(([r])=>r.test(name));return m?m[1](q):'https://www.justwatch.com/de/Suche?q='+q};
 let curTitle='';
+// Direkt zum Titel: TMDB kennt die Adressen bei den Anbietern nicht, Wikidata aber viele Titel-IDs (offen, ohne Schlüssel).
+// Fehlt eine ID, bleibt der Suchlink stehen.
+const WD={nf:'P1874',de:'P13902',dm:'P7595',ds:'P7596',am:'P9586',as:'P9751',hb:'P8298',cr:'P11330',mu:'P7299',pv:'P14440',pa:'P8055'};
+const DIRECT=[
+  [/netflix/i,m=>m.nf&&'https://www.netflix.com/title/'+m.nf],
+  [/amazon|prime video/i,m=>{const g=[m.pv,m.pa].find(x=>/^amzn1\.dv\.gti\./.test(x||''));return g&&'https://www.primevideo.com/detail/'+g}],
+  [/disney/i,m=>m.de?'https://www.disneyplus.com/de-de/browse/'+m.de:m.dm?'https://www.disneyplus.com/movies/wd/'+m.dm:m.ds&&'https://www.disneyplus.com/series/wp/'+m.ds],
+  [/apple tv/i,m=>m.am?'https://tv.apple.com/de/movie/'+m.am:m.as&&'https://tv.apple.com/de/show/'+m.as],
+  [/hbo|^max$/i,m=>/^(show|movie)\/[\w-]+$/.test(m.hb||'')&&'https://play.hbomax.com/'+m.hb],
+  [/crunchyroll/i,m=>m.cr&&'https://www.crunchyroll.com/de/series/'+m.cr],
+  [/mubi/i,m=>m.mu&&'https://mubi.com/films/'+m.mu],
+];
+const directUrl=(name,m)=>{const d=DIRECT.find(([r])=>r.test(name));return d&&m&&d[1](m)||''};
+let lnk=load('fp_lnk',{});const lnkReq=new Map();
+// IDs für mehrere Titel auf einmal holen, 14 Tage merken
+async function titleIds(list){
+  const old=Date.now()-14*864e5,need=list.filter(t=>!(lnk[uid(t)]?.t>old)&&!lnkReq.has(uid(t)));
+  for(const type of ['movie','tv']){
+    const ids=[...new Set(need.filter(t=>t.type===type).map(t=>+t.id))].filter(Boolean);if(!ids.length)continue;
+    const ks=Object.keys(WD),q=`SELECT ?id ${ks.map(k=>`(SAMPLE(?x${k}) AS ?${k})`).join(' ')} WHERE{VALUES ?id{${ids.map(i=>`"${i}"`).join(' ')}} ?i wdt:${type==='movie'?'P4947':'P4983'} ?id. ${ks.map(k=>`OPTIONAL{?i wdt:${WD[k]} ?x${k}}`).join(' ')}} GROUP BY ?id`;
+    const pr=(async()=>{
+      const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);
+      try{const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:c.signal,headers:{Accept:'application/sparql-results+json'}});if(!r.ok)return;
+        const b=(await r.json()).results.bindings;ids.forEach(i=>lnk[type+':'+i]={t:Date.now()});
+        b.forEach(x=>{const o=lnk[type+':'+x.id.value];if(o)ks.forEach(k=>{const v=x[k]?.value;if(v&&/^[\w.\/:-]+$/.test(v))o[k]=v})});
+        const e=Object.entries(lnk);if(e.length>400)lnk=Object.fromEntries(e.sort((a,b)=>b[1].t-a[1].t).slice(0,300));
+        save('fp_lnk',lnk)}catch(e){}finally{clearTimeout(to);ids.forEach(i=>lnkReq.delete(type+':'+i))}})();
+    ids.forEach(i=>lnkReq.set(type+':'+i,pr));
+  }
+  await Promise.all(list.map(t=>lnkReq.get(uid(t))).filter(Boolean));
+}
+// Suchlinks durch Direktlinks ersetzen, sobald die IDs da sind
+function upLink(a,t){const u=directUrl(a.dataset.p,lnk[uid(t)]);if(u){a.href=u;a.dataset.direct='1';a.title=`„${a.dataset.title||t.title}“ bei ${a.dataset.p} öffnen`}}
+async function upLinks(box,t){const all=()=>box.querySelectorAll('a.pv[data-p]');all().forEach(a=>a.dataset.u=uid(t));await titleIds([t]);all().forEach(a=>{if(a.dataset.u===uid(t))upLink(a,t)})}
 // Anbieter-Knöpfe sind immer normale Weblinks (Handy, Computer, andere Fernseher). Nur in der LG-App, wo es die
 // PalmServiceBridge gibt, wird zuerst die installierte TV-App gestartet; klappt das nicht, öffnet sich der Weblink.
 const LGAPPS=[
@@ -953,13 +987,14 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('a.pv,a.trl,a.nwb[data-p]');if(!a)return;
   const title=a.dataset.title||curTitle;
   const name=a.dataset.p||'',lg=typeof PalmServiceBridge!=='undefined';
-  if(!lg){if(/disney/i.test(name)){try{navigator.clipboard.writeText(title).then(()=>toast(`„${title}“ ist kopiert. Bei Disney+ in die Suche einfügen.`),()=>{})}catch(x){}}return}
+  if(!lg){if(/disney/i.test(name)&&!a.dataset.direct){try{navigator.clipboard.writeText(title).then(()=>toast(`„${title}“ ist kopiert. Bei Disney+ in die Suche einfügen.`),()=>{})}catch(x){}}return}
   e.preventDefault();
   if(a.classList.contains('trl')){const v=(a.href.match(/[?&]v=([^&]+)/)||[])[1];
     lgOpen(v?['youtube.leanback.v4']:[],v?{contentTarget:'https://www.youtube.com/tv?v='+v}:null,a.href);return}
   const m=LGAPPS.find(([r])=>r.test(name));
-  toast(m?`${name} wird geöffnet. Suche dort nach „${title}“.`:`${name} wird im Browser geöffnet.`);
-  lgOpen(m?m[1]:[],null,a.href);
+  const dir=!!a.dataset.direct,nf=dir&&(a.href.match(/netflix\.com\/title\/(\d+)/)||[])[1];
+  toast(!m?`${name} wird im Browser geöffnet.`:dir?`„${title}“ wird bei ${name} geöffnet.`:`${name} wird geöffnet. Suche dort nach „${title}“.`);
+  lgOpen(m?m[1]:[],nf?{contentTarget:`m=https://www.netflix.com/watch/${nf}&source_type=4`}:dir?{contentTarget:a.href}:null,a.href);
 });
 const pvHtml=(arr,label)=>arr?.length?`<h3>${label}${arr.some(x=>mine.includes(x.provider_id))?' <span class="cm" style="font:500 13px Inter,sans-serif">· ✓ = hast du</span>':''}</h3><div class="plist">${arr.map(x=>`<a class="pv${mine.includes(x.provider_id)?' mine':''}" data-p="${esc(x.provider_name)}" href="${esc(provLink(x.provider_name,curTitle))}" target="_blank" rel="noopener" title="Bei ${esc(x.provider_name)} öffnen"><img src="${IMG}w92${esc(x.logo_path)}" alt="">${mine.includes(x.provider_id)?'<span class="mk" title="Hast du">✓</span>':''}${esc(x.provider_name)} ↗</a>`).join('')}</div>`:'';
 let detailK='',detailT=null;
@@ -990,7 +1025,7 @@ async function openDetail(t){
       ${t.type==='tv'&&seasonList(d).length?`<details class="dsec" id="dSeasons"><summary>Staffeln und Folgen <span class="cnt">${nS} Staffel${nS===1?'':'n'}${d.number_of_episodes?' · '+d.number_of_episodes+' Folgen':''}</span></summary>${seasonBlock(d)}</details>`:''}
       ${cast.length||dir.length?`<details class="dsec"><summary>Besetzung und Regie <span class="cnt">${esc([...dir,...cast].slice(0,3).map(x=>x.name).join(', '))}</span></summary><div class="chips">${dir.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}">Regie: ${esc(x.name)}</button>`).join('')}${cast.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}" title="${esc(x.character||'')}">${esc(x.name)}</button>`).join('')}</div></details>`:''}
       <details class="dsec" id="dSim"><summary>Ähnliche Titel</summary><div id="sim"><div class="skrow">${'<div class="sk"><div class="skp"></div></div>'.repeat(5)}</div></div></details>`;
-    seenButtons(t);
+    seenButtons(t);upLinks(si,{...t,title:curTitle});
     const ovw=$('#ovw');if(ovw.scrollHeight>ovw.clientHeight+4){const mb=$('#ovMore');mb.hidden=false;mb.onclick=()=>{const o=ovw.classList.toggle('full');mb.textContent=o?'Weniger ▴':'Mehr lesen ▾';mb.setAttribute('aria-expanded',o)}}
     const lazy=(el,fn)=>{if(!el)return;let done=false;el.addEventListener('toggle',()=>{if(el.open&&!done){done=true;fn()}})};
     lazy($('#dSim'),()=>similar(t));
@@ -1275,9 +1310,10 @@ async function nowBar(){
   doing.forEach(t=>shown.set(uid(t),t));
   const list=doing.slice(0,20),ps=await Promise.all(list.map(t=>providers(t).then(flat).catch(()=>[])));
   if(my!==nowReq)return;
+  titleIds(list).then(()=>{if(my===nowReq)el.querySelectorAll('.nwb[data-u]').forEach(a=>{const t=list.find(t=>uid(t)===a.dataset.u);if(t)upLink(a,t)})});
   el.innerHTML=`<a class="nwl" href="#schaue" aria-label="Schaue ich gerade">▶ <span>Schaue ich gerade</span></a><div class="nwr">${list.map((t,i)=>{
     const p=ps[i].find(x=>mine.includes(x.provider_id))||ps[i][0],pic=t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>';
-    return p?`<a class="nwb" data-p="${esc(p.provider_name)}" data-title="${esc(t.title)}" href="${esc(provLink(p.provider_name,t.title))}" target="_blank" rel="noopener" title="${esc(t.title)} bei ${esc(p.provider_name)} öffnen">${pic}<span><b>${esc(t.title)}</b><i>${esc(p.provider_name)} ↗</i></span></a>`
+    return p?`<a class="nwb" data-u="${esc(uid(t))}" data-p="${esc(p.provider_name)}" data-title="${esc(t.title)}" href="${esc(provLink(p.provider_name,t.title))}" target="_blank" rel="noopener" title="${esc(t.title)} bei ${esc(p.provider_name)} öffnen">${pic}<span><b>${esc(t.title)}</b><i>${esc(p.provider_name)} ↗</i></span></a>`
       :`<a class="nwb" data-o="${esc(uid(t))}" href="#titel/${esc(t.type)}/${t.id}">${pic}<span><b>${esc(t.title)}</b><i>Details</i></span></a>`}).join('')}</div>`;
   // Fernseher: beim Start gleich auf dem ersten Titel stehen, OK öffnet den Dienst
   if(TV&&!nowFoc){nowFoc=true;const f=document.activeElement;if((!f||f===document.body||f.closest('#nav'))&&$('#v-entdecken').classList.contains('on')&&$('#wiz').hidden)el.querySelector('.nwb')?.focus({preventScroll:true})}
@@ -1829,18 +1865,22 @@ $('#onlyMine').checked=!!load('fp_only',false);
 renderSeen();updPicked();renderWatch();route();loadProv();checkWatchNew();if(ghTok)syncNow();
 // Neue Version? Die Seite ohne Zwischenspeicher abrufen und die Versionsnummer vergleichen
 let updChecked=0;
-async function checkUpdate(){
+async function checkUpdate(auto){
   if(location.protocol==='file:'||Date.now()-updChecked<5*60000)return;updChecked=Date.now();
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const m=(await r.text()).match(/const VERSION='([^']+)'/);
-    if(m&&m[1]!==VERSION)$('#upd').hidden=false;
+    if(!m||m[1]===VERSION)return;
+    // beim Öffnen oder Zurückkommen gleich neu laden, aber je Version nur einmal und nie mitten in etwas hinein
+    const a=document.activeElement,busy=$('#sheet').classList.contains('on')||!$('#wiz').hidden||!!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value);
+    if(auto&&!busy&&sessionStorage.getItem('fp_rl')!==m[1]){sessionStorage.setItem('fp_rl',m[1]);$('#updBtn').click();return}
+    $('#upd').hidden=false;
   }catch{}
 }
 $('#updBtn').addEventListener('click',()=>{const q=new URLSearchParams(location.search);q.set('v',Date.now());location.replace(location.pathname+'?'+q+location.hash)});
 $('#updX').addEventListener('click',()=>{$('#upd').hidden=true});
-setTimeout(checkUpdate,3000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setTimeout(()=>checkUpdate(true),100);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(true)});
 const lq=load('fp_lastq',null);if(lq&&key){$('#q').value=lq.q;$('#qtype').value=lq.ty;$('#sform').requestSubmit()}
 }
 </script>
