@@ -402,6 +402,36 @@ details[open]>:not(summary){animation:dOpen .22s var(--ease)}
 @media(prefers-reduced-motion:reduce){.view.on,details[open]>:not(summary),#bellP:not([hidden]){animation:none}.skp,.skl,.skr{animation:none}.poster img{transition:none}}
 html.tv .view.on{animation:none}
 .more[hidden],button[hidden]{display:none!important}
+/* Einrichtungshilfe */
+#wiz{position:fixed;inset:0;z-index:40;background:rgb(5 5 10/.75);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px}
+#wiz[hidden]{display:none}
+body.wizon{overflow:hidden}
+#wizIn{width:min(640px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;background:#12121c;border:1px solid var(--line);border-radius:22px;padding:22px 24px 20px;box-shadow:0 30px 80px rgb(0 0 0/.6);animation:dOpen .25s var(--ease);font-size:17px;line-height:1.55}
+.wtop{display:flex;justify-content:space-between;align-items:center}.wtop .close{float:none;position:static}
+.wbar{height:6px;border-radius:9px;background:var(--panel2);margin:10px 0 18px;overflow:hidden}.wbar i{display:block;height:100%;background:var(--grad);border-radius:9px;transition:width .3s var(--ease)}
+#wizIn h2{font:800 clamp(24px,4vw,30px)/1.15 Outfit,Inter,sans-serif;margin-bottom:12px}
+#wizIn h2:focus{outline:none}
+.wicon{font-size:44px;line-height:1;margin-bottom:8px}
+.wimg{display:block;width:100%;border-radius:14px;margin:4px 0 14px}
+.wbody p{margin:0 0 12px}.wbody .big{font-size:19px}
+.need{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}.need li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+ol.do{margin:0 0 12px;padding-left:24px;display:grid;gap:8px}ol.do li::marker{font-weight:800;color:var(--acc)}
+.wlink{display:flex;justify-content:center;align-items:center;min-height:52px;border-radius:14px;background:var(--grad);color:#1a0a10;font-weight:700;font-size:18px;text-decoration:none;margin:4px 0 6px}
+.wnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:16px -24px -20px;padding:14px 24px 18px;border-top:1px solid var(--line);position:sticky;bottom:-20px;background:#12121c;border-radius:0 0 22px 22px}
+@media(max-width:600px){.wnav{margin:16px -16px -18px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));bottom:-18px}}
+.wnav .pri{margin-left:auto;min-height:52px;padding:0 26px;font-size:18px}.wnav .wbk{min-height:52px}
+.cpv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px}
+.cpv .cpl{grid-column:1/-1;font-size:13px;color:var(--mute)}.cpv code{font-size:15px;word-break:break-all;background:none;padding:0}
+.wkey{display:flex;gap:10px;flex-wrap:wrap}.wkey input{flex:1 1 260px;min-height:56px;font-size:18px}.wkey .pri{min-height:56px;padding:0 26px;font-size:18px}
+.wst{min-height:1.5em;margin-top:10px;font-weight:600}.wst.ok{color:#5ee39a}.wst.bad{color:#ff8a8a}
+.wprov{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:6px 0 12px}
+.wtile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;padding:12px 8px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-size:14px;font-weight:600;text-align:center;line-height:1.25}
+.wtile img{width:52px;height:52px;border-radius:12px}
+.wtile i{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--grad);color:#1a0a10;font:800 14px/24px Inter,sans-serif;font-style:normal;opacity:0;transform:scale(.6);transition:all .15s var(--ease)}
+.wtile.on{border-color:#ff8a3d;background:rgb(255 138 61/.12);color:var(--ink)}.wtile.on i{opacity:1;transform:none}
+.wmore{margin-top:4px}.wmore>summary{cursor:pointer;font-weight:600;padding:10px 0}.wmore input{width:100%;margin:4px 0 10px}
+@media(max-width:600px){#wiz{padding:0;place-items:end stretch}#wizIn{border-radius:22px 22px 0 0;max-height:94dvh;padding:18px 16px}.wprov{grid-template-columns:repeat(3,1fr)}.wtile{min-height:100px;font-size:13px}.wtile img{width:44px;height:44px}}
+html.tv #wizIn{width:min(900px,100%);font-size:22px}html.tv .wtile{min-height:140px;font-size:18px}
 </style>
 </head>
 <body>
@@ -482,14 +512,9 @@ html.tv .view.on{animation:none}
 
   <section class="view" id="v-einstellungen">
     <div class="box" id="welcome" hidden>
-      <h2>Willkommen! In drei Schritten einrichten</h2>
-      <p>Die Film-Daten kommen von The Movie Database (TMDB). Dafür brauchst du einen eigenen, kostenlosen Schlüssel:</p>
-      <ol>
-        <li>Bei TMDB <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener">ein Konto anlegen</a> und die E-Mail bestätigen (am besten am Computer).</li>
-        <li>Unter <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">Einstellungen → API</a> einen Schlüssel beantragen (privat, nicht kommerziell, kostenlos) und den kurzen <strong>API-Schlüssel</strong> kopieren.</li>
-        <li>Hier unten einfügen und „Speichern und prüfen“ tippen. Danach deine Streaming-Dienste anhaken.</li>
-      </ol>
-      <p><a href="anleitung.html">Ausführliche Anleitung mit Hilfe bei Problemen</a></p>
+      <h2>Willkommen! Noch nicht eingerichtet?</h2>
+      <p>Die Einrichtungshilfe zeigt dir Schritt für Schritt mit Bildern, was zu tun ist. Das dauert etwa 10 Minuten.</p>
+      <div class="row"><button class="pri wizOpen">Einrichtungshilfe starten</button><a class="chip" href="anleitung.html">Anleitung zum Ausdrucken</a></div>
     </div>
     <div class="box">
       <h2>TMDB-Zugang</h2>
@@ -499,6 +524,7 @@ html.tv .view.on{animation:none}
         <button class="pri">Speichern und prüfen</button>
       </form>
       <p class="hint" id="kstat">Der Schlüssel bleibt nur in diesem Browser gespeichert.</p>
+      <p class="hint"><button class="chip wizOpen" type="button">Einrichtungshilfe öffnen</button> <a href="anleitung.html">Anleitung mit Bildern</a></p>
     </div>
     <div class="box">
       <h2>Meine Streaming-Dienste</h2>
@@ -527,6 +553,7 @@ html.tv .view.on{animation:none}
 </main>
 <div id="upd" role="status" hidden><span>Es gibt eine neue Version des Filmportals.</span><button class="pri" id="updBtn">Neu laden</button><button id="updX" aria-label="Später">✕</button></div>
 <button id="toTop" aria-label="Nach oben" title="Nach oben" hidden>↑</button>
+<div id="wiz" role="dialog" aria-modal="true" aria-labelledby="wizT" hidden><div id="wizIn"></div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div id="sheetIn"></div></div>
 <footer><a href="anleitung.html">Anleitung zum Einrichten</a> · Daten und Bilder: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Streaming-Angaben: <a href="https://www.justwatch.com/de" target="_blank" rel="noopener">JustWatch</a>. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</footer>
 
@@ -803,6 +830,79 @@ async function openDetail(t){
 // Bilder sanft einblenden, kaputte Bilder entfernen
 document.addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.classList.add('ld')},true);
 document.addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'){if(im.closest('.logos,.pv'))im.style.visibility='hidden';else{const p=im.closest('.poster'),c=im.closest('.card');if(p&&c&&!p.dataset.ft){p.dataset.ft=1;p.insertAdjacentText('beforeend',c.querySelector('.ct')?.textContent||'')}im.remove()}}},true);
+
+// ===== Einrichtungshilfe beim ersten Öffnen =====
+const WURL='https://jazzwalk.github.io/filmportal/';
+const cp=(v,l)=>`<div class="cpv"><span class="cpl">${l}</span><code>${esc(v)}</code><button type="button" class="chip" data-cp="${esc(v)}">Kopieren</button></div>`;
+const WSTEPS=[
+ {t:'Willkommen beim Filmportal',h:`<p class="big">Hier siehst du, wo Filme und Serien laufen, und bekommst Tipps, was dir gefallen könnte.</p>
+   <p>Vorher muss die Seite einmal eingerichtet werden. Das dauert etwa <b>10 Minuten</b>. Du brauchst dafür:</p>
+   <ul class="need"><li>💻 einen Computer oder ein Tablet</li><li>✉️ deine E-Mail-Adresse</li></ul>
+   <p class="hint">Die Filmdaten kommen von einer kostenlosen Film-Datenbank im Internet. Sie heißt <b>TMDB</b>. Dort holst du dir einen <b>Schlüssel</b>. Das ist so etwas wie ein Passwort, mit dem diese Seite die Filmdaten abrufen darf. Er kostet nichts.</p>`,
+  next:'Los geht’s',alt:['Ich habe schon einen Schlüssel',6]},
+ {t:'Bei TMDB ein Konto anlegen',img:'img/schritt1-konto.svg',h:`<ol class="do"><li>Tippe unten auf <b>„TMDB öffnen“</b>. Es öffnet sich eine neue Seite.</li><li>Denk dir einen <b>Benutzernamen</b> und ein <b>Passwort</b> aus und gib deine <b>E-Mail-Adresse</b> ein.</li><li>Klicke auf den Knopf <b>„Sign Up“</b>. Das heißt „Anmelden“.</li></ol>
+   <p class="hint">Die Seite ist auf Englisch. Das macht nichts: Das Bild zeigt dir, wo du klicken musst. Komm danach hierher zurück.</p>`,
+  link:['TMDB öffnen ↗','https://www.themoviedb.org/signup']},
+ {t:'E-Mail bestätigen',icon:'✉️',h:`<ol class="do"><li>Schau in dein <b>E-Mail-Postfach</b>. Dort ist eine Nachricht von TMDB.</li><li>Klicke in dieser Nachricht auf den <b>Link</b>.</li><li>Melde dich danach bei TMDB mit Benutzername und Passwort an.</li></ol>
+   <p class="hint">Keine E-Mail da? Schau auch im Ordner „Spam“ oder „Werbung“ nach.</p>`},
+ {t:'Den Schlüssel anfordern',img:'img/schritt2-api.svg',h:`<ol class="do"><li>Tippe unten auf <b>„Schlüssel-Seite öffnen“</b>.</li><li>Klicke auf <b>„Create“</b> (heißt „Erstellen“).</li><li>Klicke auf <b>„Developer“</b> und dann auf <b>„Accept“</b> (heißt „Zustimmen“).</li></ol>`,
+  link:['Schlüssel-Seite öffnen ↗','https://www.themoviedb.org/settings/api']},
+ {t:'Ein kurzes Formular ausfüllen',img:'img/schritt3-formular.svg',h:`<p>TMDB möchte wissen, wofür du den Schlüssel brauchst. Bei <b>Type of Use</b> wählst du <b>„Personal“</b> (privat). In die anderen Felder kannst du einfach das hier einfügen:</p>
+   ${cp('Mein Filmportal','Application Name')}${cp(WURL,'Application URL')}${cp('Private Seite, um Filme und Serien zu finden.','Application Summary')}
+   <p>Dann fragt TMDB noch nach deinem <b>Namen</b> und deiner <b>Adresse</b>. Das ist normal. Zum Schluss klickst du auf <b>„Submit“</b> (heißt „Absenden“).</p>`},
+ {t:'Den Schlüssel kopieren',img:'img/schritt4-schluessel.svg',h:`<ol class="do"><li>Jetzt siehst du deinen Schlüssel. Es ist die Zeile bei <b>„API Key“</b>: eine lange Reihe aus Buchstaben und Zahlen.</li><li>Markiere diese Zeile und kopiere sie. Am Computer geht das mit <b>Strg + C</b>, am Mac mit <b>⌘ + C</b>. Am Tablet hältst du den Finger darauf und wählst „Kopieren“.</li></ol>`},
+ {t:'Den Schlüssel hier einfügen',icon:'🔑',h:`<p>Füge den kopierten Schlüssel hier ins Feld ein. Am Computer geht das mit <b>Strg + V</b>, am Mac mit <b>⌘ + V</b>. Am Tablet hältst du den Finger ins Feld und wählst „Einsetzen“.</p>
+   <form id="wizKey" class="wkey"><input id="wizKeyIn" autocomplete="off" placeholder="Schlüssel hier einfügen" aria-label="Schlüssel"><button class="pri">Prüfen</button></form><p class="wst" id="wizSt" role="status"></p>`,noNext:true},
+ {t:'Welche Streaming-Dienste hast du?',h:`<p>Tippe alle Dienste an, die du nutzt. Sie bekommen dann ein <b>Häkchen ✓</b>. Du kannst das später jederzeit in den Einstellungen ändern.</p>
+   <div id="wizProv" class="wprov"><p class="hint">Lade Dienste …</p></div>
+   <details class="wmore"><summary>Mein Dienst ist nicht dabei</summary><input type="search" id="wizPf" placeholder="Namen eingeben, z. B. Arte" aria-label="Dienst suchen"><div id="wizProv2" class="wprov"></div></details>`,
+  next:'Fertig'},
+];
+let wizI=0;
+function wizRender(){
+  const st=WSTEPS[wizI],n=WSTEPS.length;
+  $('#wizIn').innerHTML=`<div class="wtop"><span class="cm">Schritt ${wizI+1} von ${n}</span><button class="close wx" aria-label="Einrichtung später fortsetzen" title="Später">✕</button></div>
+   <div class="wbar"><i style="width:${(wizI+1)/n*100}%"></i></div>
+   ${st.icon?`<div class="wicon" aria-hidden="true">${st.icon}</div>`:''}<h2 id="wizT">${st.t}</h2>
+   ${st.img?`<img class="wimg" src="${st.img}" alt="Vereinfachte Skizze der TMDB-Seite für diesen Schritt">`:''}
+   <div class="wbody">${st.h}</div>
+   ${st.link?`<a class="wlink" href="${st.link[1]}" target="_blank" rel="noopener">${st.link[0]}</a>`:''}
+   <div class="wnav">${wizI?'<button class="wbk" data-w="back">← Zurück</button>':'<button class="wbk" data-w="later">Später</button>'}
+   ${st.alt?`<button class="wbk" data-w="${st.alt[1]}">${st.alt[0]}</button>`:''}
+   ${st.noNext?'':`<button class="pri" data-w="next">${st.next||'Weiter →'}</button>`}</div>`;
+  $('#wizIn').scrollTop=0;
+  if(wizI===6){$('#wizKeyIn').value=key||'';$('#wizKey').onsubmit=async e=>{e.preventDefault();const v=$('#wizKeyIn').value.trim(),ws=$('#wizSt');
+    if(!v){ws.textContent='Das Feld ist noch leer. Füge zuerst den Schlüssel ein.';return}
+    ws.className='wst';ws.textContent='Einen Moment, ich prüfe den Schlüssel …';
+    try{await saveKey(v);ws.className='wst ok';ws.textContent='✓ Der Schlüssel funktioniert!';setTimeout(()=>{wizI=7;wizRender()},900)}
+    catch(err){ws.className='wst bad';ws.textContent=/Schlüssel/.test(err.message)?'Das hat nicht geklappt. Bitte prüfe, ob du die ganze Zeile bei „API Key“ kopiert hast, und versuche es noch einmal.':err.message}}}
+  if(wizI===7)wizProv();
+  (TV?$('#wizIn .pri, #wizIn input'):$('#wizT'))?.focus?.();
+}
+async function wizProv(){
+  if(!allProv.length)await loadProv();
+  const tile=p=>`<button type="button" class="wtile${mine.includes(p.provider_id)?' on':''}" data-pid="${p.provider_id}" aria-pressed="${mine.includes(p.provider_id)}"><img src="${IMG}w92${esc(p.logo_path)}" alt=""><span>${esc(p.provider_name)}</span><i aria-hidden="true">✓</i></button>`;
+  const top=allProv.slice(0,12),rest=allProv.slice(12);
+  const draw=()=>{const box=$('#wizProv');if(!box)return;box.innerHTML=top.length?top.map(tile).join(''):'<p class="hint">Die Dienste konnten nicht geladen werden. Du kannst sie später in den Einstellungen wählen.</p>';
+    const f=($('#wizPf')?.value||'').toLowerCase();$('#wizProv2').innerHTML=rest.filter(p=>!f||p.provider_name.toLowerCase().includes(f)).slice(0,f?40:24).map(tile).join('')};
+  draw();$('#wizPf').oninput=draw;
+}
+$('#wiz').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-cp]');if(c){try{await navigator.clipboard.writeText(c.dataset.cp);c.textContent='✓ Kopiert'}catch{c.textContent='Bitte von Hand markieren'}setTimeout(()=>c.textContent='Kopieren',1800);return}
+  const tl=e.target.closest('.wtile');if(tl){const id=+tl.dataset.pid,on=!mine.includes(id);mine=on?[...new Set([...mine,id])]:mine.filter(x=>x!==id);save('fp_mine',mine);changed();
+    document.querySelectorAll(`.wtile[data-pid="${id}"]`).forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});renderProv();return}
+  if(e.target.closest('.wx'))return wizClose();
+  const w=e.target.closest('[data-w]')?.dataset.w;if(!w)return;
+  if(w==='later')return wizClose();
+  if(w==='back'){wizI=Math.max(0,wizI-1);return wizRender()}
+  if(w==='next'){if(wizI===WSTEPS.length-1){save('fp_wizdone',1);wizClose();location.hash='entdecken';return}wizI++;return wizRender()}
+  wizI=+w;wizRender();
+});
+function wizOpen(i){wizI=i??(key?7:0);$('#wiz').hidden=false;document.body.classList.add('wizon');wizRender()}
+function wizClose(){$('#wiz').hidden=true;document.body.classList.remove('wizon')}
+addEventListener('keydown',e=>{if(!$('#wiz').hidden&&(e.key==='Escape'||e.keyCode===461)){e.preventDefault();wizClose()}});
+document.addEventListener('click',e=>{if(e.target.closest('.wizOpen')){e.preventDefault();wizOpen(key?6:0)}});
+if(!key||(!mine.length&&!load('fp_wizdone',0)))setTimeout(()=>wizOpen(),300);
 // Höhe der Kopfzeile merken, damit die Filterleisten direkt darunter kleben
 {const hd=document.querySelector('header');const setH=()=>document.documentElement.style.setProperty('--hh',(getComputedStyle(hd).position==='sticky'?hd.offsetHeight:0)+'px');setH();addEventListener('resize',setH);addEventListener('load',setH);
  const bars=[...document.querySelectorAll('.fbar')];const chk=()=>{const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||0;bars.forEach(b=>{if(b.offsetParent)b.classList.toggle('stuck',b.getBoundingClientRect().top<=hh+1&&scrollY>0)})};addEventListener('scroll',chk,{passive:true});}
@@ -1212,10 +1312,14 @@ dFilterUi();
 // Einstellungen
 $('#key').value=key;
 $('#welcome').hidden=!!key;
+async function saveKey(v){
+  key=v.trim();save('fp_key',key);$('#key').value=key;provCache.clear();detCache.clear();
+  await tmdb('/configuration',{});
+  $('#welcome').hidden=true;genresP=null;dStarted=false;await loadProv();
+}
 $('#kform').addEventListener('submit',async e=>{
-  e.preventDefault();key=$('#key').value.trim();save('fp_key',key);provCache.clear();
-  const st=$('#kstat');st.textContent='Prüfe …';
-  try{await tmdb('/configuration',{});st.textContent='Schlüssel funktioniert. Gespeichert in diesem Browser. Jetzt unten deine Streaming-Dienste anhaken, dann oben auf „Entdecken“.';$('#welcome').hidden=true;loadProv();genresP=null;dStarted=false}catch(err){st.textContent=err.message}
+  e.preventDefault();const st=$('#kstat');st.textContent='Prüfe …';
+  try{await saveKey($('#key').value);st.textContent='Schlüssel funktioniert. Gespeichert in diesem Browser. Jetzt unten deine Streaming-Dienste anhaken, dann oben auf „Entdecken“.'}catch(err){st.textContent=err.message}
 });
 async function loadProv(){
   if(!key)return;
