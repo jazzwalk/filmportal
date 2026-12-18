@@ -433,6 +433,8 @@ ol.do{margin:0 0 12px;padding-left:24px;display:grid;gap:8px}ol.do li::marker{fo
 @media(max-width:600px){#wiz{padding:0;place-items:end stretch}#wizIn{border-radius:22px 22px 0 0;max-height:94dvh;padding:18px 16px}.wprov{grid-template-columns:repeat(3,1fr)}.wtile{min-height:100px;font-size:13px}.wtile img{width:44px;height:44px}}
 html.tv #wizIn{width:min(900px,100%);font-size:22px}html.tv .wtile{min-height:140px;font-size:18px}
 .wsub{display:flex;align-items:center;gap:10px;font:700 19px Outfit,Inter,sans-serif;margin:18px 0 6px}.wsub span{width:28px;height:28px;border-radius:50%;background:var(--grad);color:#1a0a10;display:grid;place-items:center;font-size:15px}
+.wor{background:rgb(255 138 61/.1);border:1px solid rgb(255 138 61/.35);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.wnav .wbk:not([data-w=back]):not([data-w=later]){white-space:normal;text-align:left;line-height:1.3;padding:8px 14px;flex:1 1 180px}
 </style>
 </head>
 <body>
@@ -842,10 +844,12 @@ const WSTEPS=[
    <p class="hint">Die Filmdaten kommen von einer kostenlosen Film-Datenbank im Internet. Sie heißt <b>TMDB</b>. Dort holst du dir einen <b>Schlüssel</b>. Das ist so etwas wie ein Passwort, mit dem diese Seite die Filmdaten abrufen darf. Er kostet nichts.</p>`,
   next:'Los geht’s',alt:['Ich habe schon einen Schlüssel',4]},
  {lbl:'Schritt 1 von 4',t:'Bei TMDB anmelden',img:'img/schritt1-konto.svg',h:`<ol class="do"><li>Tippe unten auf <b>„TMDB öffnen“</b>. Es öffnet sich eine neue Seite.</li><li>Denk dir einen <b>Benutzernamen</b> und ein <b>Passwort</b> aus und gib deine <b>E-Mail-Adresse</b> ein.</li><li>Klicke auf <b>„Sign Up“</b>. Das heißt „Anmelden“.</li></ol>
+   <div class="wor"><b>Noch einfacher mit Google oder Apple:</b> Siehst du auf der TMDB-Seite einen Knopf wie <b>„Continue with Google“</b> oder <b>„Continue with Apple“</b>? Dann kannst du den nehmen und dich mit deinem Google- oder Apple-Konto anmelden. Du brauchst dir dann kein neues Passwort auszudenken, und meist entfällt auch das Bestätigen der E-Mail.<br><button type="button" class="chip" data-w="3" style="margin-top:8px">Mit Google oder Apple angemeldet: weiter zu Schritt 3 →</button></div>
    <p class="hint">Die Seite ist auf Englisch. Das macht nichts: Das Bild zeigt dir, wo du klicken musst. Komm danach hierher zurück.</p>`,
   link:['TMDB öffnen ↗','https://www.themoviedb.org/signup']},
  {lbl:'Schritt 2 von 4',t:'E-Mail bestätigen',icon:'✉️',h:`<ol class="do"><li>Schau in dein <b>E-Mail-Postfach</b>. Dort ist eine Nachricht von TMDB.</li><li>Klicke in dieser Nachricht auf den <b>Link</b>.</li><li>Melde dich danach bei TMDB mit Benutzername und Passwort an.</li></ol>
-   <p class="hint">Keine E-Mail da? Schau auch im Ordner „Spam“ oder „Werbung“ nach.</p>`},
+   <p class="hint">Keine E-Mail da? Schau auch im Ordner „Spam“ oder „Werbung“ nach.</p>
+   <div class="wor">Du hast dich mit <b>Google</b> oder <b>Apple</b> angemeldet und bekommst keine E-Mail? Dann ist alles in Ordnung. Tippe einfach auf „Weiter“.</div>`},
  {lbl:'Schritt 3 von 4',t:'Schlüssel anfordern und kopieren',h:`<p>Öffne mit dem Knopf oben die <b>Schlüssel-Seite</b>. Mach dort diese drei Dinge:</p>
    <h3 class="wsub"><span>a</span> Erstellen</h3><p>Klicke auf <b>„Create“</b> (heißt „Erstellen“), dann auf <b>„Developer“</b> und auf <b>„Accept“</b> (heißt „Zustimmen“).</p>
    <img class="wimg" src="img/schritt2-api.svg" alt="Vereinfachte Skizze: links API, rechts die Knöpfe Create und Developer">
