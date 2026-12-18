@@ -498,6 +498,9 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
 .tipcard ul{list-style:none;padding:0;margin:8px 0 10px;display:grid;gap:6px}.tipcard li{display:flex;gap:10px;align-items:flex-start}
 .tipcard .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgb(20 11 13/.78);color:#fff;font-size:15px}
 #dPicked:empty{display:none}
+#pairQr{width:min(340px,70vw);margin:8px auto;background:#fff;border-radius:16px;padding:6px;display:block}#pairQr svg{display:block;width:100%;height:auto}
+.pcode{font:700 30px Outfit,sans-serif;letter-spacing:.18em;text-align:center;margin:8px 0}
+@media(max-width:900px){html:not(.tv) #pairBox{display:none}}
 </style>
 </head>
 <body>
@@ -581,6 +584,11 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
   </section>
 
   <section class="view" id="v-einstellungen">
+    <div class="box" id="pairBox">
+      <h2>Mit dem Handy einrichten</h2>
+      <p>Nichts abtippen: Dieses Gerät zeigt einen QR-Code. Du scannst ihn mit dem Handy, auf dem dein Filmportal schon läuft. Dann kommen Schlüssel, Dienste, Gesehen und Merkliste hierher.</p>
+      <div class="row"><button class="pri" id="pairBtn" type="button">📱 QR-Code anzeigen</button></div>
+    </div>
     <div class="box" id="welcome" hidden>
       <h2>Willkommen! Noch nicht eingerichtet?</h2>
       <p>Die Einrichtungshilfe zeigt dir Schritt für Schritt mit Bildern, was zu tun ist. Das dauert etwa 10 Minuten.</p>
@@ -629,7 +637,7 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
 
 <script>
 {
-const VERSION='2026-12-18.2';
+const VERSION='2026-12-18.3';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1003,6 +1011,7 @@ const WSTEPS=[
 ];
 let wizI=0;
 function wizRender(){
+  pairStop();
   const st=WSTEPS[wizI];
   $('#wizIn').innerHTML=`<div class="whead"><div class="wtop"><span class="cm">${st.lbl}</span><button class="close wx" aria-label="Einrichtung später fortsetzen" title="Später">✕</button></div>
    <div class="wbar"><i style="width:${Math.max(4,(st.p||0)/4*100)}%"></i></div></div>
@@ -1046,10 +1055,10 @@ $('#wiz').addEventListener('click',async e=>{
   wizI=+w;wizRender();
 });
 function wizOpen(i){wizI=i??(key?7:0);$('#wiz').hidden=false;document.body.classList.add('wizon');wizRender()}
-function wizClose(){if(key)save('fp_wizdone',1);$('#wiz').hidden=true;document.body.classList.remove('wizon')}
+function wizClose(){pairStop();if(key)save('fp_wizdone',1);$('#wiz').hidden=true;document.body.classList.remove('wizon')}
 addEventListener('keydown',e=>{if(!$('#wiz').hidden&&(e.key==='Escape'||e.keyCode===461)){e.preventDefault();wizClose()}});
 document.addEventListener('click',e=>{if(e.target.closest('.wizOpen')){e.preventDefault();wizOpen(key?6:0)}});
-if(!key||(!mine.length&&!load('fp_wizdone',0)))setTimeout(()=>wizOpen(),300);
+if(!key||(!mine.length&&!load('fp_wizdone',0)))setTimeout(()=>{if(!$('#wiz').hidden)return;if(TV&&!key)pairShow();else wizOpen()},300);
 // Höhe der Kopfzeile merken, damit die Filterleisten direkt darunter kleben
 {const hd=document.querySelector('header');const setH=()=>document.documentElement.style.setProperty('--hh',(getComputedStyle(hd).position==='sticky'?hd.offsetHeight:0)+'px');setH();addEventListener('resize',setH);addEventListener('load',setH);
  const bars=[...document.querySelectorAll('.fbar')];const chk=()=>{const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||0;bars.forEach(b=>{if(b.offsetParent)b.classList.toggle('stuck',b.getBoundingClientRect().top<=hh+1&&scrollY>0)})};addEventListener('scroll',chk,{passive:true});}
@@ -1624,10 +1633,98 @@ $('#ghSync').addEventListener('click',()=>ghTok?syncNow():setSync('Erst einen To
 $('#ghOff').addEventListener('click',()=>{ghTok='';gistId='';synced=false;save('fp_gh','');save('fp_gist','');$('#ghtok').value='';setSync('Getrennt. Die Daten im Gist bleiben erhalten.')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ghTok&&Date.now()-lastSync>30000)syncNow()});
 
+// ===== Koppeln per QR-Code: Handy schickt Schlüssel, Token und Listen an dieses Gerät =====
+// Der QR-Code enthält Kanal und AES-Schlüssel (hinter dem #, geht also nie an einen Server). Über die öffentlichen
+// MQTT-Vermittler laufen nur verschlüsselte Nachrichten, nichts wird dort aufbewahrt.
+var pairS=null;
+function pairStop(){if(pairS){pairS.stop();pairS=null}}
+const PRELAY=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const b64u=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+function mqtt(url,topic,onMsg,onUp){
+  const te=new TextEncoder();let ws,buf=new Uint8Array(0),dead=false,up=false,ping,retry;
+  const str=x=>{const b=te.encode(x);return [b.length>>8,b.length&255,...b]};
+  const pkt=(h,...parts)=>{const n=parts.reduce((a,x)=>a+x.length,0),len=[];let k=n;do{let d=k%128;k=Math.floor(k/128);len.push(k?d|128:d)}while(k);
+    const o=new Uint8Array(1+len.length+n);o[0]=h;o.set(len,1);let i=1+len.length;for(const x of parts){o.set(x,i);i+=x.length}return o};
+  const open=()=>{if(dead)return;buf=new Uint8Array(0);
+    try{ws=new WebSocket(url,'mqtt')}catch(e){return}
+    ws.binaryType='arraybuffer';
+    ws.onopen=()=>ws.send(pkt(0x10,str('MQTT'),[4,2,0,60],str('fp'+b64u(crypto.getRandomValues(new Uint8Array(9))).replace(/[-_]/g,'x'))));
+    ws.onmessage=e=>{const a=new Uint8Array(e.data),j=new Uint8Array(buf.length+a.length);j.set(buf);j.set(a,buf.length);buf=j;
+      for(;;){let i=1,m=1,n=0,d;do{if(i>=buf.length)return;d=buf[i++];n+=(d&127)*m;m*=128}while(d&128);
+        if(buf.length<i+n)return;const h=buf[0]>>4,b=buf.slice(i,i+n);buf=buf.slice(i+n);
+        if(h===2){if(b[1]!==0){ws.close();return}ws.send(pkt(0x82,[0,1],str(topic),[0]));ping=setInterval(()=>ws.readyState===1&&ws.send(new Uint8Array([0xc0,0])),30000)}
+        else if(h===9){up=true;onUp()}
+        else if(h===3)onMsg(b.slice(2+(b[0]<<8|b[1])))}};
+    ws.onclose=()=>{up=false;clearInterval(ping);if(!dead)retry=setTimeout(open,3000)}};
+  open();
+  return {pub:u=>{if(up&&ws.readyState===1)ws.send(pkt(0x30,str(topic),u))},isUp:()=>up,stop(){dead=true;clearTimeout(retry);clearInterval(ping);try{ws.close()}catch(e){}}};
+}
+async function pairLink(ch,raw,onData,onUp){
+  const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ch+'.'+b64u(raw))));
+  const got=async u=>{try{onData(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12)))))}catch(e){}};
+  const ls=PRELAY.map(u=>mqtt(u,'filmportal-koppeln/'+ch,got,onUp));
+  return {code:String((h[0]<<8|h[1])%10000).padStart(4,'0'),isUp:()=>ls.some(l=>l.isUp()),stop:()=>ls.forEach(l=>l.stop()),
+    send:async o=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o)))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);ls.forEach(l=>l.pub(u))}};
+}
+function pairUi(title,body,nav){
+  $('#wiz').hidden=false;document.body.classList.add('wizon');
+  $('#wizIn').innerHTML=`<div class="whead"><div class="wtop"><span class="cm">Geräte koppeln</span><button class="close wx" aria-label="Schließen">✕</button></div></div><div class="wscroll" id="wizS"><h2 id="wizT" tabindex="-1">${title}</h2><div class="wbody">${body}</div></div><div class="wnav">${nav}</div>`;
+  ($('#wizIn .wnav .pri')||$('#wizIn .wnav button')||$('#wizT')).focus({preventScroll:true});
+}
+const LATER='<button class="wbk" data-w="later">Abbrechen</button>';
+// Empfänger (Fernseher): QR-Code zeigen und warten
+async function pairShow(){
+  pairStop();
+  const other=key?LATER:'<button class="wbk" data-w="0">Ohne Handy einrichten</button>';
+  try{
+    if(!window.qrcode)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='qrcode.js';x.onload=ok;x.onerror=()=>no(new Error('Der QR-Code konnte nicht geladen werden.'));document.head.append(x)});
+    if(!crypto.subtle)throw new Error('Dieser Browser kann nicht verschlüsselt koppeln.');
+    const ch=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join(''),raw=crypto.getRandomValues(new Uint8Array(16));
+    const url=location.origin+location.pathname+'#koppeln='+ch+'.'+b64u(raw);
+    let used=false,me;
+    me=await pairLink(ch,raw,async d=>{
+      if(d.t!=='data'||pairS!==me)return;me.send({t:'ack'});
+      if(used)return;used=true;$('#pairSt').textContent='Handy gefunden. Übernehme deine Daten …';
+      try{await pairApply(d);setTimeout(()=>{if(pairS===me){save('fp_wizdone',1);wizClose();location.hash='entdecken';toast('✓ Verbunden. Deine Listen sind da.')}},1500)}
+      catch(err){used=false;$('#pairSt').textContent=err.message}
+    },()=>{if(pairS===me&&!used)$('#pairSt').textContent='Bereit. Warte auf dein Handy …'});
+    pairS=me;
+    const q=window.qrcode(0,'M');q.addData(url);q.make();
+    pairUi('Mit dem Handy einrichten',`<ol class="do"><li>Öffne die <b>Kamera</b> am Handy und halte sie auf den Code.</li><li>Tippe auf den Link und dann auf <b>„Verbinden“</b>.</li></ol><div id="pairQr">${q.createSvgTag({cellSize:8,margin:24,scalable:true})}</div><p class="cm" style="text-align:center;margin:10px 0 0">Am Handy steht dieselbe Zahl:</p><div class="pcode">${me.code}</div><p class="wst" id="pairSt" role="status" style="text-align:center">${me.isUp()?'Bereit. Warte auf dein Handy …':'Verbinde …'}</p>`,other+'<button class="pri" data-pair="new">Neuer Code</button>');
+    setTimeout(()=>{if(pairS===me&&!used){pairStop();$('#pairSt').textContent='Der Code ist abgelaufen. Wähle „Neuer Code“.'}},600000);
+  }catch(err){pairUi('Koppeln klappt gerade nicht',`<p>${esc(err.message)}</p>`,other+'<button class="pri" data-pair="new">Nochmal versuchen</button>')}
+}
+async function pairApply(d){
+  if(d.key)await saveKey(d.key);
+  const s2=byUid(d.seen||[],seen);
+  applyState({seen:s2,watch:byUid(d.watch||[],watch).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(d.mine||[])])],upd:Date.now()});
+  if(d.tok){ghTok=d.tok;save('fp_gh',ghTok);$('#ghtok').value=ghTok;gistId='';save('fp_gist','');synced=false;syncNow(true)}
+}
+// Sender (Handy): erst nach ausdrücklicher Bestätigung schicken
+async function pairSend(ch,raw){
+  pairStop();
+  if(!key){pairUi('Hier ist noch nichts eingerichtet',`<p>In diesem Browser hat dein Filmportal noch keinen Schlüssel und keine Listen. Öffne den Link in dem Browser, in dem du das Filmportal sonst benutzt.</p><p class="hint">Tipp: Kopiere die Adresse aus der Adresszeile nicht weiter, sondern scanne den Code dort neu.</p>`,LATER);return}
+  let ok=false,me;
+  try{me=await pairLink(ch,raw,d=>{if(d.t!=='ack'||ok||pairS!==me)return;ok=true;pairStop();
+    pairUi('✓ Verbunden',`<p>Dein anderes Gerät hat jetzt Schlüssel, Dienste, Gesehen und Merkliste.</p><p class="hint">${ghTok?'Der Geräte-Sync ist dort auch eingerichtet. Änderungen werden ab jetzt automatisch abgeglichen.':'Das war eine einmalige Kopie. Damit Änderungen automatisch abgeglichen werden, richte am Handy unter Einstellungen den Geräte-Sync ein und scanne danach noch einmal.'}</p>`,'<button class="pri" data-w="later">Fertig</button>')},()=>{})}
+  catch(err){pairUi('Das hat nicht geklappt','<p>Der Code ist ungültig. Bitte scanne ihn noch einmal.</p>',LATER);return}
+  pairS=me;
+  pairUi('Mit diesem Gerät verbinden?',`<p>Steht auf deinem Fernseher gerade diese Zahl?</p><div class="pcode">${me.code}</div><p>Dann werden dein TMDB-Schlüssel${ghTok?', dein GitHub-Token':''}, deine Dienste, Gesehen und Merkliste verschlüsselt dorthin geschickt.</p><p class="hint"><b>Nur verbinden, wenn du den Code gerade selbst auf deinem eigenen Gerät gescannt hast.</b></p><p class="wst" id="pairSt" role="status"></p>`,LATER+'<button class="pri" id="pairGo">Verbinden</button>');
+  $('#pairGo').onclick=async()=>{const st=$('#pairSt'),go=$('#pairGo');go.disabled=true;st.className='wst';st.textContent='Sende …';
+    for(let i=0;i<16&&!ok&&pairS===me;i++){if(me.isUp()&&i%2===0)await me.send({t:'data',key,tok:ghTok||'',seen,watch,mine});await new Promise(r=>setTimeout(r,1000))}
+    if(!ok&&pairS===me){go.disabled=false;st.className='wst bad';st.textContent='Keine Antwort. Ist der Code auf dem Fernseher noch zu sehen? Dann tippe noch einmal auf „Verbinden“.'}};
+}
+$('#pairBtn').addEventListener('click',pairShow);
+$('#wiz').addEventListener('click',e=>{if(e.target.closest('[data-pair]'))pairShow()});
+
 // Navigation
 let lastView='';
 function route(){
   const h=location.hash.slice(1);
+  const kp=h.match(/^koppeln=([0-9a-f]{16})\.([\w-]{22})$/);
+  if(kp){history.replaceState(null,'','#'+(lastView||'entdecken'));showView(lastView||'entdecken');pairSend(kp[1],unb64u(kp[2]));return}
   const m=h.match(/^titel\/(movie|tv)\/(\d+)$/);
   if(m){
     if(!lastView){lastView=key?'entdecken':'einstellungen';showView(lastView)}
