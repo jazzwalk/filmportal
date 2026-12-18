@@ -53,6 +53,7 @@ button.on{background:var(--acc);border-color:var(--acc);color:#1d1215}
 .badge{position:absolute;top:8px;left:8px;background:var(--acc);color:#1d1215;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:99px;z-index:1}
 .ct{font-weight:600;margin-top:8px;line-height:1.3}
 .cm{color:var(--mute);font-size:13px}
+.rt:empty{display:none}
 .logos{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .logos img{width:26px;height:26px;border-radius:6px}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:36px;text-align:center;color:var(--mute);margin-top:22px}
@@ -234,6 +235,7 @@ nav .ni{display:inline-block;margin-right:7px;font-size:16px;line-height:1;verti
 html.tv header{padding:18px 48px;position:static}
 html.tv .pick,html.tv .wb{width:52px;height:52px;font-size:22px}html.tv .wb{top:70px}
 html.tv .hero{min-height:420px}
+a.chip.trl{display:inline-flex;align-items:center;text-decoration:none;background:var(--grad);border:0;color:#fff;font-weight:600}
 </style>
 </head>
 <body>
@@ -408,12 +410,32 @@ async function providers(t){
   if(!provCache.has(k))provCache.set(k,tmdb(`/${t.type}/${t.id}/watch/providers`).then(d=>d.results?.DE||{}).catch(()=>({})));
   return provCache.get(k);
 }
+// Details (inkl. Besetzung und Videos) nur einmal je Titel laden
+const detCache=new Map();
+function details(t){
+  const k=uid(t);
+  if(!detCache.has(k))detCache.set(k,tmdb(`/${t.type}/${t.id}`,{append_to_response:'credits,videos',include_video_language:'de,en,null'}).catch(e=>{detCache.delete(k);throw e}));
+  return detCache.get(k);
+}
+const fmtMin=m=>m>=60?Math.floor(m/60)+' Std.'+(m%60?' '+(m%60)+' Min.':''):m+' Min.';
+const runLabel=(t,d)=>{
+  if(t.type==='movie')return d.runtime?fmtMin(d.runtime):'';
+  const m=(d.episode_run_time||[]).find(x=>x>0)||d.last_episode_to_air?.runtime||d.next_episode_to_air?.runtime||0;
+  return m?'ca. '+m+' Min./Folge':'';
+};
+// Trailer: bevorzugt offizieller deutscher YouTube-Trailer, sonst YouTube-Suche
+const trailerUrl=(d,title)=>{
+  const v=(d.videos?.results||[]).filter(x=>x.site==='YouTube'&&x.key);
+  const rank=x=>(x.type==='Trailer'?0:x.type==='Teaser'?2:4)+(x.iso_639_1==='de'?0:1)+(x.official?0:.5);
+  v.sort((a,b)=>rank(a)-rank(b));
+  return v[0]?'https://www.youtube.com/watch?v='+encodeURIComponent(v[0].key):'https://www.youtube.com/results?search_query='+encodeURIComponent(title+' Trailer deutsch');
+};
 const flat=p=>[...(p.flatrate||[]),...(p.free||[]),...(p.ads||[])];
 
 function card(t,extra=''){
   const img=t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="" loading="lazy">`:esc(t.title);
   const b=isSeen(t)?'<span class="badge">Gesehen</span>':'';
-  return `<button class="card" data-k="${esc(uid(t))}"><div class="poster">${b}${img}</div><div class="ct">${esc(t.title)}</div><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}</div>${extra}<div class="logos" data-logos="${esc(uid(t))}"></div></button>`;
+  return `<button class="card" data-k="${esc(uid(t))}"><div class="poster">${b}${img}</div><div class="ct">${esc(t.title)}</div><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}</div><div class="cm rt" data-rt="${esc(uid(t))}"></div>${extra}<div class="logos" data-logos="${esc(uid(t))}"></div></button>`;
 }
 let shown=new Map();
 const liked=t=>{const s=isSeen(t);return !!s&&s.liked!==false};
@@ -423,6 +445,10 @@ function grid(el,list,extras={},opt={}){
   list.forEach(t=>shown.set(uid(t),t));
   const one=t=>opt.pick?`<div class="cw">${card(t,extras[uid(t)]||'')}${pickBtn(t)}${watchBtn(t)}</div>`:card(t,extras[uid(t)]||'');
   el.innerHTML=list.length?`<div class="grid">${list.map(one).join('')}</div>`:'<div class="empty">Keine Treffer.</div>';
+  list.forEach(t=>details(t).then(d=>{
+    const r=runLabel(t,d),box=el.querySelector(`[data-rt="${CSS.escape(uid(t))}"]`);
+    if(box&&r)box.textContent='⏱ '+r;
+  }).catch(()=>{}));
   list.forEach(async t=>{
     const p=await providers(t), f=flat(p);
     const box=el.querySelector(`[data-logos="${CSS.escape(uid(t))}"]`);
@@ -550,10 +576,10 @@ async function openDetail(t){
   if(!t)return;const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;$('#sheet').classList.add('on');si.scrollTop=0;detailK=uid(t);
   si.innerHTML='<button class="close" aria-label="Schließen">✕</button><p>Lade Details …</p>';
   try{
-    const [d,p]=await Promise.all([tmdb(`/${t.type}/${t.id}`,{append_to_response:'credits'}),providers(t)]);
+    const [d,p]=await Promise.all([details(t),providers(t)]);
     const cast=(d.credits?.cast||[]).slice(0,10),dir=(d.credits?.crew||[]).filter(x=>x.job==='Director').slice(0,2);
     const g=(d.genres||[]).map(x=>x.name).join(', ');
-    const len=t.type==='movie'?(d.runtime?d.runtime+' Min.':''):(d.number_of_seasons?d.number_of_seasons+' Staffel'+(d.number_of_seasons>1?'n':''):'');
+    const len=[t.type==='tv'&&d.number_of_seasons?d.number_of_seasons+' Staffel'+(d.number_of_seasons>1?'n':''):'',runLabel(t,d)].filter(Boolean).join(' · ');
     const any=flat(p).length||p.rent||p.buy;
     if(!t.title){Object.assign(t,norm(d,t.type),{g:(d.genres||[]).map(x=>x.id)});shown.set(uid(t),t)}
     if(detailK!==uid(t))return;
@@ -562,7 +588,7 @@ async function openDetail(t){
       ${d.backdrop_path?`<div class="dhero" style="background-image:url('${IMG}w1280${esc(d.backdrop_path)}')"></div>`:''}
       <div class="dtop${d.backdrop_path?' up':''}"><div class="poster">${t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="">`:esc(t.title)}</div>
       <div><h2>${esc(t.title)}</h2><p class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${len?' · '+esc(len):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}</p><p class="cm">${esc(g)}</p>
-      <div class="row" id="seenBtns"></div><p class="hint"><button id="copyLink" class="chip">🔗 Link zu diesem Titel kopieren</button> <span id="copyStat"></span></p></div></div>
+      <div class="row" id="seenBtns"></div><p class="hint"><a class="chip trl" href="${esc(trailerUrl(d,curTitle))}" target="_blank" rel="noopener">▶ Trailer ansehen</a> <button id="copyLink" class="chip">🔗 Link zu diesem Titel kopieren</button> <span id="copyStat"></span></p></div></div>
       <p>${esc(d.overview||'Keine deutsche Beschreibung vorhanden.')}</p>
       ${cast.length||dir.length?`<div class="chips">${dir.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}">Regie: ${esc(x.name)}</button>`).join('')}${cast.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}" title="${esc(x.character||'')}">${esc(x.name)}</button>`).join('')}</div>`:''}
       <div class="prov">${pvHtml(p.flatrate,'Im Abo')}${pvHtml([...(p.free||[]),...(p.ads||[])],'Kostenlos')}${pvHtml(p.rent,'Leihen')}${pvHtml(p.buy,'Kaufen')}
