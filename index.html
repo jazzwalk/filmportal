@@ -366,13 +366,49 @@ html.tv .fbar{position:static;margin:0;padding:0;background:none;-webkit-backdro
 #bellP li.un b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:2px}
 #bellP .hint{padding:0 6px 6px;margin:0}
 html.tv #bell{width:60px;height:60px;font-size:26px}
+/* ===== Feinschliff: eine Akzentfarbe, einheitliche Formen, Übergänge, Platzhalter ===== */
+:root{--acc:#ff9a52;--r:12px;--ease:cubic-bezier(.2,.7,.2,1)}
+::selection{background:rgb(255 122 89/.35)}
+html{scroll-behavior:smooth}
+a.chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);font-weight:600}
+#seasons .chip.on,a.chip.trl{color:#1a0a10}#seasons .chip.on .cm{color:#3a1520}
+.badge{background:var(--grad);color:#1a0a10}
+.ep details,.ep summary,.pv,.si,input,select,textarea{border-radius:var(--r)}
+.poster img{opacity:0;transition:opacity .35s var(--ease)}.poster img.ld{opacity:1}
+.si img,.dtop .poster img,#bellP img,.eb img,.dhero{transition:opacity .35s var(--ease)}
+.view.on{animation:vIn .25s var(--ease)}
+@keyframes vIn{from{opacity:0;transform:translateY(6px)}}
+details[open]>:not(summary){animation:dOpen .22s var(--ease)}
+@keyframes dOpen{from{opacity:0;transform:translateY(-4px)}}
+#bellP:not([hidden]){animation:dOpen .18s var(--ease)}
+.card .poster{transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.card:hover .poster{box-shadow:0 14px 34px rgb(0 0 0/.45)}
+/* Platzhalter */
+@keyframes shim{to{background-position:-200% 0}}
+.skp,.skl,.skr{background:linear-gradient(90deg,rgb(255 255 255/.05) 25%,rgb(255 255 255/.11) 50%,rgb(255 255 255/.05) 75%);background-size:200% 100%;animation:shim 1.3s linear infinite;border-radius:var(--r)}
+.skel .skp,.skrow .skp,.skd .skp{aspect-ratio:2/3;border-radius:14px}
+.skl{height:14px;margin-top:10px;width:85%}.skl.s{width:55%}
+.skrow{display:flex;gap:12px;overflow:hidden}.skrow .sk{flex:0 0 136px}
+.skrows{display:grid;gap:8px;margin-top:14px}.skr{height:46px}
+.skd{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;margin-top:8px}
+@media(max-width:600px){.skd{grid-template-columns:96px minmax(0,1fr)}}
+/* Leere Zustände */
+.empty.rich{padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.empty.rich .ei{font-size:40px;line-height:1;margin-bottom:6px}
+.empty.rich h3{font:700 21px Outfit,Inter,sans-serif;color:var(--ink)}
+.empty.rich p{margin:0;max-width:440px;line-height:1.5}
+.empty.rich .ea{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.empty.rich .ea .chip:first-child{background:var(--grad);border-color:transparent;color:#1a0a10}
+@media(prefers-reduced-motion:reduce){.view.on,details[open]>:not(summary),#bellP:not([hidden]){animation:none}.skp,.skl,.skr{animation:none}.poster img{transition:none}}
+html.tv .view.on{animation:none}
+.more[hidden],button[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <h1>Mein <span>Film</span>portal</h1>
   <div class="bellw"><button id="bell" aria-label="Benachrichtigungen" aria-expanded="false" aria-controls="bellP" title="Neue Folgen deiner Serien">🔔<span class="bc" hidden></span></button>
-    <div id="bellP" hidden><div class="bh"><strong>Deine Serien</strong><span class="cm">Merkliste</span></div><div id="bellL"><p class="hint">Keine neuen Folgen.</p></div></div></div>
+    <div id="bellP" hidden><div class="bh"><strong>Deine Serien</strong><span class="cm">Merkliste und Gesehen</span></div><div id="bellL"><p class="hint">Keine neuen Folgen.</p></div></div></div>
   <nav id="nav">
     <a href="#entdecken" data-v="entdecken"><span class="ni" aria-hidden="true">🎬</span><span class="nl">Entdecken</span></a>
     <a href="#suche" data-v="suche"><span class="ni" aria-hidden="true">🔍</span><span class="nl">Suche</span></a>
@@ -530,7 +566,7 @@ const personGrid=ps=>`<div class="grid">${ps.map(p=>`<button class="card" data-p
 const personChips=ps=>`<h3 class="simh">Personen</h3><div class="chips">${ps.map(p=>`<button class="chip" data-person="${p.id}" data-pname="${esc(p.title)}">${esc(p.title)}</button>`).join('')}</div><h3 class="simh">Filme und Serien</h3>`;
 async function showPerson(id,name){
   closeSheet();if(location.hash!=='#suche')location.hash='suche';
-  const el=$('#sres');msg(el,`Lade Filme und Serien mit ${name} …`);
+  const el=$('#sres');skel(el);
   try{
     const d=await tmdb(`/person/${id}/combined_credits`);
     const m=new Map();
@@ -541,7 +577,7 @@ async function showPerson(id,name){
     const ex={};list.forEach(o=>{if(o.role.length)ex[uid(o.t)]=`<div class="cm">${esc(o.role.join(', '))}</div>`});
     grid(el,list.map(o=>o.t),ex,{pick:true});
     el.insertAdjacentHTML('afterbegin',`<div class="dhead"><h2>Mit ${esc(name)}</h2><span class="cm">${m.size} Titel${m.size>60?', die 60 bekanntesten':''}</span></div>`);
-  }catch(err){msg(el,err.message)}
+  }catch(err){errBox(el,err.message)}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-person]');if(b){e.stopPropagation();showPerson(+b.dataset.person,b.dataset.pname)}},true);
 
@@ -588,7 +624,7 @@ const watchBtn=t=>`<button class="wb${isWatch(t)?' on':''}" data-w="${esc(uid(t)
 function grid(el,list,extras={},opt={}){
   list.forEach(t=>shown.set(uid(t),t));
   const one=t=>opt.pick?`<div class="cw">${card(t,extras[uid(t)]||'')}${pickBtn(t)}${watchBtn(t)}</div>`:card(t,extras[uid(t)]||'');
-  el.innerHTML=list.length?`<div class="grid">${list.map(one).join('')}</div>`:'<div class="empty">Keine Treffer.</div>';
+  if(list.length)el.innerHTML=`<div class="grid">${list.map(one).join('')}</div>`;else emptyBox(el,{i:'🔍',t:'Keine Treffer',x:opt.none||'Versuch es mit einem anderen Begriff oder lockere die Filter.'});
   list.forEach(t=>details(t).then(d=>{
     const r=runShort(t,d),box=el.querySelector(`[data-run="${CSS.escape(uid(t))}"]`);
     if(box&&r)box.textContent=' · '+r;
@@ -600,6 +636,12 @@ function grid(el,list,extras={},opt={}){
   });
 }
 const msg=(el,t)=>{el.innerHTML=`<div class="empty">${esc(t)}</div>`};
+// Leerer Zustand mit Symbol, Überschrift, Erklärung und passendem nächsten Schritt
+const emptyBox=(el,{i='',t='',x='',a=''})=>{el.innerHTML=`<div class="empty rich">${i?`<div class="ei" aria-hidden="true">${i}</div>`:''}${t?`<h3>${esc(t)}</h3>`:''}${x?`<p>${x}</p>`:''}${a?`<div class="ea">${a}</div>`:''}</div>`};
+const errBox=(el,m)=>emptyBox(el,{i:'⚠️',t:'Das hat nicht geklappt',x:esc(m),a:/Schlüssel/.test(m)?'<a class="chip" href="#einstellungen">Zu den Einstellungen</a>':''});
+// Lade-Platzhalter in Plakatform statt Text
+const skel=(el,n=12)=>{el.innerHTML=`<div class="grid skel" aria-busy="true" aria-label="Wird geladen">${'<div class="sk"><div class="skp"></div><div class="skl"></div><div class="skl s"></div></div>'.repeat(n)}</div>`};
+const skelRows=(el,n=4)=>{el.innerHTML=`<div class="skrows" aria-busy="true">${'<div class="skr"></div>'.repeat(n)}</div>`};
 
 // Suche
 function syncQseg(){const v=$('#qtype').value;document.querySelectorAll('#qseg [data-q]').forEach(b=>{b.classList.toggle('on',b.dataset.q===v);b.setAttribute('aria-pressed',b.dataset.q===v)})}
@@ -607,16 +649,16 @@ $('#qseg').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(
 syncQseg();
 $('#sform').addEventListener('submit',async e=>{
   e.preventDefault();syncQseg();const q=$('#q').value.trim(),ty=$('#qtype').value;if(!q)return;
-  const el=$('#sres');msg(el,'Suche läuft …');
+  const el=$('#sres');skel(el);
   try{
     const d=await tmdb('/search/'+ty,{query:q,include_adult:'false'});
     save('fp_lastq',{q,ty});
-    if(ty==='person'){const ps=d.results.map(normP);el.innerHTML=ps.length?personGrid(ps):'<div class="empty">Keine Personen gefunden.</div>';return}
+    if(ty==='person'){const ps=d.results.map(normP);if(ps.length)el.innerHTML=personGrid(ps);else emptyBox(el,{i:'🎭',t:'Niemand gefunden',x:'Prüfe die Schreibweise oder versuche nur den Nachnamen.'});return}
     const list=d.results.filter(x=>ty!=='multi'||x.media_type==='movie'||x.media_type==='tv').map(x=>norm(x,ty==='multi'?null:ty));
     const ps=ty==='multi'?d.results.filter(x=>x.media_type==='person').slice(0,8).map(normP):[];
     if(!list.length&&ps.length){el.innerHTML=personGrid(ps);return}
     grid(el,list,{},{pick:true});if(ps.length)el.insertAdjacentHTML('afterbegin',personChips(ps));
-  }catch(err){msg(el,err.message)}
+  }catch(err){errBox(el,err.message)}
 });
 
 // Vorschläge beim Tippen
@@ -721,7 +763,7 @@ const pvHtml=(arr,label)=>arr?.length?`<h3>${label}</h3><div class="plist">${arr
 let detailK='',detailT=null;
 async function openDetail(t){
   if(!t)return;const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;$('#sheet').classList.add('on');si.scrollTop=0;detailK=uid(t);detailT=t;
-  si.innerHTML='<button class="close" aria-label="Schließen">✕</button><p>Lade Details …</p>';
+  si.innerHTML='<button class="close" aria-label="Schließen">✕</button><div class="skd" aria-busy="true"><div class="skp"></div><div><div class="skl" style="width:70%;height:28px"></div><div class="skl"></div><div class="skl s"></div></div></div><div class="skrows">'+'<div class="skr"></div>'.repeat(3)+'</div>';
   try{
     const [d,p]=await Promise.all([details(t),providers(t)]);
     const cast=(d.credits?.cast||[]).slice(0,10),dir=(d.credits?.crew||[]).filter(x=>x.job==='Director').slice(0,2);
@@ -745,7 +787,7 @@ async function openDetail(t){
       ${p.link?`<p class="hint"><a href="${esc(p.link)}" target="_blank" rel="noopener">Alle Angebote bei TMDB/JustWatch ansehen</a></p>`:''}</div></details>`:''}
       ${t.type==='tv'&&seasonList(d).length?`<details class="dsec" id="dSeasons"><summary>Staffeln und Folgen <span class="cnt">${nS} Staffel${nS===1?'':'n'}${d.number_of_episodes?' · '+d.number_of_episodes+' Folgen':''}</span></summary>${seasonBlock(d)}</details>`:''}
       ${cast.length||dir.length?`<details class="dsec"><summary>Besetzung und Regie <span class="cnt">${esc([...dir,...cast].slice(0,3).map(x=>x.name).join(', '))}</span></summary><div class="chips">${dir.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}">Regie: ${esc(x.name)}</button>`).join('')}${cast.map(x=>`<button class="chip" data-person="${x.id}" data-pname="${esc(x.name)}" title="${esc(x.character||'')}">${esc(x.name)}</button>`).join('')}</div></details>`:''}
-      <details class="dsec" id="dSim"><summary>Ähnliche Titel</summary><div id="sim"><p class="hint">Lade ähnliche Titel …</p></div></details>`;
+      <details class="dsec" id="dSim"><summary>Ähnliche Titel</summary><div id="sim"><div class="skrow">${'<div class="sk"><div class="skp"></div></div>'.repeat(5)}</div></div></details>`;
     seenButtons(t);
     const ovw=$('#ovw');if(ovw.scrollHeight>ovw.clientHeight+4){const mb=$('#ovMore');mb.hidden=false;mb.onclick=()=>{const o=ovw.classList.toggle('full');mb.textContent=o?'Weniger ▴':'Mehr lesen ▾';mb.setAttribute('aria-expanded',o)}}
     const lazy=(el,fn)=>{if(!el)return;let done=false;el.addEventListener('toggle',()=>{if(el.open&&!done){done=true;fn()}})};
@@ -758,6 +800,9 @@ async function openDetail(t){
     if(TV)$('#seenBtns button')?.focus();
   }catch(err){si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><p>${esc(err.message)}</p>`}
 }
+// Bilder sanft einblenden, kaputte Bilder entfernen
+document.addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.classList.add('ld')},true);
+document.addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'){if(im.closest('.logos,.pv'))im.style.visibility='hidden';else{const p=im.closest('.poster'),c=im.closest('.card');if(p&&c&&!p.dataset.ft){p.dataset.ft=1;p.insertAdjacentText('beforeend',c.querySelector('.ct')?.textContent||'')}im.remove()}}},true);
 // Höhe der Kopfzeile merken, damit die Filterleisten direkt darunter kleben
 {const hd=document.querySelector('header');const setH=()=>document.documentElement.style.setProperty('--hh',(getComputedStyle(hd).position==='sticky'?hd.offsetHeight:0)+'px');setH();addEventListener('resize',setH);addEventListener('load',setH);
  const bars=[...document.querySelectorAll('.fbar')];const chk=()=>{const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||0;bars.forEach(b=>{if(b.offsetParent)b.classList.toggle('stuck',b.getBoundingClientRect().top<=hh+1&&scrollY>0)})};addEventListener('scroll',chk,{passive:true});}
@@ -780,7 +825,7 @@ const seasonCache=new Map();
 async function showSeason(t,n){
   const box=$('#eps');if(!box)return;const k=uid(t);
   document.querySelectorAll('#seasons .chip').forEach(b=>{const on=+b.dataset.season===n;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  box.innerHTML='<p class="hint">Lade Folgen …</p>';
+  skelRows(box);
   const ck=k+':'+n;
   if(!seasonCache.has(ck))seasonCache.set(ck,tmdb(`/tv/${t.id}/season/${n}`).catch(e=>{seasonCache.delete(ck);throw e}));
   try{
@@ -804,7 +849,7 @@ async function similar(t){
     if(!d.results?.length)d=await tmdb(`/${t.type}/${t.id}/similar`);
     const list=(d.results||[]).slice(0,12).map(x=>norm(x,t.type));
     if(detailK!==k||!$('#sim'))return;
-    list.length?grid($('#sim'),list,{},{pick:true}):msg($('#sim'),'Keine ähnlichen Titel gefunden.');
+    list.length?grid($('#sim'),list,{},{pick:true}):($('#sim').innerHTML='<p class="hint">Keine ähnlichen Titel gefunden.</p>');
   }catch(err){if(detailK===k&&$('#sim'))msg($('#sim'),err.message)}
 }
 function seenButtons(t){
@@ -849,7 +894,7 @@ const myIds=f=>f.filter(p=>mine.includes(p.provider_id)).map(p=>p.provider_id);
 let watchReq=0;
 async function renderWatch(){
   const el=$('#watchList'),my=++watchReq;
-  if(!watch.length){el.innerHTML='<div class="empty">Noch nichts gemerkt. Tippe bei einem Titel auf „＋ Merken“.</div>';navWatch(0);return}
+  if(!watch.length){emptyBox(el,{i:'🔖',t:'Deine Merkliste ist leer',x:'Tippe bei einem Plakat auf ＋, um es dir für später zu merken. Bei Serien erinnert dich dann die 🔔 Glocke an neue Folgen.',a:'<a class="chip" href="#entdecken">Titel entdecken</a>'});navWatch(0);return}
   watch.forEach(t=>shown.set(uid(t),t));
   el.innerHTML=`<p class="hint">${watch.length} Titel gemerkt.</p><div class="seen">${watch.map(t=>`<div class="si"><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}" aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}">${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.added?' · gemerkt am '+esc(t.added):''}</div><div class="cm" data-av="${esc(uid(t))}">${key?'Prüfe Verfügbarkeit …':''}</div>${t.type==='tv'?`<div class="cm epl" data-ep="${esc(uid(t))}"></div>`:''}</div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-ws="${esc(uid(t))}">Gesehen</button><button data-wd="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
   if(!key||!$('#v-merkliste').classList.contains('on'))return;
@@ -894,7 +939,8 @@ const inTxt=n=>n===0?'heute':n===1?'morgen':`am ${fmtDate(new Date(Date.now()+n*
 const epLine=i=>[i.neu?`<span class="epn">Neue Folge ${epCode(i.neu.e)}</span> ${agoTxt(i.neu.days)}${i.neu.e.name?' · „'+esc(i.neu.e.name)+'“':''}`:'',
   i.next?`${i.next.soon?'<span class="eps">Bald</span> ':''}${i.next.e.episode_number===1?'Neue Staffel '+i.next.e.season_number:'Nächste Folge '+epCode(i.next.e)} ${inTxt(i.next.days)}`:''].filter(Boolean).join('<br>');
 async function epScan(){
-  const tv=watch.filter(t=>t.type==='tv').slice(0,40);
+  const m=new Map();[...watch,...seen.filter(t=>t.liked!==false)].forEach(t=>{if(t.type==='tv'&&!m.has(uid(t)))m.set(uid(t),t)});
+  const tv=[...m.values()].slice(0,60);
   const out=await Promise.all(tv.map(async t=>{try{return {t,i:epInfo(await details(t))}}catch{return {t,i:{}}}}));
   return out;
 }
@@ -910,7 +956,7 @@ function bellRender(list){
   $('#bell').classList.toggle('has',bellItems.length>0);
   $('#bellL').innerHTML=bellItems.length?`<ul>${bellItems.map(x=>{const {t,i}=x,u=!epAck.includes(hotKey(x));
     return `<li class="${u?'un':''}"><a href="#titel/tv/${t.id}" data-o="${esc(uid(t))}">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<span class="ph"></span>'}<span><b>${esc(t.title)}</b><span class="cm">${i.neu?`Neue Folge ${epCode(i.neu.e)} ${agoTxt(i.neu.days)}`:`${i.next.e.episode_number===1?'Neue Staffel '+i.next.e.season_number:'Folge '+epCode(i.next.e)} kommt ${inTxt(i.next.days)}`}</span></span></a></li>`}).join('')}</ul>`
-    :'<p class="hint">Gerade keine neuen oder bald erscheinenden Folgen bei Serien auf deiner Merkliste.</p>';
+    :'<p class="hint">Gerade keine neuen oder bald erscheinenden Folgen bei deinen Serien auf der Merkliste oder unter Gesehen.</p>';
 }
 function bellOpen(o){
   $('#bellP').hidden=!o;$('#bell').setAttribute('aria-expanded',o);
@@ -920,21 +966,20 @@ function bellOpen(o){
 $('#bell').addEventListener('click',e=>{e.stopPropagation();bellOpen($('#bellP').hidden)});
 document.addEventListener('click',e=>{if(!$('#bellP').hidden&&!e.target.closest('.bellw'))bellOpen(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#bellP').hidden)bellOpen(false)});
-$('#bellL').addEventListener('click',e=>{const a=e.target.closest('a[data-o]');if(!a)return;e.preventDefault();const t=watch.find(x=>uid(x)===a.dataset.o)||shown.get(a.dataset.o);bellOpen(false);if(t)openDetail(t)});
+$('#bellL').addEventListener('click',e=>{const a=e.target.closest('a[data-o]');if(!a)return;e.preventDefault();const t=watch.find(x=>uid(x)===a.dataset.o)||seen.find(x=>uid(x)===a.dataset.o)||shown.get(a.dataset.o);bellOpen(false);if(t)openDetail(t)});
 async function fillEpisodes(el,my){
   const list=await epScan();if(my!==watchReq)return;
   list.forEach(({t,i})=>{const b=el.querySelector(`[data-ep="${CSS.escape(uid(t))}"]`);if(b)b.innerHTML=epLine(i)});
   bellRender(list);
 }
 async function checkEpisodes(){
-  if(!key||!watch.some(t=>t.type==='tv'))return 0;
+  if(!key||![...watch,...seen].some(t=>t.type==='tv'))return 0;
   const list=await epScan();
   bellRender(list);
 }
 // Beim Start prüfen, ob gemerkte Titel neu bei meinen Diensten sind (nur Hinweis im Reiter)
 async function checkWatchNew(){
-  if(!key||!watch.length)return;
-  checkEpisodes().catch(()=>{});
+  if(!key)return;checkEpisodes().catch(()=>{});if(!watch.length)return;
   let n=0;
   if(mine.length)await Promise.all(watch.slice(0,40).map(async t=>{if(!Array.isArray(t.avail))return;if(myIds(flat(await providers(t))).some(id=>!t.avail.includes(id)))n++}));
   if(!$('#v-merkliste').classList.contains('on'))navWatch(n);
@@ -943,9 +988,15 @@ async function checkWatchNew(){
 // Gesehen
 function renderSeen(){
   const el=$('#seenList');
-  if(!seen.length){el.innerHTML='<div class="empty">Noch nichts markiert. Suche einen Titel und tippe „Gesehen, gefiel mir“.</div>';return}
+  if(!seen.length){emptyBox(el,{i:'🎬',t:'Noch nichts gesehen',x:'Markiere Filme und Serien, die du kennst, mit ♡. Je mehr du markierst, desto besser werden deine Empfehlungen.',a:'<a class="chip" href="#entdecken">Titel entdecken</a>'});return}
   seen.forEach(t=>shown.set(uid(t),t));
-  el.innerHTML=`<p class="hint">${seen.length} Titel, davon ${seen.filter(s=>s.liked!==false).length} gemocht.</p><div class="seen">${seen.map(t=>`<div class="si"><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}" aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}">${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''} · ${t.liked===false?'gefiel nicht':'gefiel'}${t.date?' · markiert am '+esc(t.date):''}</div></div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-t="${esc(uid(t))}">${t.liked===false?'Doch gemocht':'Nicht gemocht'}</button><button data-d="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
+  el.innerHTML=`<p class="hint">${seen.length} Titel, davon ${seen.filter(s=>s.liked!==false).length} gemocht.</p><div class="seen">${seen.map(t=>`<div class="si"><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}" aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}">${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''} · ${t.liked===false?'gefiel nicht':'gefiel'}${t.date?' · markiert am '+esc(t.date):''}</div>${t.type==='tv'&&t.liked!==false?`<div class="cm epl" data-ep="${esc(uid(t))}"></div>`:''}</div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-t="${esc(uid(t))}">${t.liked===false?'Doch gemocht':'Nicht gemocht'}</button><button data-d="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
+  fillSeenEpisodes();
+}
+async function fillSeenEpisodes(){
+  if(!key)return;const el=$('#seenList');
+  const tv=seen.filter(t=>t.type==='tv'&&t.liked!==false).slice(0,60);
+  await Promise.all(tv.map(async t=>{try{const i=epInfo(await details(t));const b=el.querySelector(`[data-ep="${CSS.escape(uid(t))}"]`);if(b)b.innerHTML=epLine(i)}catch{}}));
 }
 $('#seenList').addEventListener('click',e=>{
   const b=e.target.closest('button,a[data-o]');if(!b)return;
@@ -992,14 +1043,14 @@ async function fetchMoreRecs(){
 }
 async function computeRecs(){
   const el=$('#rres');const liked=allLiked();
-  if(!liked.length){msg(el,'Markiere zuerst ein paar Titel als gesehen und gemocht.');$('#rMore').hidden=true;return}
+  if(!liked.length){emptyBox(el,{i:'✨',t:'Deine Empfehlungen warten',x:'Markiere ein paar Filme oder Serien mit ♡, die du gesehen hast und mochtest. Daraus entstehen hier passende Vorschläge.',a:'<a class="chip" href="#entdecken">Titel entdecken</a> <a class="chip" href="#suche">Titel suchen</a>'});$('#rMore').hidden=true;return}
   recBase=liked.slice(0,REC_BASE);recUsed=recBase.length;recPage=1;recList=[];recWhy={};recCount=36;
-  msg(el,`Werte ${recBase.length} gemochte Titel aus …`);$('#rMore').hidden=true;
+  skel(el);$('#rMore').hidden=true;
   try{
     await addRecs(recBase,1,0);
     mixRecs();
     recDirty=false;await loadGenres().catch(()=>{});await renderRecs();
-  }catch(err){msg(el,err.message)}
+  }catch(err){errBox(el,err.message)}
 }
 let rSel=load('fp_rgen',[]);
 // Rubriken-Filter: nach Genre-Namen, damit Film- und Serien-Genres zusammenpassen
@@ -1029,8 +1080,8 @@ async function renderRecs(){
   const el=$('#rres');renderRecChips();
   let list=recFiltered();
   if($('#onlyMine').checked){
-    if(!mine.length){msg(el,'Wähle zuerst in den Einstellungen deine Streaming-Dienste.');$('#rMore').hidden=true;return}
-    if(!el.querySelector('.grid'))msg(el,'Prüfe Verfügbarkeit bei deinen Diensten …');
+    if(!mine.length){emptyBox(el,{i:'📺',t:'Noch keine Dienste gewählt',x:'Hake in den Einstellungen an, welche Streaming-Dienste du hast. Dann zeigt dir die Seite, was dort gerade läuft.',a:'<a class="chip" href="#einstellungen">Dienste auswählen</a>'});$('#rMore').hidden=true;return}
+    if(!el.querySelector('.grid'))skel(el);
     // nur so viele Titel prüfen, wie angezeigt werden sollen
     const ok=[];
     for(let i=0;i<list.length&&ok.length<recCount;i+=REC_STEP){
@@ -1042,7 +1093,7 @@ async function renderRecs(){
   }
   const more=list.length>recCount||canFetchMore();
   $('#rMore').hidden=!more||!list.length;
-  list.length?grid(el,list.slice(0,recCount),recWhy,{pick:true}):msg(el,rType&&!recOfType().length?(rType==='tv'?'Keine Serien-Empfehlungen. Sie entstehen aus Serien, die du als gesehen und gemocht markierst.':'Keine Film-Empfehlungen. Sie entstehen aus Filmen, die du als gesehen und gemocht markierst.'):rSel.length?'Keine Empfehlungen in diesen Rubriken. Wähle andere oder „Alle Rubriken“.':'Keine passenden Empfehlungen gefunden.');
+  list.length?grid(el,list.slice(0,recCount),recWhy,{pick:true}):emptyBox(el,{i:'✨',x:esc(rType&&!recOfType().length?(rType==='tv'?'Keine Serien-Empfehlungen. Sie entstehen aus Serien, die du als gesehen und gemocht markierst.':'Keine Film-Empfehlungen. Sie entstehen aus Filmen, die du als gesehen und gemocht markierst.'):rSel.length?'Keine Empfehlungen in diesen Rubriken. Wähle andere oder „Alle Rubriken“.':'Keine passenden Empfehlungen gefunden.')});
 }
 $('#rMore').addEventListener('click',async()=>{
   if(recBusy)return;recBusy=true;const b=$('#rMore');b.disabled=true;b.textContent='Lade weitere Empfehlungen …';
@@ -1052,7 +1103,7 @@ $('#rMore').addEventListener('click',async()=>{
     let guard=0;
     while(recFiltered().length<recCount&&canFetchMore()&&guard++<6)await fetchMoreRecs();
     await renderRecs();
-  }catch(err){msg($('#rres'),err.message)}finally{recBusy=false;b.disabled=false;b.textContent='Mehr laden'}
+  }catch(err){errBox($('#rres'),err.message)}finally{recBusy=false;b.disabled=false;b.textContent='Mehr laden'}
 });
 $('#recBtn').addEventListener('click',computeRecs);
 $('#onlyMine').addEventListener('change',e=>{save('fp_only',e.target.checked);recCount=36;recList.length?renderRecs():computeRecs()});
@@ -1099,9 +1150,9 @@ function dParams(){
 async function loadDiscover(reset=true){
   const el=$('#dres'),my=++dReq;
   const mix=$('#dSort').value==='mix';
-  if(reset){dPage=1;dList=[];dOrder=null;dCur=mix?1+Math.floor(Math.random()*5):1;msg(el,'Lade Titel …')}
+  if(reset){dPage=1;dList=[];dOrder=null;dCur=mix?1+Math.floor(Math.random()*5):1;skel(el)}
   $('#dMore').hidden=true;
-  if($('#dMine').checked&&!mine.length){msg(el,'Wähle zuerst in den Einstellungen deine Streaming-Dienste.');return}
+  if($('#dMine').checked&&!mine.length){emptyBox(el,{i:'📺',t:'Noch keine Dienste gewählt',x:'Hake in den Einstellungen an, welche Streaming-Dienste du hast. Dann zeigt dir die Seite, was dort gerade läuft.',a:'<a class="chip" href="#einstellungen">Dienste auswählen</a>'});return}
   try{
     await loadGenres();renderDChips();
     let d=await tmdb('/discover/'+dType,dParams());
@@ -1117,7 +1168,7 @@ async function loadDiscover(reset=true){
     grid(el,dList,{},{pick:true});
     if(reset)renderHero();
     $('#dMore').hidden=mix?!dOrder.length:dCur>=dPages;
-  }catch(err){if(my===dReq)msg(el,err.message)}
+  }catch(err){if(my===dReq)errBox(el,err.message)}
 }
 // Spotlight: ein zufälliger Titel mit Szenenbild
 let heroT=null;
