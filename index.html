@@ -204,7 +204,7 @@ nav .ni{display:inline-block;margin-right:7px;font-size:16px;line-height:1;verti
   /* ohne backdrop-filter, sonst hängt die feste Reiterleiste an der Kopfzeile statt am Bildschirm */
   header{padding:12px 16px;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(10 10 18/.94)}
   header h1{font-size:22px}
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:9;width:auto;margin:0;border-radius:0;border:0;border-top:1px solid var(--line);background:rgb(12 12 20/.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,1fr);gap:2px;overflow:visible}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:9;width:auto;margin:0;border-radius:0;border:0;border-top:1px solid var(--line);background:rgb(12 12 20/.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:2px;overflow:visible}
   nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;font-size:11px;line-height:1.2;text-align:center;position:relative}
   nav .ni{display:block;font-size:20px;line-height:1}
   nav .lg{display:none}nav .sh{display:inline}
@@ -287,7 +287,7 @@ html.tv #seenBtns button,html.tv .acts2 .chip{min-height:52px;font-size:20px}
 html.tv .ep summary{padding:14px 16px;font-size:21px}
 @media(prefers-reduced-motion:reduce){#sheet.on #sheetIn{animation:none}}
 .sb-i{display:none}
-@media(max-width:600px){#sform .ac{flex:1 1 100%}#qseg{flex:1 1 0;display:flex}#qseg button{flex:1 1 auto;padding:0 4px}#sform>button.pri{padding:0;width:48px}.sb-l{display:none}.sb-i{display:inline}}
+@media(max-width:600px){#sform .ac{flex:1 1 0;order:1}#sform>button.pri{order:2}#qseg{order:3;flex:1 1 100%!important}#qseg{flex:1 1 0;display:flex}#qseg button{flex:1 1 auto;padding:0 4px}#sform>button.pri{padding:0;width:48px}.sb-l{display:none}.sb-i{display:inline}}
 /* Filterleisten bleiben beim Scrollen unter der Kopfzeile stehen */
 .fbar{position:-webkit-sticky;position:sticky;top:var(--hh,64px);z-index:6;margin:0 calc(-1*max(4vw,16px));padding:10px max(4vw,16px);background:rgb(10 10 18/.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .15s}
 .fbar.stuck{border-bottom-color:var(--line);box-shadow:0 10px 24px rgb(0 0 0/.35)}
@@ -478,20 +478,39 @@ html.tv .wcuew{display:none}
   .hero{margin-bottom:16px}
   .dtop .cm{font-size:13px}
 }
+#sform{position:relative}#sform .ac{position:static}
+/* Navigation: Einstellungen als Zahnrad oben, Listen zusammengefasst */
+.hbtn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--panel);border:1px solid var(--line);text-decoration:none;font-size:19px;order:3;margin-left:auto}
+.hbtn.on{background:var(--grad)}
+.hbtn+.bellw{margin-left:8px}
+.lsw{display:flex;width:max-content;max-width:100%;margin-bottom:14px}
+.lsw a{display:flex;align-items:center;gap:4px;min-height:42px;padding:0 16px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:600}
+.lsw a.on{background:var(--grad);color:#1a0a10}
+.lc{font-weight:500;opacity:.75}
+html.tv .hbtn{width:60px;height:60px;font-size:26px}
+/* Rückmeldung */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:70;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);background:#1c1c2a;border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 16px 40px rgb(0 0 0/.6);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;font-size:15px}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{min-height:38px;padding:0 12px;font-size:14px;flex:none}
+@media(max-width:900px){#toast{bottom:calc(84px + env(safe-area-inset-bottom));width:calc(100% - 24px)}}
+/* Erklärung beim ersten Mal */
+.tipcard{background:rgb(255 138 61/.1);border:1px solid rgb(255 138 61/.35);border-radius:14px;padding:12px 14px;margin-top:12px}
+.tipcard ul{list-style:none;padding:0;margin:8px 0 10px;display:grid;gap:6px}.tipcard li{display:flex;gap:10px;align-items:flex-start}
+.tipcard .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgb(20 11 13/.78);color:#fff;font-size:15px}
+#dPicked:empty{display:none}
 </style>
 </head>
 <body>
 <header>
   <h1>Mein <span>Film</span>portal</h1>
+  <a href="#einstellungen" id="gear" class="hbtn" aria-label="Einstellungen" title="Einstellungen">⚙️</a>
   <div class="bellw"><button id="bell" aria-label="Benachrichtigungen" aria-expanded="false" aria-controls="bellP" title="Neue Folgen deiner Serien">🔔<span class="bc" hidden></span></button>
     <div id="bellP" hidden><div class="bh"><strong>Deine Serien</strong><span class="cm">Merkliste und Gesehen</span></div><div id="bellL"><p class="hint">Keine neuen Folgen.</p></div></div></div>
   <nav id="nav">
     <a href="#entdecken" data-v="entdecken"><span class="ni" aria-hidden="true">🎬</span><span class="nl">Entdecken</span></a>
     <a href="#suche" data-v="suche"><span class="ni" aria-hidden="true">🔍</span><span class="nl">Suche</span></a>
     <a href="#empfehlungen" data-v="empfehlungen"><span class="ni" aria-hidden="true">✨</span><span class="nl"><span class="lg">Empfehlungen</span><span class="sh">Für dich</span></span></a>
-    <a href="#merkliste" data-v="merkliste" id="navWatch"><span class="ni" aria-hidden="true">🔖</span><span class="nl">Merkliste</span><span class="nb" hidden></span></a>
-    <a href="#gesehen" data-v="gesehen"><span class="ni" aria-hidden="true">✅</span><span class="nl">Gesehen</span></a>
-    <a href="#einstellungen" data-v="einstellungen"><span class="ni" aria-hidden="true">⚙️</span><span class="nl"><span class="lg">Einstellungen</span><span class="sh">Optionen</span></span></a>
+    <a href="#merkliste" data-v="merkliste" data-v2="gesehen" id="navWatch"><span class="ni" aria-hidden="true">🔖</span><span class="nl"><span class="lg">Meine Listen</span><span class="sh">Listen</span></span><span class="nb" hidden></span></a>
   </nav>
 </header>
 <main>
@@ -502,7 +521,7 @@ html.tv .wcuew{display:none}
       <div class="seg" role="group" aria-label="Art"><button id="dMovie">Filme</button><button id="dTv">Serien</button></div>
       <select id="dSort" aria-label="Sortierung"><option value="mix">Bunt gemischt</option><option value="pop">Beliebt</option><option value="top">Am besten bewertet</option><option value="new">Neu erschienen</option></select>
       <label class="row mine" style="gap:6px" title="Nur bei meinen Anbietern"><input type="checkbox" id="dMine" style="min-height:0;width:20px;height:20px"> <span class="lt">Nur bei meinen Anbietern</span><span class="ls">Meine</span></label>
-      <button id="dFiltBtn" class="filtbtn" aria-expanded="false" aria-controls="dFilt"><span class="lt">Filter: Altersfreigabe, Jahre, Bewertung</span><span class="ls" aria-hidden="true">⚙</span><span class="fn"></span></button>
+      <button id="dFiltBtn" class="filtbtn" aria-expanded="false" aria-controls="dFilt"><span class="lt">Filter: Altersfreigabe, Jahre, Bewertung</span><span class="ls" aria-hidden="true">☰</span><span class="fn"></span></button>
     </div>
     <div class="row filt" id="dFilt" style="margin-top:10px">
       <select id="dFsk" aria-label="Altersfreigabe"><option value="">Jede Altersfreigabe</option><option value="0">FSK 0</option><option value="6">bis FSK 6</option><option value="12">bis FSK 12</option><option value="16">bis FSK 16</option></select>
@@ -513,7 +532,10 @@ html.tv .wcuew{display:none}
     <p class="hint" id="dFskHint" hidden>Altersfreigaben (FSK) gibt es bei TMDB nur für Filme, für Serien wird dieser Filter nicht angewendet.</p>
     <div class="chips" id="dGen" aria-label="Rubriken"></div>
     </div>
-    <p class="hint legend"><span><b class="ic">♡</b> gesehen und gemocht: daraus entstehen deine Empfehlungen</span><span><b class="ic">＋</b> auf die Merkliste</span> <span id="dPicked"></span></p>
+    <div class="tipcard" id="dTip" hidden><strong>So geht’s:</strong> Auf jedem Plakat sind zwei Knöpfe.
+      <ul><li><b class="ic">♡</b> <span><b>Gesehen und gemocht.</b> Daraus entstehen deine Empfehlungen unter „Für dich“.</span></li><li><b class="ic">＋</b> <span><b>Merken.</b> Der Titel kommt auf deine Merkliste.</span></li></ul>
+      <button type="button" class="chip" id="dTipOk">Verstanden</button></div>
+    <p class="hint" id="dPicked"></p>
     <div class="dhead"><h2 id="dTitle">Bunt gemischt</h2><button id="dShuffle">🔀 Neu mischen</button></div>
     <div id="dres"></div>
     <button class="more" id="dMore" hidden>Mehr laden</button>
@@ -548,11 +570,13 @@ html.tv .wcuew{display:none}
   </section>
 
   <section class="view" id="v-merkliste">
+    <div class="seg lsw" role="tablist" aria-label="Meine Listen"><a href="#merkliste" data-l="merkliste">🔖 Merkliste <span class="lc" data-c="w"></span></a><a href="#gesehen" data-l="gesehen">✅ Gesehen <span class="lc" data-c="s"></span></a></div>
     <p class="hint">Titel, die du noch sehen willst. Was bei deinen Diensten läuft, steht oben.</p>
     <div id="watchList"></div>
   </section>
 
   <section class="view" id="v-gesehen">
+    <div class="seg lsw" role="tablist" aria-label="Meine Listen"><a href="#merkliste" data-l="merkliste">🔖 Merkliste <span class="lc" data-c="w"></span></a><a href="#gesehen" data-l="gesehen">✅ Gesehen <span class="lc" data-c="s"></span></a></div>
     <div id="seenList"></div>
   </section>
 
@@ -755,7 +779,7 @@ qIn.addEventListener('input',()=>{
       sugAct=-1;drawSug(q)}catch{}
   },250);
 });
-function pickSug(i){const t=sugList[i];if(!t)return;hideSug();if(t.type==='person'){qIn.value=t.title;return showPerson(t.id,t.title)}shown.set(uid(t),t);qIn.value=t.title;openDetail(t)}
+function pickSug(i){const t=sugList[i];if(!t)return;hideSug();qIn.blur();if(t.type==='person'){qIn.value=t.title;return showPerson(t.id,t.title)}shown.set(uid(t),t);qIn.value=t.title;openDetail(t)}
 qIn.addEventListener('keydown',e=>{
   if(sug.hidden)return;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=sugList.length;sugAct=e.key==='ArrowDown'?(sugAct+1)%n:(sugAct-1+n)%n;drawSug(qIn.value.trim())}
@@ -765,7 +789,7 @@ qIn.addEventListener('keydown',e=>{
 sug.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();pickSug(+li.dataset.i)}});
 qIn.addEventListener('blur',()=>setTimeout(hideSug,100));
 qIn.addEventListener('focus',()=>{if(sugList.length&&qIn.value.trim().length>1)drawSug(qIn.value.trim())});
-$('#sform').addEventListener('submit',hideSug);
+$('#sform').addEventListener('submit',()=>{hideSug();qIn.blur()});
 
 // Details
 document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openDetail(shown.get(c.dataset.k))});
@@ -1069,7 +1093,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('.pick');if(!b)return;const t=shown.get(b.dataset.p);if(!t)return;
   const was=liked(t);if(!was)unwatch(t);seen=seen.filter(x=>uid(x)!==uid(t));
   if(!was)seen.unshift({...t,liked:true,date:new Date().toLocaleDateString('de-DE')});
-  save('fp_seen',seen);changed();recDirty=true;renderSeen();syncMarks(t);
+  save('fp_seen',seen);changed();recDirty=true;renderSeen();syncMarks(t);updListCounts();tipCount();
+  toast(was?'♡ Markierung entfernt.':'♥ Als „gesehen und gemocht“ markiert. Daraus entstehen deine Empfehlungen.',()=>b.isConnected?b.click():document.querySelector(`.pick[data-p="${CSS.escape(uid(t))}"]`)?.click());
 });
 
 // Merkliste
@@ -1080,7 +1105,14 @@ function toggleWatch(t){
   else watch.unshift({...t,added:new Date().toLocaleDateString('de-DE')});
   saveWatch();renderWatch();syncMarks(t);
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.wb');if(!b)return;const t=shown.get(b.dataset.w);if(t)toggleWatch(t)});
+document.addEventListener('click',e=>{const b=e.target.closest('.wb');if(!b)return;const t=shown.get(b.dataset.w);if(!t)return;toggleWatch(t);updListCounts();tipCount();
+  toast(isWatch(t)?'＋ Auf deine Merkliste gesetzt.':'Von der Merkliste genommen.',()=>{toggleWatch(t);updListCounts()})});
+// kurze Rückmeldung unten, mit „Rückgängig“
+let toastT=0;
+function toast(msg,undo){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button">Rückgängig</button>':''}`;el.classList.add('on');
+  if(undo)el.querySelector('button').onclick=()=>{el.classList.remove('on');undo()};
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),4500)}
 const navWatch=n=>{const b=$('#navWatch .nb');b.hidden=!n;b.textContent=n?n+' neu':'';$('#navWatch').setAttribute('aria-label','Merkliste'+(n?`, ${n} neu verfügbar`:''))};
 const myIds=f=>f.filter(p=>mine.includes(p.provider_id)).map(p=>p.provider_id);
 let watchReq=0;
@@ -1375,6 +1407,9 @@ function renderHero(){
   $('#heroOpen').onclick=()=>openDetail(t);
   $('#heroWatch').onclick=()=>{toggleWatch(t);$('#heroWatch').textContent=isWatch(t)?'✓ Auf der Merkliste':'＋ Merkliste'};
 }
+function tipCount(){const n=load('fp_tipn',0)+1;save('fp_tipn',n);if(n>=3)tipDone()}
+function tipDone(){save('fp_tipdone',1);$('#dTip').hidden=true}
+$('#dTip').hidden=!!load('fp_tipdone',0);$('#dTipOk').onclick=tipDone;
 function updPicked(){const n=seen.filter(s=>s.liked!==false).length;$('#dPicked').innerHTML=n?`Ausgewählt: ${n}. <a href="#empfehlungen">Zu den Empfehlungen</a>`:''}
 $('#dGen').addEventListener('click',e=>{
   const b=e.target.closest('.chip');if(!b)return;const id=+b.dataset.g;
@@ -1528,11 +1563,13 @@ function route(){
   }
   showView(h||(key?'entdecken':'einstellungen'));
 }
+function updListCounts(){document.querySelectorAll('.lc[data-c=w]').forEach(e=>e.textContent=watch.length?'('+watch.length+')':'');document.querySelectorAll('.lc[data-c=s]').forEach(e=>e.textContent=seen.length?'('+seen.length+')':'')}
 function showView(v){
   const ok=['entdecken','suche','empfehlungen','merkliste','gesehen','einstellungen'].includes(v)?v:'entdecken';
   lastView=ok;closeSheet();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok||a.dataset.v2===ok));$('#gear').classList.toggle('on',ok==='einstellungen');
+  document.querySelectorAll('.lsw [data-l]').forEach(a=>{const on=a.dataset.l===ok;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')});updListCounts();
   if(ok==='empfehlungen'&&key){if(recDirty)computeRecs();else loadGenres().then(renderRecs,()=>{})}
   if(ok==='entdecken'&&key&&!dStarted){dStarted=true;loadDiscover()}
   if(ok==='merkliste')renderWatch();
