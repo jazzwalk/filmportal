@@ -435,6 +435,25 @@ html.tv #wizIn{width:min(900px,100%);font-size:22px}html.tv .wtile{min-height:14
 .wsub{display:flex;align-items:center;gap:10px;font:700 19px Outfit,Inter,sans-serif;margin:18px 0 6px}.wsub span{width:28px;height:28px;border-radius:50%;background:var(--grad);color:#1a0a10;display:grid;place-items:center;font-size:15px}
 .wor{background:rgb(255 138 61/.1);border:1px solid rgb(255 138 61/.35);border-radius:14px;padding:12px 14px;margin:0 0 12px}
 .wnav .wbk:not([data-w=back]):not([data-w=later]){white-space:normal;text-align:left;line-height:1.3;padding:8px 14px;flex:1 1 180px}
+/* Einrichtungshilfe: Kopf und Knopfleiste fest, nur die Mitte scrollt */
+#wizIn{display:flex;flex-direction:column;overflow:hidden;padding:0;position:relative}
+.whead{padding:18px 24px 0;flex:none}
+.whead .wbar{margin:10px 0 0}
+.wscroll{min-height:0;flex:1 1 auto;overflow-y:auto;padding:16px 24px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#wizIn .wnav{position:static;margin:0;padding:12px 24px 16px;flex:none;border-radius:0;background:#12121c}
+.wcuew{position:sticky;bottom:-18px;margin:0 -24px -18px;padding:34px 0 12px;display:flex;justify-content:center;background:linear-gradient(transparent,#12121c 55%);pointer-events:none;opacity:0;transition:opacity .2s}
+#wizIn.more .wcuew{opacity:1}
+.wcue{pointer-events:auto;min-height:36px;background:var(--grad);color:#1a0a10;border:0;font-weight:700;font-size:14px;padding:0 16px;border-radius:99px;box-shadow:0 6px 18px rgb(0 0 0/.5)}
+#wizIn:not(.more) .wcue{pointer-events:none}
+#wizIn.more .wcue{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.wlink{margin:0 0 14px}
+.wcap{font-size:13px;margin:4px 0 0;text-align:center}
+.wimg{margin:6px 0 0}
+@media(max-width:600px){#wizIn{padding:0}.whead{padding:14px 16px 0}.wscroll{padding:14px 16px 16px}#wizIn .wnav{padding:10px 16px calc(12px + env(safe-area-inset-bottom))}#wizIn h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){#wizIn.more .wcue{animation:none}}
+html.tv .wcuew{display:none}
+@media(max-width:600px){.wcuew{margin:0 -16px -16px;bottom:-16px}}
 </style>
 </head>
 <body>
@@ -838,56 +857,53 @@ document.addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'){i
 const WURL='https://jazzwalk.github.io/filmportal/';
 const cp=(v,l)=>`<div class="cpv"><span class="cpl">${l}</span><code>${esc(v)}</code><button type="button" class="chip" data-cp="${esc(v)}">Kopieren</button></div>`;
 const WSTEPS=[
- {lbl:'Willkommen',t:'Willkommen beim Filmportal',h:`<p class="big">Hier siehst du, wo Filme und Serien laufen, und bekommst Tipps, was dir gefallen könnte.</p>
-   <p>Vorher richtest du die Seite einmal ein. Das geht in <b>4 Schritten</b> und dauert etwa <b>10 Minuten</b>. Du brauchst dafür:</p>
-   <ul class="need"><li>💻 einen Computer oder ein Tablet</li><li>✉️ deine E-Mail-Adresse</li></ul>
-   <p class="hint">Die Filmdaten kommen von einer kostenlosen Film-Datenbank im Internet. Sie heißt <b>TMDB</b>. Dort holst du dir einen <b>Schlüssel</b>. Das ist so etwas wie ein Passwort, mit dem diese Seite die Filmdaten abrufen darf. Er kostet nichts.</p>`,
-  next:'Los geht’s',alt:['Ich habe schon einen Schlüssel',4]},
- {lbl:'Schritt 1 von 4',t:'Bei TMDB anmelden',img:'img/schritt1-konto.svg',h:`<ol class="do"><li>Tippe unten auf <b>„TMDB öffnen“</b>. Es öffnet sich eine neue Seite.</li><li>Denk dir einen <b>Benutzernamen</b> und ein <b>Passwort</b> aus und gib deine <b>E-Mail-Adresse</b> ein.</li><li>Klicke auf <b>„Sign Up“</b>. Das heißt „Anmelden“.</li></ol>
-   <div class="wor"><b>Noch einfacher mit Google oder Apple:</b> Siehst du auf der TMDB-Seite einen Knopf wie <b>„Continue with Google“</b> oder <b>„Continue with Apple“</b>? Dann kannst du den nehmen und dich mit deinem Google- oder Apple-Konto anmelden. Du brauchst dir dann kein neues Passwort auszudenken, und meist entfällt auch das Bestätigen der E-Mail.<br><button type="button" class="chip" data-w="3" style="margin-top:8px">Mit Google oder Apple angemeldet: weiter zu Schritt 3 →</button></div>
-   <p class="hint">Die Seite ist auf Englisch. Das macht nichts: Das Bild zeigt dir, wo du klicken musst. Komm danach hierher zurück.</p>`,
-  link:['TMDB öffnen ↗','https://www.themoviedb.org/signup']},
- {lbl:'Schritt 2 von 4',t:'E-Mail bestätigen',icon:'✉️',h:`<ol class="do"><li>Schau in dein <b>E-Mail-Postfach</b>. Dort ist eine Nachricht von TMDB.</li><li>Klicke in dieser Nachricht auf den <b>Link</b>.</li><li>Melde dich danach bei TMDB mit Benutzername und Passwort an.</li></ol>
-   <p class="hint">Keine E-Mail da? Schau auch im Ordner „Spam“ oder „Werbung“ nach.</p>
-   <div class="wor">Du hast dich mit <b>Google</b> oder <b>Apple</b> angemeldet und bekommst keine E-Mail? Dann ist alles in Ordnung. Tippe einfach auf „Weiter“.</div>`},
- {lbl:'Schritt 3 von 4',t:'Schlüssel anfordern und kopieren',h:`<p>Öffne mit dem Knopf oben die <b>Schlüssel-Seite</b>. Mach dort diese drei Dinge:</p>
-   <h3 class="wsub"><span>a</span> Erstellen</h3><p>Klicke auf <b>„Create“</b> (heißt „Erstellen“), dann auf <b>„Developer“</b> und auf <b>„Accept“</b> (heißt „Zustimmen“).</p>
-   <img class="wimg" src="img/schritt2-api.svg" alt="Vereinfachte Skizze: links API, rechts die Knöpfe Create und Developer">
-   <h3 class="wsub"><span>b</span> Formular ausfüllen</h3><p>Bei <b>Type of Use</b> wählst du <b>„Personal“</b> (privat). In die anderen Felder kannst du das hier einfügen:</p>
+ {lbl:'Willkommen',t:'Willkommen beim Filmportal',h:`<p class="big">Hier siehst du, wo Filme und Serien laufen. Und du bekommst Tipps, was dir gefallen könnte.</p>
+   <p>Zuerst richtest du die Seite einmal ein. Das geht in <b>4 Schritten</b> und dauert etwa <b>10 Minuten</b>.</p>
+   <ul class="need"><li>💻 Du brauchst einen Computer oder ein Tablet.</li><li>✉️ Du brauchst deine E-Mail-Adresse.</li><li>💶 Es kostet nichts.</li></ul>
+   <p class="hint">Warum das nötig ist: Die Filmdaten kommen von einer kostenlosen Film-Datenbank. Sie heißt <b>TMDB</b>. Dort holst du dir einen <b>Schlüssel</b>. Das ist eine Art Passwort für diese Seite.</p>`,
+  next:'Los geht’s',alt:['Ich habe schon einen Schlüssel',6]},
+ {lbl:'Schritt 1 von 4',p:1,t:'Bei TMDB anmelden',link:['TMDB öffnen ↗','https://www.themoviedb.org/signup'],img:'img/schritt1-konto.svg',h:`<ol class="do"><li>Tippe auf den Knopf <b>„TMDB öffnen“</b>. Die TMDB-Seite öffnet sich in einem neuen Fenster.</li><li>Gib einen <b>Benutzernamen</b>, ein <b>Passwort</b> und deine <b>E-Mail-Adresse</b> ein.</li><li>Klicke auf <b>„Sign Up“</b>. Das heißt „Anmelden“.</li><li>Komm danach hierher zurück und tippe auf <b>„Weiter“</b>.</li></ol>
+   <p class="hint">Die TMDB-Seite ist auf Englisch. Das Bild zeigt dir, wo du klicken musst. Bietet dir TMDB die Anmeldung mit Google oder Apple an, kannst du auch die nehmen.</p>`},
+ {lbl:'Schritt 2 von 4',p:2,t:'E-Mail bestätigen',icon:'✉️',h:`<ol class="do"><li>Schau in dein <b>E-Mail-Postfach</b>. Dort ist eine Nachricht von TMDB.</li><li>Klicke in dieser Nachricht auf den <b>Link</b>.</li><li>Komm hierher zurück und tippe auf <b>„Weiter“</b>.</li></ol>
+   <p class="hint">Keine E-Mail da? Schau im Ordner „Spam“ nach. Hast du dich mit Google oder Apple angemeldet, kommt keine E-Mail. Dann tippe einfach auf „Weiter“.</p>`},
+ {lbl:'Schritt 3 von 4 · Teil 1 von 3',p:2.33,t:'Schlüssel anfordern',link:['Schlüssel-Seite öffnen ↗','https://www.themoviedb.org/settings/api'],img:'img/schritt2-api.svg',h:`<ol class="do"><li>Tippe auf den Knopf <b>„Schlüssel-Seite öffnen“</b>.</li><li>Klicke dort auf <b>„Create“</b>. Das heißt „Erstellen“.</li><li>Klicke auf <b>„Developer“</b> und dann auf <b>„Accept“</b>. Das heißt „Zustimmen“.</li><li>Komm hierher zurück und tippe auf <b>„Weiter“</b>.</li></ol>`},
+ {lbl:'Schritt 3 von 4 · Teil 2 von 3',p:2.67,t:'Formular ausfüllen',img:'img/schritt3-formular.svg',h:`<p>Auf der TMDB-Seite erscheint jetzt ein Formular. So füllst du es aus:</p>
+   <ol class="do"><li>Bei <b>„Type of Use“</b> wählst du <b>„Personal“</b>. Das heißt „privat“.</li><li>Für die anderen drei Felder tippst du hier auf <b>„Kopieren“</b> und fügst den Text dort ein:</li></ol>
    ${cp('Mein Filmportal','Application Name')}${cp(WURL,'Application URL')}${cp('Private Seite, um Filme und Serien zu finden.','Application Summary')}
-   <p>Dann fragt TMDB nach deinem <b>Namen</b> und deiner <b>Adresse</b>. Das ist normal. Zum Schluss klickst du auf <b>„Submit“</b> (heißt „Absenden“).</p>
-   <img class="wimg" src="img/schritt3-formular.svg" alt="Vereinfachte Skizze des Formulars bei TMDB">
-   <h3 class="wsub"><span>c</span> Schlüssel kopieren</h3><p>Jetzt siehst du deinen Schlüssel bei <b>„API Key“</b>: eine lange Reihe aus Buchstaben und Zahlen. Markiere sie und kopiere sie. Am Computer geht das mit <b>Strg + C</b>, am Mac mit <b>⌘ + C</b>. Am Tablet hältst du den Finger darauf und wählst „Kopieren“.</p>
-   <img class="wimg" src="img/schritt4-schluessel.svg" alt="Vereinfachte Skizze: die Zeile API Key ist hervorgehoben">`,
-  link:['Schlüssel-Seite öffnen ↗','https://www.themoviedb.org/settings/api'],linkTop:true},
- {lbl:'Schritt 4 von 4',t:'Schlüssel hier einfügen',icon:'🔑',h:`<p>Füge den kopierten Schlüssel hier ins Feld ein. Am Computer geht das mit <b>Strg + V</b>, am Mac mit <b>⌘ + V</b>. Am Tablet hältst du den Finger ins Feld und wählst „Einsetzen“.</p>
-   <form id="wizKey" class="wkey"><input id="wizKeyIn" autocomplete="off" placeholder="Schlüssel hier einfügen" aria-label="Schlüssel"><button class="pri">Prüfen</button></form><p class="wst" id="wizSt" role="status"></p>`,noNext:true},
- {lbl:'Geschafft! Zum Schluss:',t:'Welche Streaming-Dienste hast du?',h:`<p>Tippe alle Dienste an, die du nutzt. Sie bekommen dann ein <b>Häkchen ✓</b>. Du kannst das später jederzeit in den Einstellungen ändern.</p>
+   <ol class="do" start="3"><li>TMDB fragt noch nach deinem <b>Namen</b> und deiner <b>Adresse</b>. Das ist normal.</li><li>Klicke auf <b>„Submit“</b>. Das heißt „Absenden“.</li></ol>`},
+ {lbl:'Schritt 3 von 4 · Teil 3 von 3',p:3,t:'Schlüssel kopieren',img:'img/schritt4-schluessel.svg',h:`<ol class="do"><li>Auf der TMDB-Seite steht jetzt dein Schlüssel. Du findest ihn bei <b>„API Key“</b>. Er ist eine lange Reihe aus Buchstaben und Zahlen.</li><li>Markiere ihn und kopiere ihn.<br><span class="cm">Computer: Strg + C · Mac: ⌘ + C · Tablet: Finger darauf halten, „Kopieren“ wählen</span></li><li>Komm hierher zurück und tippe auf <b>„Weiter“</b>.</li></ol>`},
+ {lbl:'Schritt 4 von 4',p:4,t:'Schlüssel einfügen',icon:'🔑',h:`<ol class="do"><li>Tippe in das Feld.</li><li>Füge den Schlüssel ein.<br><span class="cm">Computer: Strg + V · Mac: ⌘ + V · Tablet: Finger ins Feld halten, „Einsetzen“ wählen</span></li><li>Tippe auf <b>„Prüfen“</b>.</li></ol>
+   <form id="wizKey" class="wkey"><input id="wizKeyIn" autocomplete="off" placeholder="Schlüssel hier einfügen" aria-label="Schlüssel"><button class="pri">Prüfen</button></form><p class="wst" id="wizSt" role="status"></p>
+   <p class="hint">Hast du aus Versehen zu viel kopiert? Kein Problem, die Seite sucht den Schlüssel selbst heraus.</p>`,noNext:true},
+ {lbl:'Fast fertig',p:4,t:'Welche Streaming-Dienste hast du?',h:`<p>Tippe alle Dienste an, die du hast. Sie bekommen dann ein <b>Häkchen ✓</b>. Danach tippst du auf <b>„Fertig“</b>.</p>
    <div id="wizProv" class="wprov"><p class="hint">Lade Dienste …</p></div>
    <details class="wmore"><summary>Mein Dienst ist nicht dabei</summary><input type="search" id="wizPf" placeholder="Namen eingeben, z. B. Arte" aria-label="Dienst suchen"><div id="wizProv2" class="wprov"></div></details>`,
   next:'Fertig'},
 ];
 let wizI=0;
 function wizRender(){
-  const st=WSTEPS[wizI],n=WSTEPS.length;
-  $('#wizIn').innerHTML=`<div class="wtop"><span class="cm">${st.lbl}</span><button class="close wx" aria-label="Einrichtung später fortsetzen" title="Später">✕</button></div>
-   <div class="wbar"><i style="width:${Math.max(4,Math.min(wizI,4)/4*100)}%"></i></div>
-   ${st.icon?`<div class="wicon" aria-hidden="true">${st.icon}</div>`:''}<h2 id="wizT">${st.t}</h2>
-   ${st.img?`<img class="wimg" src="${st.img}" alt="Vereinfachte Skizze der TMDB-Seite für diesen Schritt">`:''}
-   ${st.link&&st.linkTop?`<a class="wlink" href="${st.link[1]}" target="_blank" rel="noopener">${st.link[0]}</a>`:''}
+  const st=WSTEPS[wizI];
+  $('#wizIn').innerHTML=`<div class="whead"><div class="wtop"><span class="cm">${st.lbl}</span><button class="close wx" aria-label="Einrichtung später fortsetzen" title="Später">✕</button></div>
+   <div class="wbar"><i style="width:${Math.max(4,(st.p||0)/4*100)}%"></i></div></div>
+   <div class="wscroll" id="wizS">
+   ${st.icon?`<div class="wicon" aria-hidden="true">${st.icon}</div>`:''}<h2 id="wizT" tabindex="-1">${st.t}</h2>
+   ${st.link?`<a class="wlink" href="${st.link[1]}" target="_blank" rel="noopener">${st.link[0]}</a>`:''}
    <div class="wbody">${st.h}</div>
-   ${st.link&&!st.linkTop?`<a class="wlink" href="${st.link[1]}" target="_blank" rel="noopener">${st.link[0]}</a>`:''}
+   ${st.img?`<img class="wimg" src="${st.img}" alt="Vereinfachte Zeichnung der TMDB-Seite für diesen Schritt"><p class="cm wcap">Vereinfachte Zeichnung. Die echte Seite sieht etwas anders aus.</p>`:''}
+   <div class="wcuew"><button type="button" class="wcue" tabindex="-1" aria-hidden="true">▼ Nach unten wischen, da kommt noch mehr</button></div></div>
    <div class="wnav">${wizI?'<button class="wbk" data-w="back">← Zurück</button>':'<button class="wbk" data-w="later">Später</button>'}
    ${st.alt?`<button class="wbk" data-w="${st.alt[1]}">${st.alt[0]}</button>`:''}
    ${st.noNext?'':`<button class="pri" data-w="next">${st.next||'Weiter →'}</button>`}</div>`;
-  $('#wizIn').scrollTop=0;
-  if(wizI===4){$('#wizKeyIn').value=key||'';$('#wizKey').onsubmit=async e=>{e.preventDefault();const v=$('#wizKeyIn').value.trim(),ws=$('#wizSt');
+  const sc=$('#wizS'),cue=()=>{const more=sc.scrollHeight-sc.scrollTop-sc.clientHeight>60;$('#wizIn').classList.toggle('more',more)};
+  sc.addEventListener('scroll',cue,{passive:true});sc.querySelectorAll('img').forEach(im=>im.addEventListener('load',cue));setTimeout(cue,50);cue();
+  $('#wizIn .wcue').onclick=()=>sc.scrollBy({top:sc.clientHeight*.7,behavior:'smooth'});
+  if(wizI===6){$('#wizKeyIn').value=key||'';$('#wizKey').onsubmit=async e=>{e.preventDefault();const v=$('#wizKeyIn').value.trim(),ws=$('#wizSt');
     if(!v){ws.textContent='Das Feld ist noch leer. Füge zuerst den Schlüssel ein.';return}
     ws.className='wst';ws.textContent='Einen Moment, ich prüfe den Schlüssel …';
-    try{await saveKey(v);$('#wizKeyIn').value=key;ws.className='wst ok';ws.textContent='✓ Der Schlüssel funktioniert!';setTimeout(()=>{wizI=5;wizRender()},900)}
+    try{await saveKey(v);$('#wizKeyIn').value=key;ws.className='wst ok';ws.textContent='✓ Der Schlüssel funktioniert!';setTimeout(()=>{wizI=7;wizRender()},900)}
     catch(err){ws.className='wst bad';ws.textContent=/Schlüssel/.test(err.message)?'Das hat nicht geklappt. Bitte prüfe, ob du die ganze Zeile bei „API Key“ kopiert hast, und versuche es noch einmal.':err.message}}}
-  if(wizI===5)wizProv();
-  (TV?$('#wizIn .pri, #wizIn input'):$('#wizT'))?.focus?.();
+  if(wizI===7)wizProv();
+  (TV?($('#wizIn .wlink')||$('#wizIn input')||$('#wizIn .wnav .pri')||$('#wizIn .wnav button')):$('#wizT'))?.focus?.({preventScroll:true});
 }
 async function wizProv(){
   if(!allProv.length)await loadProv();
@@ -908,10 +924,10 @@ $('#wiz').addEventListener('click',async e=>{
   if(w==='next'){if(wizI===WSTEPS.length-1){save('fp_wizdone',1);wizClose();location.hash='entdecken';return}wizI++;return wizRender()}
   wizI=+w;wizRender();
 });
-function wizOpen(i){wizI=i??(key?5:0);$('#wiz').hidden=false;document.body.classList.add('wizon');wizRender()}
+function wizOpen(i){wizI=i??(key?7:0);$('#wiz').hidden=false;document.body.classList.add('wizon');wizRender()}
 function wizClose(){if(key)save('fp_wizdone',1);$('#wiz').hidden=true;document.body.classList.remove('wizon')}
 addEventListener('keydown',e=>{if(!$('#wiz').hidden&&(e.key==='Escape'||e.keyCode===461)){e.preventDefault();wizClose()}});
-document.addEventListener('click',e=>{if(e.target.closest('.wizOpen')){e.preventDefault();wizOpen(key?4:0)}});
+document.addEventListener('click',e=>{if(e.target.closest('.wizOpen')){e.preventDefault();wizOpen(key?6:0)}});
 if(!key||(!mine.length&&!load('fp_wizdone',0)))setTimeout(()=>wizOpen(),300);
 // Höhe der Kopfzeile merken, damit die Filterleisten direkt darunter kleben
 {const hd=document.querySelector('header');const setH=()=>document.documentElement.style.setProperty('--hh',(getComputedStyle(hd).position==='sticky'?hd.offsetHeight:0)+'px');setH();addEventListener('resize',setH);addEventListener('load',setH);
