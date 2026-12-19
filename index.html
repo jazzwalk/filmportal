@@ -122,7 +122,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:24px}
 footer a{color:inherit}
 @media(max-width:600px){.dtop{grid-template-columns:100px minmax(0,1fr)}.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}.si{grid-template-columns:48px minmax(0,1fr)}.si .acts{grid-column:1/-1;justify-content:flex-start}}
 /* ===== Design 2: dunkles Streaming-Design mit Glas und Verlauf ===== */
-body{background:var(--bg);font-family:Inter,system-ui,sans-serif;background-image:radial-gradient(900px 500px at 10% -10%,rgb(124 58 237/.28),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgb(255 77 109/.18),transparent 60%);background-attachment:fixed;min-height:100vh}
+body{background:var(--bg);font-family:Inter,system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;z-index:-1;pointer-events:none;will-change:transform;background-image:radial-gradient(900px 500px at 10% -10%,rgb(124 58 237/.28),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgb(255 77 109/.18),transparent 60%);}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:700;letter-spacing:-.01em}
 header{position:sticky;top:0;z-index:8;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line);padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
 header h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
@@ -158,7 +159,7 @@ button.on{background:var(--grad);border-color:transparent;color:#1a0a10}
 .ct{font-weight:600;margin-top:10px}
 .cm{color:var(--mute)}
 .badge{background:var(--grad);color:#1a0a10}
-.pick,.wb{position:absolute;right:10px;z-index:2;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1;background:rgb(10 10 18/.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgb(255 255 255/.14);color:#fff;opacity:.92}
+.pick,.wb{position:absolute;right:10px;z-index:2;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1;background:rgb(10 10 18/.78);border:1px solid rgb(255 255 255/.14);color:#fff;opacity:.92}
 .pick{top:10px}.wb{top:54px}
 .pick:hover,.wb:hover{background:rgb(10 10 18/.85);opacity:1}
 .pick.on{background:var(--grad);border-color:transparent;color:#1a0a10;opacity:1}
@@ -518,9 +519,21 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
 .nwb span{min-width:0}.nwb b,.nwb i{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;line-height:1.3}.nwb b{font-size:14px;font-weight:600}.nwb i{font-size:12px;color:var(--acc)}
 html.tv .nwl{font-size:22px}html.tv .nwb{height:78px;max-width:380px}html.tv .nwb img,html.tv .nwb .ph{width:44px;height:66px}html.tv .nwb b{font-size:21px}html.tv .nwb i{font-size:18px}html.tv .nwr{padding:9px}
 @media(max-width:600px){.nwl span{display:none}#nowbar{gap:8px}}
-.db{position:absolute;right:10px;top:98px;z-index:2;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;background:rgb(10 10 18/.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgb(255 255 255/.14);color:#fff;opacity:.92}
+.db{position:absolute;right:10px;top:98px;z-index:2;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;background:rgb(10 10 18/.78);border:1px solid rgb(255 255 255/.14);color:#fff;opacity:.92}
 .db:hover{background:rgb(10 10 18/.85);opacity:1}.db.on{background:var(--grad);border-color:transparent;color:#1a0a10;opacity:1}
 html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
+/* Flüssig scrollen: jedes Plakat für sich berechnen */
+.cw{contain:layout style}
+/* Fernseher: schwache Grafik, darum keine Unschärfe, keine weichen Schatten, kaum Animationen */
+html.tv body::before{position:absolute;will-change:auto}
+html.tv header,html.tv nav,html.tv #sheet,html.tv #wiz,html.tv .close{-webkit-backdrop-filter:none;backdrop-filter:none}
+html.tv header{background:none}html.tv #sheet,html.tv #wiz{background:rgb(5 5 10/.86)}html.tv .close{background:#14141f}
+html.tv .poster,html.tv .hero,html.tv .logos img,html.tv nav a.on,html.tv button.pri,html.tv #sheetIn,html.tv #wizIn,html.tv #bellP{box-shadow:none}
+html.tv .poster,html.tv .card .poster,html.tv button,html.tv nav a{transition:none}
+html.tv .poster img{opacity:1;transition:none}
+html.tv .card:hover .poster,html.tv .cw:hover .poster{transform:none;box-shadow:none}
+html.tv .card:focus .poster{transform:scale(1.04);box-shadow:0 0 0 5px var(--acc)}
+html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn,html.tv details[open]>:not(summary){animation:none}
 </style>
 </head>
 <body>
@@ -679,7 +692,7 @@ html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
 
 <script>
 {
-const VERSION='2026-12-19.8';
+const VERSION='2026-12-19.9';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -912,17 +925,18 @@ let sheetFrom=null;
 const TV=document.documentElement.classList.contains('tv');
 if(TV){
   const FOC='summary,a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea';
-  const visible=el=>{if(el.closest('details:not([open])>:not(summary)'))return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'};
+  const visible=el=>{if(el.closest('details:not([open])>:not(summary)'))return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0};
+  const hid=el=>getComputedStyle(el).visibility==='hidden';
   // ein gemeinsames weiches Scrollen für Rad und Pfeiltasten: neues Ziel statt neuer Animation
-  const gl={el:null,goal:0,run:false};
+  const gl={el:null,goal:0,run:false,t:0};
   const maxS=x=>x.scrollHeight-x.clientHeight;
   const layer=()=>!$('#wiz').hidden?$('#wiz'):$('#sheet').classList.contains('on')?$('#sheet'):null;
   const mainScroll=()=>{const l=layer();return !l?(document.scrollingElement||document.documentElement):l.id==='wiz'?l.querySelector('.wscroll'):$('#sheetIn')};
-  const step=()=>{const el=gl.el,was=el.scrollTop,d=gl.goal-was;
+  const step=ts=>{const el=gl.el,was=el.scrollTop,d=gl.goal-was,f=1-Math.exp(-Math.min(Math.max(gl.t?ts-gl.t:16,8),120)/65);gl.t=ts;
     if(Math.abs(d)<2){el.scrollTop=gl.goal;gl.run=false;return}
-    el.scrollTop=was+(d>0?Math.ceil(d*.2):Math.floor(d*.2));
+    el.scrollTop=was+(d>0?Math.ceil(d*f):Math.floor(d*f));
     if(el.scrollTop===was){gl.run=false;return}requestAnimationFrame(step)};
-  const glide=(el,goal)=>{gl.el=el;gl.goal=Math.max(0,Math.min(maxS(el),Math.round(goal)));if(!gl.run){gl.run=true;requestAnimationFrame(step)}};
+  const glide=(el,goal)=>{gl.el=el;gl.goal=Math.max(0,Math.min(maxS(el),Math.round(goal)));if(!gl.run){gl.run=true;gl.t=0;requestAnimationFrame(step)}};
   const view=m=>m===document.scrollingElement||m===document.documentElement?{top:0,bottom:innerHeight}:m.getBoundingClientRect();
   const show=el=>{
     const m=mainScroll();if(!m)return;
@@ -963,7 +977,7 @@ if(TV){
       const ov=d[0]?Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top):Math.min(r.right,q.right)-Math.max(r.left,q.left);
       const across=ov>0?0:Math.abs(dx*d[1]+dy*d[0]);
       const sc=along+across*(d[0]?3:1.5);
-      if(sc<bs){bs=sc;best=el}
+      if(sc<bs&&!hid(el)){bs=sc;best=el}
     }
     e.preventDefault();
     // liegt das nächste Element weit weg (langer Text), erst ein Stück scrollen
@@ -980,7 +994,7 @@ if(TV){
   addEventListener('wheel',e=>{
     let d=e.deltaY||-(e.wheelDelta||0);if(!d||e.ctrlKey)return;
     if(e.deltaMode===1)d*=40;else if(e.deltaMode===2)d*=innerHeight*.8;
-    d=Math.sign(d)*Math.min(Math.max(Math.abs(d),140),innerHeight*.8);
+    d=Math.sign(d)*Math.min(Math.max(Math.abs(d),innerHeight*.3),innerHeight*.8);
     e.preventDefault();
     const t=findScroll(e.target,d);if(t)glide(t,(gl.run&&gl.el===t?gl.goal:t.scrollTop)+d);
   },{passive:false});
@@ -1307,7 +1321,7 @@ document.addEventListener('click',e=>{if(e.target.closest('.wizOpen')){e.prevent
 if(!key||(!mine.length&&!load('fp_wizdone',0)))setTimeout(()=>{if(!$('#wiz').hidden)return;if(TV&&!key)pairShow();else wizOpen()},300);
 // Höhe der Kopfzeile merken, damit die Filterleisten direkt darunter kleben
 {const hd=document.querySelector('header');const setH=()=>document.documentElement.style.setProperty('--hh',(getComputedStyle(hd).position==='sticky'?hd.offsetHeight:0)+'px');setH();addEventListener('resize',setH);addEventListener('load',setH);
- const bars=[...document.querySelectorAll('.fbar')];const chk=()=>{const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||0;bars.forEach(b=>{if(b.offsetParent)b.classList.toggle('stuck',b.getBoundingClientRect().top<=hh+1&&scrollY>0)})};addEventListener('scroll',chk,{passive:true});}
+ const bars=TV?[]:[...document.querySelectorAll('.fbar')];const chk=()=>{const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||0;bars.forEach(b=>{if(b.offsetParent)b.classList.toggle('stuck',b.getBoundingClientRect().top<=hh+1&&scrollY>0)})};addEventListener('scroll',chk,{passive:true});}
 // „Nach oben“-Knopf und Wischen zum Schließen des Bottom Sheets
 {const tt=$('#toTop');let on=false;addEventListener('scroll',()=>{const v=scrollY>900&&!TV;if(v!==on){on=v;tt.hidden=!v}},{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'})}
 {const si=$('#sheetIn');let y0=null,dy=0;
@@ -1348,9 +1362,9 @@ if(!TV){
     const y=innerHeight-navH-40;
     const px=innerWidth-Math.min(110,innerWidth/2)+20;place(page.b,!pageUsed&&more&&scrollY<60&&!$('#sheet').classList.contains('on')&&$('#wiz').hidden&&hitOk(document.body,px,y),px,y);
   }
-  let q=0;const sched=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;upd()})};
+  let st=0,q=0;const sched=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;upd()})};
   const scan=()=>{document.querySelectorAll(SEL).forEach(reg);sched()};
-  addEventListener('scroll',e=>{if(e.target===document||e.target===document.documentElement){if(scrollY>60)pageUsed=true}sched()},{capture:true,passive:true});
+  addEventListener('scroll',e=>{if(e.target===document||e.target===document.documentElement){if(scrollY>60)pageUsed=true;if(!st)st=setTimeout(()=>{st=0;sched()},150);return}sched()},{capture:true,passive:true});
   addEventListener('resize',sched);
   let mq=0;new MutationObserver(()=>{if(!mq)mq=setTimeout(()=>{mq=0;scan()},120)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','open']});
   document.addEventListener('load',sched,true);
