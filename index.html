@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mein Filmportal</title>
 <meta name="description" content="Persönliches Film- und Serienportal: Titel suchen, Streaming-Anbieter in Deutschland sehen, gesehene Titel merken und Empfehlungen bekommen.">
+<link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
+<link rel="preconnect" href="https://image.tmdb.org">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
@@ -677,7 +679,7 @@ html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
 
 <script>
 {
-const VERSION='2026-12-19.7';
+const VERSION='2026-12-19.8';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -691,7 +693,45 @@ const isDoing=t=>doing.some(s=>uid(s)===uid(t));
 const isWatch=t=>watch.some(s=>uid(s)===uid(t));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
+// TMDB-Zwischenspeicher auf dem Gerät (IndexedDB): frisch → direkt nehmen; älter → sofort zeigen und im Hintergrund erneuern;
+// zu alt → neu laden, nur ohne Netz noch den alten Stand. Ohne IndexedDB läuft alles wie ohne Speicher.
+const HR=36e5,DC_MAX=1500,DC_OLD=30*24*HR;
+const dcTtl=path=>/^\/(genre|watch)\//.test(path)?[168*HR,720*HR]:/\/watch\/providers$/.test(path)?[24*HR,96*HR]:/\/recommendations$|\/similar$|^\/person\//.test(path)?[72*HR,336*HR]
+  :/^\/discover\//.test(path)?[12*HR,72*HR]:/^\/search\//.test(path)?[12*HR,12*HR]:/^\/(movie|tv)\/\d+/.test(path)?[24*HR,96*HR]:null;
+let dcDb=null;
+const dcOpen=new Promise(res=>{const end=d=>{dcDb=d;res(d)};setTimeout(()=>{if(!dcDb)res(null)},1500);
+  try{const r=indexedDB.open('filmportal',1);r.onupgradeneeded=()=>r.result.createObjectStore('tmdb',{keyPath:'k'}).createIndex('t','t');
+    r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();dcDb=null};end(r.result)};r.onerror=()=>res(null)}catch(e){res(null)}});
+const dcGet=async k=>{if(!dcDb)await dcOpen;if(!dcDb)return;return new Promise(res=>{setTimeout(res,1000);try{const r=dcDb.transaction('tmdb').objectStore('tmdb').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res()}catch(e){res()}})};
+function dcPut(k,d){if(!dcDb)return;try{const x=dcDb.transaction('tmdb','readwrite');x.onabort=x.onerror=e=>e.preventDefault?.();x.objectStore('tmdb').put({k,t:Date.now(),d})}catch(e){}}
+// Altes verwerfen: über 30 Tage, danach die ältesten über 1.500 Einträgen
+function dcPrune(){if(!dcDb)return;try{const st=dcDb.transaction('tmdb','readwrite').objectStore('tmdb'),c=st.count();
+  c.onsuccess=()=>{let over=c.result-DC_MAX;const r=st.index('t').openKeyCursor();r.onsuccess=()=>{const q=r.result;if(q&&(q.key<Date.now()-DC_OLD||over>0)){over--;st.delete(q.primaryKey);q.continue()}}}}catch(e){}}
+setTimeout(dcPrune,15000);
+// nur behalten, was die Seite braucht
+function slim(path,d){
+  if(/\/watch\/providers$/.test(path)&&!/^\/watch/.test(path))return {results:{DE:d.results?.DE||{}}};
+  if(/^\/(movie|tv)\/\d+$/.test(path)){const c=d.credits,w=d['watch/providers'],pick=(x,f)=>Object.fromEntries(f.map(k=>[k,x[k]]));
+    if(c)d.credits={cast:(c.cast||[]).slice(0,20).map(x=>pick(x,['id','name','character','profile_path'])),crew:(c.crew||[]).filter(x=>x.job==='Director').map(x=>pick(x,['id','name','job','profile_path']))};
+    if(d.videos)d.videos={results:(d.videos.results||[]).filter(v=>v.site==='YouTube')};
+    if(w)d['watch/providers']={results:{DE:w.results?.DE||{}}}}
+  return d;
+}
+// Auffrischen im Hintergrund: erst nach dem Anzeigen, höchstens 3 gleichzeitig
+const dcWait=new Map(),dcQ=[],dcIn=new Set();let dcRun=0;
+function dcFresh(k,path,params){if(dcIn.has(k))return;dcIn.add(k);dcQ.push([k,path,params]);setTimeout(dcNext,2500)}
+async function dcNext(){if(dcRun>=3||!dcQ.length)return;dcRun++;const [k,path,params]=dcQ.shift();try{dcPut(k,slim(path,await tmdbNet(path,params)))}catch(e){}dcIn.delete(k);dcRun--;dcNext()}
 async function tmdb(path,params={},signal){
+  const ttl=key&&dcTtl(path);if(!ttl)return tmdbNet(path,params,signal);
+  const k=path+'?'+Object.keys(params).sort().map(x=>x+'='+params[x]).join('&'),c=await dcGet(k),age=c?Date.now()-c.t:0;
+  if(signal?.aborted)throw new DOMException('Abgebrochen','AbortError');
+  if(c&&age>=0&&age<ttl[1]){if(age>ttl[0])dcFresh(k,path,params);return c.d}
+  const load1=async()=>{const d=slim(path,await tmdbNet(path,params,signal));dcPut(k,d);return d};
+  try{if(signal)return await load1();
+    if(!dcWait.has(k))dcWait.set(k,load1().finally(()=>dcWait.delete(k)));return await dcWait.get(k)}
+  catch(e){if(c&&e instanceof TypeError)return c.d;throw e}
+}
+async function tmdbNet(path,params={},signal){
   if(!key){location.hash='einstellungen';throw new Error('Bitte zuerst den TMDB-Schlüssel eintragen.')}
   const u=new URL(API+path);
   const p={language:'de-DE',...params};
@@ -729,14 +769,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-person]');
 
 async function providers(t){
   const k=uid(t);
-  if(!provCache.has(k))provCache.set(k,tmdb(`/${t.type}/${t.id}/watch/providers`).then(d=>d.results?.DE||{}).catch(()=>({})));
+  if(!provCache.has(k))provCache.set(k,(async()=>{
+    // stecken schon in den Details, wenn die geladen sind oder gerade laden: spart eine Anfrage
+    const d=detCache.has(k)?await detCache.get(k).catch(()=>null):null,w=d?.['watch/providers'];
+    return (w||await tmdb(`/${t.type}/${t.id}/watch/providers`)).results?.DE||{}})().catch(()=>{provCache.delete(k);return {}}));
   return provCache.get(k);
 }
 // Details (inkl. Besetzung und Videos) nur einmal je Titel laden
 const detCache=new Map();
 function details(t){
   const k=uid(t);
-  if(!detCache.has(k))detCache.set(k,tmdb(`/${t.type}/${t.id}`,{append_to_response:'credits,videos',include_video_language:'de,en,null'}).catch(e=>{detCache.delete(k);throw e}));
+  if(!detCache.has(k))detCache.set(k,tmdb(`/${t.type}/${t.id}`,{append_to_response:'credits,videos,watch/providers',include_video_language:'de,en,null'}).catch(e=>{detCache.delete(k);throw e}));
   return detCache.get(k);
 }
 const fmtMin=m=>m>=60?Math.floor(m/60)+' Std.'+(m%60?' '+(m%60)+' Min.':''):m+' Min.';
@@ -759,7 +802,7 @@ const trailerUrl=(d,title)=>{
 const flat=p=>[...(p.flatrate||[]),...(p.free||[]),...(p.ads||[])];
 
 function card(t,extra=''){
-  const img=t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="" loading="lazy">`:esc(t.title);
+  const img=t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="" loading="lazy" decoding="async">`:esc(t.title);
   const b=badge(t);
   return `<button class="card" data-k="${esc(uid(t))}"><div class="poster">${b}${img}<div class="logos" data-logos="${esc(uid(t))}"></div></div><div class="ct">${esc(t.title)}</div><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}<span class="rt" data-run="${esc(uid(t))}"></span></div>${extra}</button>`;
 }
@@ -772,17 +815,29 @@ const watchBtn=t=>`<button class="wb${isWatch(t)?' on':''}" data-w="${esc(uid(t)
 function grid(el,list,extras={},opt={}){
   list.forEach(t=>shown.set(uid(t),t));
   const one=t=>opt.pick?`<div class="cw">${card(t,extras[uid(t)]||'')}${pickBtn(t)}${watchBtn(t)}${doingBtn(t)}</div>`:card(t,extras[uid(t)]||'');
-  if(list.length)el.innerHTML=`<div class="grid">${list.map(one).join('')}</div>`;else emptyBox(el,{i:'🔍',t:'Keine Treffer',x:opt.none||'Versuch es mit einem anderen Begriff oder lockere die Filter.'});
-  list.forEach(t=>details(t).then(d=>{
-    const r=runShort(t,d),box=el.querySelector(`[data-run="${CSS.escape(uid(t))}"]`);
-    if(box&&r)box.textContent=' · '+r;
-  }).catch(()=>{}));
-  list.forEach(async t=>{
-    const p=await providers(t), f=flat(p);
-    const box=el.querySelector(`[data-logos="${CSS.escape(uid(t))}"]`);
-    if(box)box.innerHTML=f.slice(0,4).map(x=>`<img src="${IMG}w92${esc(x.logo_path)}" alt="${esc(x.provider_name)}" title="${esc(x.provider_name)}">`).join('');
-  });
+  const ks=list.map(uid),old=opt.add&&el.querySelector('.grid:not(.skel)'),had=old&&el._keys?.length&&old.children.length===el._keys.length&&el._keys.every((k,i)=>k===ks[i])?el._keys.length:0;
+  el._keys=ks;
+  if(had)old.insertAdjacentHTML('beforeend',list.slice(had).map(one).join(''));
+  else if(list.length)el.innerHTML=`<div class="grid">${list.map(one).join('')}</div>`;else emptyBox(el,{i:'🔍',t:'Keine Treffer',x:opt.none||'Versuch es mit einem anderen Begriff oder lockere die Filter.'});
+  // Laufzeit und Anbieter erst laden, wenn das Plakat in die Nähe des Bildschirms kommt
+  const fill=async t=>{
+    const box=el.querySelector(`[data-run="${CSS.escape(uid(t))}"]`),lg=el.querySelector(`[data-logos="${CSS.escape(uid(t))}"]`);
+    details(t).then(d=>{const r=runShort(t,d);if(box&&r)box.textContent=' · '+r}).catch(()=>{});
+    const f=flat(await providers(t));if(lg)lg.innerHTML=f.slice(0,4).map(x=>`<img src="${IMG}w92${esc(x.logo_path)}" alt="${esc(x.provider_name)}" title="${esc(x.provider_name)}">`).join('');
+  };
+  if(!had)el._io?.disconnect();
+  const els=el.querySelectorAll('.grid>*');
+  if(!window.IntersectionObserver||els.length!==list.length){list.slice(had).forEach(fill);return}
+  const ix=new Map([...els].map((x,i)=>[x,list[i]])),io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);fill(ix.get(e.target))}}),{rootMargin:'500px 0px'});
+  // beim Anhängen laufen beide Beobachter weiter
+  const prev=had&&el._io;el._io=prev?{disconnect(){prev.disconnect();io.disconnect()}}:io;
+  [...els].slice(had).forEach(x=>io.observe(x));
 }
+// Vorladen: Daten und Plakate der nächsten Titel holen, bevor „Mehr laden“ gedrückt wird
+const preload=list=>list.slice(0,12).forEach(t=>{details(t).catch(()=>{});if(t.poster)new Image().src=IMG+'w342'+t.poster});
+function nearMore(btn,fn){if(window.IntersectionObserver)new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&key&&!navigator.connection?.saveData)fn()},{rootMargin:'1000px 0px'}).observe($(btn))}
+// am Fernseher nach „Mehr laden“ auf dem ersten neuen Titel weitermachen
+const focusNew=(el,n)=>{if(TV&&(document.activeElement===document.body||document.activeElement?.classList.contains('more')))el.querySelectorAll('.grid>*')[n]?.querySelector('.card,button,a')?.focus()};
 const msg=(el,t)=>{el.innerHTML=`<div class="empty">${esc(t)}</div>`};
 // Leerer Zustand mit Symbol, Überschrift, Erklärung und passendem nächsten Schritt
 const emptyBox=(el,{i='',t='',x='',a=''})=>{el.innerHTML=`<div class="empty rich">${i?`<div class="ei" aria-hidden="true">${i}</div>`:''}${t?`<h3>${esc(t)}</h3>`:''}${x?`<p>${x}</p>`:''}${a?`<div class="ea">${a}</div>`:''}</div>`};
@@ -1559,7 +1614,7 @@ $('#seenList').addEventListener('click',e=>{
 });
 
 // Empfehlungen
-let recDirty=true,recList=[],recWhy={},recCount=36,recBase=[],recUsed=0,recPage=1,recBusy=false;
+let recDirty=true,recList=[],recWhy={},recCount=36,recBase=[],recUsed=0,recPage=1,recBusy=false,recAdd=false;
 const REC_STEP=24,REC_BASE=15,REC_PAGES=3;
 const allLiked=()=>seen.filter(s=>s.liked!==false);
 // Holt eine Seite TMDB-Empfehlungen für die Grundlage und rechnet sie in die Punkte ein
@@ -1656,7 +1711,7 @@ async function renderRecs(){
   }
   const more=list.length>recCount||canFetchMore();
   $('#rMore').hidden=!more||!list.length;
-  list.length?grid(el,list.slice(0,recCount),recWhy,{pick:true}):emptyBox(el,{i:'✨',x:esc(rType&&!recOfType().length?(rType==='tv'?'Keine Serien-Empfehlungen. Sie entstehen aus Serien, die du als gesehen und gemocht markierst.':'Keine Film-Empfehlungen. Sie entstehen aus Filmen, die du als gesehen und gemocht markierst.'):rSel.length?'Keine Empfehlungen in diesen Rubriken. Wähle andere oder „Alle Rubriken“.':'Keine passenden Empfehlungen gefunden.')});
+  list.length?grid(el,list.slice(0,recCount),recWhy,{pick:true,add:recAdd}):emptyBox(el,{i:'✨',x:esc(rType&&!recOfType().length?(rType==='tv'?'Keine Serien-Empfehlungen. Sie entstehen aus Serien, die du als gesehen und gemocht markierst.':'Keine Film-Empfehlungen. Sie entstehen aus Filmen, die du als gesehen und gemocht markierst.'):rSel.length?'Keine Empfehlungen in diesen Rubriken. Wähle andere oder „Alle Rubriken“.':'Keine passenden Empfehlungen gefunden.')});
 }
 $('#rMore').addEventListener('click',async()=>{
   if(recBusy)return;recBusy=true;const b=$('#rMore');b.disabled=true;b.textContent='Lade weitere Empfehlungen …';
@@ -1665,9 +1720,11 @@ $('#rMore').addEventListener('click',async()=>{
     // so lange nachladen, bis genug passende Titel da sind oder nichts mehr kommt
     let guard=0;
     while(recFiltered().length<recCount&&canFetchMore()&&guard++<6)await fetchMoreRecs();
-    await renderRecs();
-  }catch(err){errBox($('#rres'),err.message)}finally{recBusy=false;b.disabled=false;b.textContent='Mehr laden'}
+    const n=$('#rres').querySelectorAll('.grid>*').length;recAdd=true;await renderRecs();focusNew($('#rres'),n);
+  }catch(err){errBox($('#rres'),err.message)}finally{recBusy=recAdd=false;b.disabled=false;b.textContent='Mehr laden'}
 });
+nearMore('#rMore',()=>{if(recBusy)return;const l=recFiltered();preload(l.slice(recCount,recCount+12));
+  if(l.length<recCount+REC_STEP&&recPage<REC_PAGES)recBase.forEach(b=>tmdb(`/${b.type}/${b.id}/recommendations`,{page:recPage+1}).catch(()=>{}))});
 $('#recBtn').addEventListener('click',computeRecs);
 $('#onlyMine').addEventListener('change',e=>{save('fp_only',e.target.checked);recCount=36;recList.length?renderRecs():computeRecs()});
 
@@ -1734,7 +1791,7 @@ async function loadDiscover(reset=true){
     const have=new Set(dList.map(uid));
     dList.push(...d.results.map(x=>norm(x,dType)).filter(t=>!have.has(uid(t))));
     d.results.forEach(x=>x.overview&&ovs.set(dType+':'+x.id,x.overview));
-    grid(el,dList,{},{pick:true});
+    grid(el,dList,{},{pick:true,add:!reset});
     if(reset)renderHero();
     $('#dMore').hidden=mix?!dOrder.length:dCur>=dPages;
   }catch(err){if(my===dReq)errBox(el,err.message)}
@@ -1766,7 +1823,8 @@ $('#dMovie').addEventListener('click',()=>setType('movie'));
 $('#dTv').addEventListener('click',()=>setType('tv'));
 $('#dSort').addEventListener('change',e=>{save('fp_dsort',e.target.value);loadDiscover()});
 $('#dMine').addEventListener('change',e=>{save('fp_dmine',e.target.checked);loadDiscover()});
-$('#dMore').addEventListener('click',()=>{dCur=$('#dSort').value==='mix'?dOrder.shift():dCur+1;loadDiscover(false)});
+$('#dMore').addEventListener('click',async()=>{const n=dList.length;dCur=$('#dSort').value==='mix'?dOrder.shift():dCur+1;await loadDiscover(false);focusNew($('#dres'),n)});
+nearMore('#dMore',()=>{const pg=$('#dSort').value==='mix'?dOrder?.[0]:dCur+1;if(!pg)return;const ty=dType,p=dParams();p.page=pg;tmdb('/discover/'+ty,p).then(d=>preload(d.results.map(x=>norm(x,ty)))).catch(()=>{})});
 $('#dShuffle').addEventListener('click',()=>{if($('#dSort').value!=='mix'){$('#dSort').value='mix';save('fp_dsort','mix')}loadDiscover()});
 // Zusatzfilter: Altersfreigabe, Zeitraum, Mindestbewertung
 const DF=[['#dFsk','fp_dfsk'],['#dYear','fp_dyear'],['#dVote','fp_dvote']];
