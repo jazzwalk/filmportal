@@ -607,7 +607,7 @@ html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
     <div class="box" id="lgBox" hidden>
       <h2>Direkt zum Titel springen</h2>
       <p>Jede TV-App nimmt den Titel etwas anders entgegen. Hier findest du mit ein paar Versuchen heraus, was an deinem Fernseher klappt. Das musst du je App nur einmal machen.</p>
-      <div class="row"><button type="button" data-lt="netflix">Netflix testen</button><button type="button" data-lt="prime">Prime Video testen</button><button type="button" data-lt="apple">Apple TV testen</button><button type="button" data-lt="disney">Disney+ testen</button></div>
+      <div class="row"><button type="button" data-lt="netflix">Netflix testen</button><button type="button" data-lt="prime">Prime Video testen</button><button type="button" data-lt="apple">Apple TV testen</button><button type="button" data-lt="disney2">Disney+ testen</button></div>
       <p class="hint" id="lgSt"></p>
     </div>
     <div class="box" id="wmBox">
@@ -670,7 +670,7 @@ html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
 
 <script>
 {
-const VERSION='2026-12-19.3';
+const VERSION='2026-12-19.4';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1065,14 +1065,15 @@ const LGF={
     f:[i=>({contentTarget:i}),i=>both(i),i=>({contentTarget:'https://www.primevideo.com/detail/'+i})]},
   apple:{app:'com.apple.appletv',name:'Apple TV',title:'Severance',url:'https://tv.apple.com/de/show/umc.cmc.1srk2goyh2q2zdxcx605w8vtx',id:/^(https:\/\/tv\.apple\.com\/.+)$/,
     f:[u=>({contentTarget:u}),u=>both(u),u=>({contentTarget:u.split('/').pop()})]},
-  // Reihenfolge nicht ändern: fp_lgf merkt sich die Nummer des Formats
-  disney:{app:'com.disney.disneyplus-prod',name:'Disney+',title:'Die Simpsons',url:'https://www.disneyplus.com/de-de/browse/entity-cac75c8f-a9e2-4d95-ac73-1cf1cc7b9568',id:/disneyplus\.com\/(?:de-de\/)?(browse\/entity-.+)$/,
-    f:[i=>({contentTarget:'https://www.disneyplus.com/de-de/'+i}),i=>both('https://www.disneyplus.com/'+i),i=>both(i.replace('browse/',''))]},
+  // Nur die Adresse als contentTarget klappte am TV des Nutzers nicht. LGs eigene Suche schickt handledBy:'app' mit und Ziele der Form page=…&id=…
+  // Bis ein Format bestätigt ist, öffnet sich nur die App. Reihenfolge nicht ändern: fp_lgf merkt sich die Nummer des Formats.
+  disney2:{app:'com.disney.disneyplus-prod',name:'Disney+',title:'Guardians of the Galaxy',url:'https://www.disneyplus.com/de-de/browse/entity-c9ee959b-7249-4a4c-9708-9ffd1ddb00f1',id:/disneyplus\.com\/(?:de-de\/)?browse\/entity-([0-9a-f-]{36})$/,
+    f:['https://www.disneyplus.com/browse/entity-$','page=details&id=entity-$','page=browse&id=entity-$','page=play&id=$','page=details&id=$','entity-$'].map(x=>i=>({contentTarget:x.replace('$',i),handledBy:'app'}))},
 };
 let lgf=load('fp_lgf',{});
 function lgParams(url){
   for(const k in LGF){const c=LGF[k],i=(url.match(c.id)||[])[1];if(!i)continue;
-    const w=lgf[k];if(w===-1||(w===undefined&&k==='netflix'))return null;return c.f[w||0](i)}
+    const w=lgf[k];if(w===-1||(w===undefined&&/netflix|disney/.test(k)))return null;return c.f[w||0](i)}
   return /disneyplus\.com|primevideo\.com/.test(url)?null:{contentTarget:url};
 }
 const lgStat=()=>{$('#lgBox').hidden=typeof PalmServiceBridge==='undefined';$('#lgSt').textContent=Object.entries(LGF).map(([k,c])=>`${c.name}: ${lgf[k]===undefined?'noch nicht getestet':lgf[k]===-1?'öffnet nur die App':'✓ springt direkt zum Titel'}`).join(' · ')};
