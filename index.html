@@ -670,7 +670,7 @@ html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
 
 <script>
 {
-const VERSION='2026-12-19.5';
+const VERSION='2026-12-19.6';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -975,12 +975,22 @@ async function titleIds(list){
 }
 // Prime Video und Apple TV: Titel-Nummern von Watchmode (eigener Schlüssel, 2.500 Punkte im Monat, darum nur bei Bedarf
 // und 25 Tage gemerkt; länger als 30 Tage ist nicht erlaubt)
-let wmKey=load('fp_wmk',''),wmRetry=0;const WMT=25*864e5,wmReq=new Map();
+let wmKey=load('fp_wmk',''),wmRetry=0,wmFails=0;const WMT=25*864e5,wmReq=new Map();
 let wm=Object.fromEntries(Object.entries(load('fp_wm',{})).filter(([,v])=>v.v===3&&v.t>Date.now()-WMT));save('fp_wm',wm);
+// Exponential Backoff: bei Netz- oder Serverfehler einmal sofort wiederholen, danach Pausen von 10 s, 20 s, 40 s … bis 10 min.
+// Erfolg setzt zurück. Bei 429 (Kontingent) mindestens 1 min bzw. Retry-After, bei 401 Ruhe bis zu einem neuen Schlüssel.
+function wmPause(e){
+  if(e.status===401){wmRetry=Infinity;return}
+  const base=e.status===429?Math.max(6e4,(e.after||0)*1000):1e4;
+  wmRetry=Date.now()+Math.max((e.after||0)*1000,Math.min(6e5,base*2**wmFails++)*(.9+Math.random()*.1));
+}
 async function wmGet(path,k=wmKey){
-  const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);
+  try{return await wmTry(path,k)}catch(e){if(e.status&&e.status<500)throw e;await new Promise(r=>setTimeout(r,400));return wmTry(path,k)}
+}
+async function wmTry(path,k){
+  const c=new AbortController(),to=setTimeout(()=>c.abort(),5000);
   try{const r=await fetch('https://api.watchmode.com/v1'+path+(path.includes('?')?'&':'?')+'apiKey='+encodeURIComponent(k),{signal:c.signal});
-    if(!r.ok)throw Object.assign(new Error('Watchmode '+r.status),{status:r.status});return await r.json()}finally{clearTimeout(to)}
+    if(!r.ok)throw Object.assign(new Error('Watchmode '+r.status),{status:r.status,after:+r.headers.get('Retry-After')||0});return await r.json()}finally{clearTimeout(to)}
 }
 function wmPick(list){
   const o={},rank={sub:0,free:1,tve:2,rent:3,buy:4};
@@ -1001,16 +1011,16 @@ async function wmIds(t){
   const pr=(async()=>{const k=wmKey;try{
     const f=((await wmGet(`/search/?search_field=tmdb_${t.type}_id&search_value=${+t.id}`)).title_results||[])[0];
     const o=f?wmPick(await wmGet(`/title/${+f.id}/sources/?regions=DE`)):{};
-    if(k!==wmKey)return;wm[u]={...o,v:3,t:Date.now()};
+    if(k!==wmKey)return;wmFails=wmRetry=0;wm[u]={...o,v:3,t:Date.now()};
     const e=Object.entries(wm);if(e.length>400)wm=Object.fromEntries(e.sort((a,b)=>b[1].t-a[1].t).slice(0,300));save('fp_wm',wm);
-  }catch(e){wmRetry=Date.now()+6e5;if(e.status===401)wmStat('Watchmode lehnt den Schlüssel ab. Bitte prüfe ihn.')}finally{wmReq.delete(u)}})();
+  }catch(e){if(k!==wmKey)return;wmPause(e);if(e.status===401)wmStat('Watchmode lehnt den Schlüssel ab. Bitte prüfe ihn.')}finally{wmReq.delete(u)}})();
   wmReq.set(u,pr);return pr;
 }
 const wmNeeds=(name,t)=>{if(!wmKey)return false;const m=lnk[uid(t)]||{};return /amazon|prime video/i.test(name)?!/gti/.test(directUrl(name,m)):/disney/i.test(name)?!/entity-/.test(directUrl(name,m)):/apple tv|netflix/i.test(name)&&!directUrl(name,m)};
 const wmStat=x=>{$('#wmSt').textContent=x||(wmKey?'✓ Schlüssel gespeichert, nur in diesem Browser.':'Noch kein Schlüssel. Ohne ihn öffnet sich am Fernseher bei Prime Video meist nur die App.')};
 $('#wmform').addEventListener('submit',async e=>{
   e.preventDefault();const k=$('#wmkey').value.trim();if(!k)return;wmStat('Prüfe …');
-  try{await wmGet('/status/',k);wmKey=k;save('fp_wmk',k);wmRetry=0;$('#wmkey').value='';wmStat();nowBar()}
+  try{await wmGet('/status/',k);wmKey=k;save('fp_wmk',k);wmRetry=wmFails=0;$('#wmkey').value='';wmStat();nowBar()}
   catch(x){wmStat(x.status===401?'Dieser Schlüssel stimmt nicht. Kopiere ihn bitte noch einmal ganz.':'Watchmode ist gerade nicht erreichbar. Versuch es später noch einmal.')}
 });
 $('#wmOff').addEventListener('click',()=>{wmKey='';wm={};save('fp_wmk','');save('fp_wm',wm);$('#wmkey').value='';wmStat()});
@@ -1050,11 +1060,11 @@ document.addEventListener('click',async e=>{
   if(a.classList.contains('trl')){const v=(a.href.match(/[?&]v=([^&]+)/)||[])[1];
     lgOpen(v?['youtube.leanback.v4']:[],v?{contentTarget:'https://www.youtube.com/tv?v='+v}:null,a.href);return}
   const m=LGAPPS.find(([r])=>r.test(name));
-  // schneller geklickt als die Titelnummer geladen: bis zu 6 Sekunden darauf warten
+  // schneller geklickt als die Titelnummer geladen: bis zu 10 Sekunden darauf warten
   const wt=shown.get(a.dataset.u)||(detailT&&uid(detailT)===a.dataset.u?detailT:null);
   if(!a.dataset.direct&&wt&&DIRECT.some(([r])=>r.test(name))){
     if(a._busy)return;a._busy=true;const tm=setTimeout(()=>toast(`„${title}“ wird gesucht …`),250);
-    await Promise.race([upAll(()=>[a],wt).catch(()=>{}),new Promise(r=>setTimeout(r,6000))]);clearTimeout(tm);a._busy=false}
+    await Promise.race([upAll(()=>[a],wt).catch(()=>{}),new Promise(r=>setTimeout(r,10000))]);clearTimeout(tm);a._busy=false}
   const params=a.dataset.direct?lgParams(a.href):null,dir=!!params;
   const why=dir||!m?'':!a.dataset.direct?' (Titelnummer nicht gefunden)':Object.values(LGF).some(c=>c.app===m[1][0]&&c.id.test(a.href))?' (Direktsprung: siehe Einstellungen)':'';
   toast(!m?`${name} wird im Browser geöffnet.`:dir?`„${title}“ wird bei ${name} geöffnet.`:`${name} wird geöffnet. Suche dort nach „${title}“.${why}`);
@@ -1926,7 +1936,7 @@ async function pairShow(){
   }catch(err){pairUi('Koppeln klappt gerade nicht',`<p>${esc(err.message)}</p>`,other+'<button class="pri" data-pair="new">Nochmal versuchen</button>')}
 }
 async function pairApply(d){
-  if(typeof d.wmk==='string'&&d.wmk){wmKey=d.wmk;save('fp_wmk',wmKey);wmRetry=0;wmStat()}
+  if(typeof d.wmk==='string'&&d.wmk){wmKey=d.wmk;save('fp_wmk',wmKey);wmRetry=wmFails=0;wmStat()}
   if(d.key)await saveKey(d.key);
   const s2=byUid(d.seen||[],seen);
   applyState({seen:s2,doing:byUid(d.doing||[],doing),watch:byUid(d.watch||[],watch).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(d.mine||[])])],upd:Date.now()});
