@@ -607,13 +607,12 @@ html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
     <div class="box" id="lgBox" hidden>
       <h2>Direkt zum Titel springen</h2>
       <p>Jede TV-App nimmt den Titel etwas anders entgegen. Hier findest du mit ein paar Versuchen heraus, was an deinem Fernseher klappt. Das musst du je App nur einmal machen.</p>
-      <div class="row"><button type="button" data-lt="netflix">Netflix testen</button><button type="button" data-lt="prime">Prime Video testen</button><button type="button" data-lt="apple">Apple TV testen</button></div>
+      <div class="row"><button type="button" data-lt="netflix">Netflix testen</button><button type="button" data-lt="prime">Prime Video testen</button><button type="button" data-lt="apple">Apple TV testen</button><button type="button" data-lt="disney">Disney+ testen</button></div>
       <p class="hint" id="lgSt"></p>
-      <p class="hint">Disney+ nimmt nach bisherigen Tests keinen Titel an. Dort öffnet sich nur die App.</p>
     </div>
     <div class="box" id="wmBox">
-      <h2>Direktlinks für Prime Video und Apple TV</h2>
-      <p>Damit sich bei Prime Video und Apple TV gleich der richtige Titel öffnet, braucht das Filmportal dessen Nummer beim Anbieter. Die kennt der Dienst Watchmode. Für private Nutzung ist er kostenlos, ohne Kreditkarte.</p>
+      <h2>Direktlinks für Prime Video, Apple TV und Disney+</h2>
+      <p>Damit sich bei Prime Video, Apple TV und Disney+ gleich der richtige Titel öffnet, braucht das Filmportal dessen Nummer beim Anbieter. Die kennt der Dienst Watchmode. Für private Nutzung ist er kostenlos, ohne Kreditkarte.</p>
       <ol class="do"><li><a href="https://api.watchmode.com/requestApiKey" target="_blank" rel="noopener">Kostenlosen Schlüssel bei Watchmode anfordern</a> (am Handy oder Computer).</li><li>Den Schlüssel hier einfügen und speichern.</li><li>Für den Fernseher: dort „Mit dem Handy einrichten“ wählen und den QR-Code scannen. Der Schlüssel kommt dann mit.</li></ol>
       <form id="wmform" class="row"><input type="password" id="wmkey" placeholder="Watchmode-Schlüssel" aria-label="Watchmode-Schlüssel" style="flex:1 1 280px" autocomplete="off"><button class="pri">Speichern</button><button type="button" id="wmOff">Entfernen</button></form>
       <p class="hint" id="wmSt" role="status"></p>
@@ -671,7 +670,7 @@ html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
 
 <script>
 {
-const VERSION='2026-12-19.2';
+const VERSION='2026-12-19.3';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -949,7 +948,7 @@ const WD={nf:'P1874',de:'P13902',dm:'P7595',ds:'P7596',am:'P9586',as:'P9751',hb:
 const DIRECT=[
   [/netflix/i,m=>m.nf&&'https://www.netflix.com/title/'+m.nf],
   [/amazon|prime video/i,m=>{const g=[m.wp,m.pv,m.pa].find(x=>/^amzn1\.dv\.gti\./.test(x||''))||(/^0[A-Z0-9]{25}$/.test(m.pv||'')&&m.pv);return g&&'https://www.primevideo.com/detail/'+g}],
-  [/disney/i,m=>m.de?'https://www.disneyplus.com/de-de/browse/'+m.de:m.dm?'https://www.disneyplus.com/movies/wd/'+m.dm:m.ds&&'https://www.disneyplus.com/series/wp/'+m.ds],
+  [/disney/i,m=>(m.de||m.wd)?'https://www.disneyplus.com/de-de/browse/'+(m.de||m.wd):m.dm?'https://www.disneyplus.com/movies/wd/'+m.dm:m.ds&&'https://www.disneyplus.com/series/wp/'+m.ds],
   [/apple tv/i,m=>m.wa?m.wa:m.am?'https://tv.apple.com/de/movie/'+m.am:m.as&&'https://tv.apple.com/de/show/'+m.as],
   [/hbo|^max$/i,m=>/^(show|movie)\/[\w-]+$/.test(m.hb||'')&&'https://play.hbomax.com/'+m.hb],
   [/crunchyroll/i,m=>m.cr&&'https://www.crunchyroll.com/de/series/'+m.cr],
@@ -977,7 +976,7 @@ async function titleIds(list){
 // Prime Video und Apple TV: Titel-Nummern von Watchmode (eigener Schlüssel, 2.500 Punkte im Monat, darum nur bei Bedarf
 // und 25 Tage gemerkt; länger als 30 Tage ist nicht erlaubt)
 let wmKey=load('fp_wmk',''),wmRetry=0;const WMT=25*864e5,wmReq=new Map();
-let wm=Object.fromEntries(Object.entries(load('fp_wm',{})).filter(([,v])=>v.t>Date.now()-WMT));save('fp_wm',wm);
+let wm=Object.fromEntries(Object.entries(load('fp_wm',{})).filter(([,v])=>v.v===2&&v.t>Date.now()-WMT));save('fp_wm',wm);
 async function wmGet(path,k=wmKey){
   const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);
   try{const r=await fetch('https://api.watchmode.com/v1'+path+(path.includes('?')?'&':'?')+'apiKey='+encodeURIComponent(k),{signal:c.signal});
@@ -988,6 +987,7 @@ function wmPick(list){
   (Array.isArray(list)?list:[]).filter(x=>!x.region||x.region==='DE').sort((a,b)=>(rank[a.type]??5)-(rank[b.type]??5)).forEach(x=>{
     let u;try{u=new URL(x.web_url)}catch(e){return}if(u.protocol!=='https:')return;
     if(/(^|\.)(amazon\.(de|com|co\.uk)|primevideo\.com)$/.test(u.hostname)&&!o.wp){const g=(u.href.match(/amzn1\.dv\.gti\.[0-9a-f-]{36}/)||[])[0];if(g)o.wp=g}
+    if(/(^|\.)disneyplus\.com$/.test(u.hostname)&&!o.wd){const d=(u.pathname.match(/\/browse\/(entity-[0-9a-f-]{36})$/)||[])[1];if(d)o.wd=d}
     if(u.hostname==='tv.apple.com'&&!o.wa){
       const cc=(u.pathname.match(/^\/([a-z]{2})\//)||[])[1]||'de',sh=u.searchParams.get('showId')||(u.pathname.match(/\/show\/(?:[^/]+\/)?(umc\.cmc\.\w+)$/)||[])[1];
       if(/^umc\.cmc\.\w+$/.test(sh||''))o.wa=`https://tv.apple.com/${cc}/show/${sh}`;
@@ -1000,12 +1000,12 @@ async function wmIds(t){
   const pr=(async()=>{const k=wmKey;try{
     const f=((await wmGet(`/search/?search_field=tmdb_${t.type}_id&search_value=${+t.id}`)).title_results||[])[0];
     const o=f?wmPick(await wmGet(`/title/${+f.id}/sources/?regions=DE`)):{};
-    if(k!==wmKey)return;wm[u]={...o,t:Date.now()};
+    if(k!==wmKey)return;wm[u]={...o,v:2,t:Date.now()};
     const e=Object.entries(wm);if(e.length>400)wm=Object.fromEntries(e.sort((a,b)=>b[1].t-a[1].t).slice(0,300));save('fp_wm',wm);
   }catch(e){wmRetry=Date.now()+6e5;if(e.status===401)wmStat('Watchmode lehnt den Schlüssel ab. Bitte prüfe ihn.')}finally{wmReq.delete(u)}})();
   wmReq.set(u,pr);return pr;
 }
-const wmNeeds=(name,t)=>{if(!wmKey)return false;const m=lnk[uid(t)]||{};return /amazon|prime video/i.test(name)?!/gti/.test(directUrl(name,m)):/apple tv/i.test(name)&&!directUrl(name,m)};
+const wmNeeds=(name,t)=>{if(!wmKey)return false;const m=lnk[uid(t)]||{};return /amazon|prime video/i.test(name)?!/gti/.test(directUrl(name,m)):/disney/i.test(name)?!/entity-/.test(directUrl(name,m)):/apple tv/i.test(name)&&!directUrl(name,m)};
 const wmStat=x=>{$('#wmSt').textContent=x||(wmKey?'✓ Schlüssel gespeichert, nur in diesem Browser.':'Noch kein Schlüssel. Ohne ihn öffnet sich am Fernseher bei Prime Video meist nur die App.')};
 $('#wmform').addEventListener('submit',async e=>{
   e.preventDefault();const k=$('#wmkey').value.trim();if(!k)return;wmStat('Prüfe …');
@@ -1019,7 +1019,7 @@ function upLink(a,t){const u=directUrl(a.dataset.p,{...lnk[uid(t)],...wm[uid(t)]
 async function upAll(links,t){links().forEach(a=>upLink(a,t));await titleIds([t]);links().forEach(a=>upLink(a,t));
   if(links().some(a=>wmNeeds(a.dataset.p,t))){await wmIds(t);links().forEach(a=>upLink(a,t))}}
 async function upLinks(box,t){box.querySelectorAll('a.pv[data-p]').forEach(a=>a.dataset.u=uid(t));await upAll(()=>[...box.querySelectorAll('a.pv[data-p]')].filter(a=>a.dataset.u===uid(t)),t);
-  const pr=box.querySelector('.prov');if(detailK===uid(t)&&(wm[uid(t)]?.wp||wm[uid(t)]?.wa)&&pr&&!box.querySelector('.wmc'))pr.insertAdjacentHTML('beforeend','<p class="hint wmc">Direktlinks teils von <a href="https://www.watchmode.com/" target="_blank" rel="noopener">Watchmode</a></p>')}
+  const pr=box.querySelector('.prov');if(detailK===uid(t)&&(wm[uid(t)]?.wp||wm[uid(t)]?.wa||wm[uid(t)]?.wd)&&pr&&!box.querySelector('.wmc'))pr.insertAdjacentHTML('beforeend','<p class="hint wmc">Direktlinks teils von <a href="https://www.watchmode.com/" target="_blank" rel="noopener">Watchmode</a></p>')}
 // Anbieter-Knöpfe sind immer normale Weblinks (Handy, Computer, andere Fernseher). Nur in der LG-App, wo es die
 // PalmServiceBridge gibt, wird zuerst die installierte TV-App gestartet; klappt das nicht, öffnet sich der Weblink.
 const LGAPPS=[
@@ -1065,6 +1065,9 @@ const LGF={
     f:[i=>({contentTarget:i}),i=>both(i),i=>({contentTarget:'https://www.primevideo.com/detail/'+i})]},
   apple:{app:'com.apple.appletv',name:'Apple TV',title:'Severance',url:'https://tv.apple.com/de/show/umc.cmc.1srk2goyh2q2zdxcx605w8vtx',id:/^(https:\/\/tv\.apple\.com\/.+)$/,
     f:[u=>({contentTarget:u}),u=>both(u),u=>({contentTarget:u.split('/').pop()})]},
+  // Reihenfolge nicht ändern: fp_lgf merkt sich die Nummer des Formats
+  disney:{app:'com.disney.disneyplus-prod',name:'Disney+',title:'Die Simpsons',url:'https://www.disneyplus.com/de-de/browse/entity-cac75c8f-a9e2-4d95-ac73-1cf1cc7b9568',id:/disneyplus\.com\/(?:de-de\/)?(browse\/entity-.+)$/,
+    f:[i=>({contentTarget:'https://www.disneyplus.com/de-de/'+i}),i=>both('https://www.disneyplus.com/'+i),i=>both(i.replace('browse/',''))]},
 };
 let lgf=load('fp_lgf',{});
 function lgParams(url){
