@@ -702,7 +702,7 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
 <script>
 {
-const VERSION='2026-12-28.4';
+const VERSION='2026-12-28.5';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -711,9 +711,9 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // Zwischenserver (server/worker.js): Adresse ohne Schrägstrich am Ende. Dann braucht niemand einen eigenen Schlüssel; ein eigener hat Vorrang.
 const PROXY='https://filmportal.steffen-kiefer.workers.dev';
 // Ohne eigenen Schlüssel geht es nur mit Einladungslink (?einladung=…). Der Code bleibt im Browser, geprüft wird er vom Zwischenserver.
+// Er bleibt auch in der Adresse, weil ein Symbol auf dem iPhone-Startbildschirm einen eigenen Speicher hat.
 let inv=load('fp_inv','');
-{const m=location.search.match(/[?&]einladung=([a-z0-9]{8,40})\b/i);if(m){inv=m[1].toLowerCase();save('fp_inv',inv);
-  const q=new URLSearchParams(location.search);q.delete('einladung');history.replaceState(null,'',location.pathname+(q+''?'?'+q:'')+location.hash)}}
+{const m=location.search.match(/[?&]einladung=([a-z0-9]{8,40})\b/i);if(m){inv=m[1].toLowerCase();save('fp_inv',inv)}}
 let SHARED=PROXY&&inv?'shared':'';
 const ownKey=()=>key===SHARED?'':key;
 let key=load('fp_key','')||SHARED, seen=load('fp_seen',[]), mine=load('fp_mine',[]), watch=load('fp_watch',[]), doing=load('fp_now',[]), allProv=[];
