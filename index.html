@@ -656,20 +656,20 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
       <div class="row"><button class="pri wizOpen">Einrichtungshilfe starten</button><a class="chip" href="anleitung.html">Anleitung zum Ausdrucken</a></div>
     </div>
     <div class="box">
-      <h2>TMDB-Zugang</h2>
-      <p>Hier steht dein persönlicher Schlüssel von TMDB. Ohne ihn zeigt die Seite keine Filme an. Noch keinen? Die Einrichtungshilfe zeigt dir Schritt für Schritt, wie du ihn bekommst.</p>
+      <h2>Eigener TMDB-Schlüssel (freiwillig)</h2>
+      <p>Das Filmportal funktioniert ohne eigenen Schlüssel. Hast du einen von <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">TMDB</a>, kannst du ihn hier eintragen. Zum Entfernen das Feld leeren und speichern.</p>
       <form id="kform" class="row">
         <input type="password" id="key" placeholder="Schlüssel hier einfügen" style="flex:1 1 280px" autocomplete="off">
         <button class="pri">Speichern</button>
       </form>
       <p class="hint" id="kstat">Der Schlüssel bleibt nur in diesem Browser gespeichert.</p>
-      <p class="hint"><button class="chip wizOpen" type="button">Einrichtungshilfe öffnen</button> <a href="anleitung.html">Anleitung mit Bildern</a></p>
+      <p class="hint"><button class="chip wizOpen" type="button">Einrichtungshilfe öffnen</button> <a href="anleitung.html">Anleitung</a></p>
     </div>
     <div class="box">
       <h2>Meine Streaming-Dienste</h2>
       <p>Hake an, was du abonniert hast. Diese Anbieter werden hervorgehoben und lassen sich bei Empfehlungen als Filter nutzen.</p>
       <input type="search" id="pfilter" placeholder="Anbieter filtern" aria-label="Anbieter filtern">
-      <div class="provpick" id="provpick"><p class="hint">Erst den TMDB-Zugang speichern.</p></div>
+      <div class="provpick" id="provpick"><p class="hint">Lade Dienste …</p></div>
     </div>
     <div class="box">
       <h2>Sichern und übertragen</h2>
@@ -698,14 +698,14 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
 <script>
 {
-const VERSION='2026-12-28.2';
+const VERSION='2026-12-28.3';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // Zwischenserver (server/worker.js): Adresse ohne Schrägstrich am Ende. Dann braucht niemand einen eigenen Schlüssel; ein eigener hat Vorrang.
-const PROXY='';
+const PROXY='https://filmportal.steffen-kiefer.workers.dev';
 const SHARED=PROXY?'shared':'',ownKey=()=>key===SHARED?'':key;
 let key=load('fp_key','')||SHARED, seen=load('fp_seen',[]), mine=load('fp_mine',[]), watch=load('fp_watch',[]), doing=load('fp_now',[]), allProv=[];
 const provCache=new Map();
@@ -1937,7 +1937,7 @@ dFilterUi();
 // Einstellungen
 $('#key').value=ownKey();
 $('#welcome').hidden=!!key;
-if(SHARED&&!ownKey())$('#kstat').textContent='Du brauchst hier nichts einzutragen, die Filmdaten kommen über den gemeinsamen Zugang.';
+if(SHARED&&!ownKey())$('#kstat').textContent='Du brauchst hier nichts einzutragen, die Filmdaten kommen auch so.';
 // Schlüssel aus eingefügtem Text heraussuchen: ganze Zeilen, Leerzeichen, Zeilenumbrüche oder das lange Lesezugriffstoken
 function extractKey(raw){
   const t=String(raw||'');
@@ -1952,7 +1952,7 @@ async function saveKey(v){
 }
 $('#kform').addEventListener('submit',async e=>{
   e.preventDefault();const st=$('#kstat');st.textContent='Prüfe …';
-  try{await saveKey($('#key').value);st.textContent='Schlüssel funktioniert. Gespeichert in diesem Browser. Jetzt unten deine Streaming-Dienste anhaken, dann oben auf „Entdecken“.'}catch(err){st.textContent=err.message}
+  try{await saveKey($('#key').value);st.textContent=!ownKey()?'Kein eigener Schlüssel gespeichert. Das Filmportal funktioniert trotzdem.':'Schlüssel funktioniert. Gespeichert in diesem Browser. Jetzt unten deine Streaming-Dienste anhaken, dann oben auf „Entdecken“.'}catch(err){st.textContent=err.message}
 });
 async function loadProv(){
   if(!key)return;

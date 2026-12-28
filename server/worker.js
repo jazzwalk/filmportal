@@ -13,7 +13,7 @@ export default {
     const url = new URL(req.url);
 
     // Zum Prüfen im Browser: Adresse des Servers öffnen
-    if (url.pathname === '/') return say(200, env.TMDB_KEY ? 'Alles bereit.' : 'TMDB_KEY fehlt noch.');
+    if (url.pathname === '/') return new Response(env.TMDB_KEY ? 'Alles bereit.' : 'TMDB_KEY fehlt noch.', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     if (!SITES.includes(origin)) return say(403, 'Nur für das Filmportal.');
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Allow-Headers': 'accept', 'Access-Control-Max-Age': '86400' } });
     if (req.method !== 'GET') return say(405, 'Nur lesen erlaubt.');
