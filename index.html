@@ -515,6 +515,10 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
 /* Schaue ich gerade: eine Zeile ganz oben, Tipp springt direkt zum Dienst */
 #topbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}#nowbar{flex:1 1 auto}.tnOpen{flex:none;font-weight:600;white-space:nowrap}#topbar .tnOpen .ls{display:none}
 @media(max-width:600px){#nowbar:not([hidden])~.tnOpen .lt{display:none}#nowbar:not([hidden])~.tnOpen .ls{display:inline}}
+.tnl{margin:16px 0 8px;font-weight:600}.tnm{display:flex;flex-wrap:wrap;gap:8px}.tnb.top{margin-top:14px}.tnb.top .pri{font-size:18px;padding:0 24px;min-height:54px}.tnb[hidden],#tnFil[hidden]{display:none}#tnRes .tnb+.dtop{margin-top:20px}
+.tng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tnc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font-size:16px;white-space:normal;min-width:0}.tnc .poster{margin-bottom:6px;width:100%}.tnc .poster img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.tnc b{overflow-wrap:anywhere}.tnc .cm{font-size:14px}
+html.tv .tnc{font-size:22px}html.tv .tnc .cm{font-size:18px}html.tv .tnb.top .pri{font-size:24px}.tnw{font-size:22px;font-weight:700;margin:14px 0 4px}
+@media(max-width:600px){.tng{gap:10px}.tnc{font-size:14px}.tnc .cm{font-size:12px}.tnm{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}.tnm .chip{flex:none}.tnb.top button{flex:1 1 auto}}
 .tnf{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}.tnf button{white-space:nowrap}@media(max-width:600px){.tnf .seg button{padding:0 12px;font-size:15px}}.tnb{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.tnb button{min-height:48px}html.tv .tnb button{min-height:60px}
 #nowbar{display:flex;align-items:center;gap:12px;min-width:0}#nowbar[hidden]{display:none}
 .nwl{flex:none;font:600 15px Outfit,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
@@ -694,11 +698,11 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 <button id="toTop" aria-label="Nach oben" title="Nach oben" hidden>↑</button>
 <div id="wiz" role="dialog" aria-modal="true" aria-labelledby="wizT" hidden><div id="wizIn"></div></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div id="sheetIn"></div></div>
-<footer><a href="anleitung.html">Anleitung zum Einrichten</a> · Daten und Bilder: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Streaming-Angaben: <a href="https://www.justwatch.com/de" target="_blank" rel="noopener">JustWatch</a>. Direktlinks: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> und <a href="https://www.watchmode.com/" target="_blank" rel="noopener">Watchmode</a>. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</footer>
+<footer><a href="anleitung.html">Anleitung zum Einrichten</a> · Daten und Bilder: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Streaming-Angaben: <a href="https://www.justwatch.com/de" target="_blank" rel="noopener">JustWatch</a>. Direktlinks: <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> und <a href="https://www.watchmode.com/" target="_blank" rel="noopener">Watchmode</a>, <a href="https://mediathekviewweb.de/" target="_blank" rel="noopener">MediathekViewWeb</a>. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</footer>
 
 <script>
 {
-const VERSION='2026-12-28.3';
+const VERSION='2026-12-28.4';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -706,7 +710,12 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 // Zwischenserver (server/worker.js): Adresse ohne Schrägstrich am Ende. Dann braucht niemand einen eigenen Schlüssel; ein eigener hat Vorrang.
 const PROXY='https://filmportal.steffen-kiefer.workers.dev';
-const SHARED=PROXY?'shared':'',ownKey=()=>key===SHARED?'':key;
+// Ohne eigenen Schlüssel geht es nur mit Einladungslink (?einladung=…). Der Code bleibt im Browser, geprüft wird er vom Zwischenserver.
+let inv=load('fp_inv','');
+{const m=location.search.match(/[?&]einladung=([a-z0-9]{8,40})\b/i);if(m){inv=m[1].toLowerCase();save('fp_inv',inv);
+  const q=new URLSearchParams(location.search);q.delete('einladung');history.replaceState(null,'',location.pathname+(q+''?'?'+q:'')+location.hash)}}
+let SHARED=PROXY&&inv?'shared':'';
+const ownKey=()=>key===SHARED?'':key;
 let key=load('fp_key','')||SHARED, seen=load('fp_seen',[]), mine=load('fp_mine',[]), watch=load('fp_watch',[]), doing=load('fp_now',[]), allProv=[];
 const provCache=new Map();
 const uid=t=>t.type+':'+t.id;
@@ -759,8 +768,10 @@ async function tmdbNet(path,params={},signal){
   const p={language:'de-DE',...params};
   const bearer=key.length>40;
   if(!bearer&&!sh)p.api_key=key;
+  if(sh)p.einladung=inv;
   for(const k in p)u.searchParams.set(k,p[k]);
   const r=await fetch(u,{headers:bearer?{Authorization:'Bearer '+key,accept:'application/json'}:{accept:'application/json'},signal});
+  if(sh&&r.status===403)throw new Error('Dein Einladungslink gilt nicht mehr. Bitte lass dir einen neuen schicken oder trag in den Einstellungen einen eigenen TMDB-Schlüssel ein.');
   if(sh&&!r.ok&&r.status!==404)throw new Error('Die Filmdaten sind gerade nicht erreichbar. Bitte versuche es später noch einmal.');
   if(r.status===401)throw new Error('TMDB lehnt den Schlüssel ab. Bitte in den Einstellungen prüfen.');
   if(!r.ok)throw new Error('TMDB antwortet mit Fehler '+r.status+'.');
@@ -923,7 +934,7 @@ $('#sform').addEventListener('submit',()=>{hideSug();qIn.blur()});
 // Details
 document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openDetail(shown.get(c.dataset.k))});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('.close'))closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tnBack()||closeSheet()});
 function closeSheet(){
   if(!$('#sheet').classList.contains('on'))return;
   $('#sheet').classList.remove('on');
@@ -934,6 +945,7 @@ let sheetFrom=null;
 // Zurück-Taste, auch von der Android-TV-App aufgerufen: schließt, was offen ist, sonst zurück auf Entdecken. false = nichts mehr zu tun
 function tvBack(){
   if(!$('#wiz').hidden){wizClose();return true}
+  if(tnBack())return true;
   if($('#sheet').classList.contains('on')){closeSheet();return true}
   if(lastView&&lastView!=='entdecken'){location.hash='entdecken';return true}
   return false;
@@ -976,7 +988,7 @@ if(TV){
   });
   addEventListener('keydown',e=>{
     if(e.keyCode===461||e.keyCode===10009||e.key==='GoBack'||e.key==='BrowserBack'){
-      if($('#sheet').classList.contains('on')){e.preventDefault();closeSheet()}
+      if($('#sheet').classList.contains('on')){e.preventDefault();tnBack()||closeSheet()}
       return;
     }
     const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
@@ -1052,6 +1064,8 @@ let curTitle='';
 // Direkt zum Titel: TMDB kennt die Adressen bei den Anbietern nicht, Wikidata aber viele Titel-IDs (offen, ohne Schlüssel).
 // Fehlt eine ID, bleibt der Suchlink stehen.
 const WD={nf:'P1874',de:'P13902',dm:'P7595',ds:'P7596',am:'P9586',as:'P9751',hb:'P8298',cr:'P11330',mu:'P7299',pv:'P14440',pa:'P8055'};
+// ARD, ZDF und ARTE (nicht die Bezahl-Ableger wie „ARD Plus“ oder „ZDF Select“)
+const mvKey=n=>/amazon|plus|select|channel/i.test(n)?'':/\bard\b/i.test(n)?'xa':/\bzdf/i.test(n)?'xz':/\barte\b/i.test(n)?'xr':'';
 const DIRECT=[
   [/netflix/i,m=>(m.nf||m.wn)&&'https://www.netflix.com/title/'+(m.nf||m.wn)],
   [/amazon|prime video/i,m=>{const g=[m.wp,m.pv,m.pa].find(x=>/^amzn1\.dv\.gti\./.test(x||''))||(/^0[A-Z0-9]{25}$/.test(m.pv||'')&&m.pv);return g&&'https://www.primevideo.com/detail/'+g}],
@@ -1060,6 +1074,7 @@ const DIRECT=[
   [/hbo|^max$/i,m=>/^(show|movie)\/[\w-]+$/.test(m.hb||'')&&'https://play.hbomax.com/'+m.hb],
   [/crunchyroll/i,m=>m.cr&&'https://www.crunchyroll.com/de/series/'+m.cr],
   [/mubi/i,m=>m.mu&&'https://mubi.com/films/'+m.mu],
+  [{test:n=>mvKey(n)==='xa'},m=>m.xa],[{test:n=>mvKey(n)==='xz'},m=>m.xz],[{test:n=>mvKey(n)==='xr'},m=>m.xr],
 ];
 const directUrl=(name,m)=>{const d=DIRECT.find(([r])=>r.test(name));return d&&m&&d[1](m)||''};
 let lnk=load('fp_lnk',{});const lnkReq=new Map();
@@ -1132,9 +1147,48 @@ $('#wmform').addEventListener('submit',async e=>{
 });
 $('#wmOff').addEventListener('click',()=>{wmKey='';wm={};save('fp_wmk','');save('fp_wm',wm);$('#wmkey').value='';wmStat()});
 setTimeout(()=>wmStat(),0);
+// Mediatheken: MediathekViewWeb (offen, ohne Schlüssel) kennt die Adressen, aber keine Titel-Nummern. Darum zählen nur
+// gleicher Name und bei Filmen gleiche Länge; im Zweifel bleibt der Suchlink. Serien führen zur Serienseite. 1 Tag gemerkt.
+let mv=Object.fromEntries(Object.entries(load('fp_mv',{})).filter(([,v])=>v.t>Date.now()-864e5));const mvReq=new Map();
+const mvNorm=x=>String(x||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[^a-z0-9]/g,'');
+const MV_ALT=/\((?:[^)]*(?:audiodeskription|gebärdensprache|originalversion|untertitel|hörfassung|klare sprache)[^)]*)\)/i;
+function mvPick(t,min,list){
+  const want=mvNorm(t.title),o={};if(want.length<2)return o;
+  const host=u=>/^https:\/\/www\.ardmediathek\.de\/video\//.test(u)?'xa':/^https:\/\/www\.zdf\.de\//.test(u)?'xz':/^https:\/\/www\.arte\.tv\/de\/videos\//.test(u)?'xr':'';
+  for(const x of list){
+    const u=x.url_website||'',k=host(u);if(!k||o[k]||MV_ALT.test(x.title))continue;
+    if(t.type==='movie'){
+      const ti=x.title.replace(/\s*\((?:19|20)\d\d\)\s*$/,'');
+      // Fernsehen läuft bis zu 4 % schneller als Kino, dazu etwas Spielraum bei Vor- und Abspann
+      if(!min||(mvNorm(ti)!==want&&mvNorm(x.topic+ti)!==want)||Math.abs(x.duration/60-min)>Math.max(4,min*.08))continue;
+      o[k]=u;
+    }else if(mvNorm(x.topic)===want){
+      if(k==='xz'){const m=u.match(/^https:\/\/www\.zdf\.de\/video\/((?:serien|dokus|shows|magazine|reportagen)\/[\w-]+)\//);if(m)o.xz='https://www.zdf.de/'+m[1]}
+      else if(k==='xa')o.xa=u;
+    }
+  }
+  return o;
+}
+async function mvIds(t){
+  const u=uid(t);if(mv[u])return;if(mvReq.has(u))return mvReq.get(u);
+  const pr=(async()=>{const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);try{
+    const d=await details(t),title=t.title||d.title||d.name||'',min=d.runtime||0;
+    const q={queries:[{fields:['title','topic'],query:title.replace(/[^\p{L}\p{N}]+/gu,' ').trim()}],sortBy:'timestamp',sortOrder:'desc',future:false,offset:0,size:60};
+    if(t.type==='movie'&&min)q.duration_min=Math.round(min*60*.88);
+    const r=await fetch('https://mediathekviewweb.de/api/query',{method:'POST',body:JSON.stringify(q),signal:c.signal});if(!r.ok)return;
+    const o=mvPick({type:t.type,title},min,(await r.json()).result?.results||[]);
+    // ARD: gelöschte Beiträge aussortieren, bei Serien von der Folge zur Serienseite
+    if(o.xa){const a=await fetch('https://api.ardmediathek.de/page-gateway/pages/ard/item/'+o.xa.split('/').pop(),{signal:c.signal}),sh=a.ok&&(await a.json()).widgets?.[0]?.show;
+      if(!a.ok)o.xa='';else if(t.type==='tv')o.xa=sh&&/^[\w-]+$/.test(sh.id)&&mvNorm(sh.title)===mvNorm(title)?'https://www.ardmediathek.de/sendung/'+(mvNorm(title)||'serie')+'/'+sh.id:''}
+    mv[u]={...o,t:Date.now()};const e=Object.entries(mv);if(e.length>300)mv=Object.fromEntries(e.sort((a,b)=>b[1].t-a[1].t).slice(0,200));save('fp_mv',mv);
+  }catch(e){}finally{clearTimeout(to);mvReq.delete(u)}})();
+  mvReq.set(u,pr);return pr;
+}
 // Suchlinks durch Direktlinks ersetzen, sobald die IDs da sind: erst Wikidata, dann falls nötig Watchmode
-function upLink(a,t){const u=directUrl(a.dataset.p,{...lnk[uid(t)],...wm[uid(t)]});if(u){a.href=u;a.dataset.direct='1';a.title=`„${a.dataset.title||t.title}“ bei ${a.dataset.p} öffnen`}}
-async function upAll(links,t){links().forEach(a=>upLink(a,t));await titleIds([t]);links().forEach(a=>upLink(a,t));
+function upLink(a,t){const u=directUrl(a.dataset.p,{...lnk[uid(t)],...wm[uid(t)],...mv[uid(t)]});if(u){a.href=u;a.dataset.direct='1';a.title=`„${a.dataset.title||t.title}“ bei ${a.dataset.p} öffnen`}}
+async function upAll(links,t){links().forEach(a=>upLink(a,t));
+  if(links().some(a=>mvKey(a.dataset.p)&&!a.dataset.direct)){const m=mvIds(t).then(()=>links().forEach(a=>upLink(a,t)));if(links().every(a=>mvKey(a.dataset.p)))return m}
+  await titleIds([t]);links().forEach(a=>upLink(a,t));
   if(links().some(a=>wmNeeds(a.dataset.p,t))){await wmIds(t);links().forEach(a=>upLink(a,t))}}
 async function upLinks(box,t){box.querySelectorAll('a.pv[data-p]').forEach(a=>a.dataset.u=uid(t));await upAll(()=>[...box.querySelectorAll('a.pv[data-p]')].filter(a=>a.dataset.u===uid(t)),t);
   const pr=box.querySelector('.prov');if(detailK===uid(t)&&(wm[uid(t)]?.wp||wm[uid(t)]?.wa||wm[uid(t)]?.wd||wm[uid(t)]?.wn)&&pr&&!box.querySelector('.wmc'))pr.insertAdjacentHTML('beforeend','<p class="hint wmc">Direktlinks teils von <a href="https://www.watchmode.com/" target="_blank" rel="noopener">Watchmode</a></p>')}
@@ -1145,6 +1199,25 @@ const LGAPPS=[
   [/apple tv/i,['com.apple.appletv','com.apple.appletv.web']],[/youtube/i,['youtube.leanback.v4']],[/hbo|^max$/i,['com.wbd.stream']],
   [/joyn/i,['joyn']],[/\bard\b/i,['ard.mediathek']],[/\barte\b/i,['com.arte.tv','com.3827031.168353']],[/\bwow\b/i,['de.sky.skyonline']],[/dazn/i,['dazn']],
 ];
+const TVAPP=/FilmportalTV\/(1\.[1-9]|[2-9])/.test(navigator.userAgent);
+// Philips mit Titan OS: der offizielle Titan-Baustein kann andere TV-Apps starten. Ob er das auch aus dem Browser darf, ist ungeprüft,
+// darum bei Misserfolg nur ein Hinweis. netflix, primevideo und youtube stehen in der Titan-Doku, die übrigen Kürzel sind geraten.
+const TITAN=/NETTV|TitanOS/i.test(navigator.userAgent);
+const TITANAPPS=[[/netflix/i,['netflix']],[/amazon|prime video/i,['primevideo']],[/youtube/i,['youtube']],[/disney/i,['disneyplus','disney']],[/apple tv/i,['appletv']],
+  [/ard ?plus/i,['ardplus']],[/\bard\b/i,['ardmediathek','ard']],[/\bzdf/i,['zdfmediathek','zdf']],[/\barte\b/i,['arte']],[/joyn/i,['joyn']],[/rtl/i,['rtlplus','rtl']],[/magenta/i,['magentatv']],[/\bhbo|^max$/i,['hbomax','max']]];
+let titanP=null;
+const titanSdk=()=>titanP||(titanP=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://sdk.titanos.tv/sdk/sdk.js';x.onload=()=>window.TitanSDK?.apps?ok(window.TitanSDK):no(new Error('ohne App-Start'));x.onerror=()=>no(new Error('nicht geladen'));document.head.append(x)}));
+if(TITAN)titanSdk().catch(()=>{});
+async function titanOpen(name){
+  const codes=TITANAPPS.find(([r])=>r.test(name))?.[1]||[],open0=window.open;let blocked=false;
+  const wait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('Zeit um')),ms))]);
+  try{const sdk=await wait(titanSdk(),6000);
+    // erkennt der Baustein keinen Titan-Fernseher, würde er nur ein leeres Browserfenster öffnen: das unterbinden
+    window.open=()=>{blocked=true;return null};
+    for(const c of codes){try{const ok=await wait(sdk.apps.launch(c),5000);if(!blocked&&ok!==false)return true}catch(e){}if(blocked)break}
+  }catch(e){}finally{window.open=open0}
+  return false;
+}
 const lgCalls=new Set();
 const lgLaunch=(id,params)=>new Promise(res=>{
   let b,done=false;const end=ok=>{if(done)return;done=true;lgCalls.delete(b);res(ok)};
@@ -1162,7 +1235,11 @@ document.addEventListener('click',async e=>{
   const a=e.target.closest('a.pv,a.trl,a.nwb[data-p]');if(!a)return;
   const title=a.dataset.title||curTitle;
   const name=a.dataset.p||'',lg=typeof PalmServiceBridge!=='undefined';
-  if(!lg){if(/disney/i.test(name)&&!a.dataset.direct){try{navigator.clipboard.writeText(title).then(()=>toast(`„${title}“ ist kopiert. Bei Disney+ in die Suche einfügen.`),()=>{})}catch(x){}}return}
+  if(TITAN&&!lg&&!TVAPP){e.preventDefault();if(a._busy)return;a._busy=true;const nm=name||'YouTube';toast(`${nm} wird geöffnet …`);
+    const ok=await titanOpen(nm);a._busy=false;toast(ok?`Suche in ${nm} nach „${title}“.`:`${nm} lässt sich von hier nicht starten. Öffne die App über das Menü des Fernsehers und suche nach „${title}“.`);return}
+  if(!lg&&!TVAPP){if(/disney/i.test(name)&&!a.dataset.direct){try{navigator.clipboard.writeText(title).then(()=>toast(`„${title}“ ist kopiert. Bei Disney+ in die Suche einfügen.`),()=>{})}catch(x){}}return}
+  // Android-TV-App: Name und Adresse an die App geben, die startet die passende TV-App (nie eine Webseite)
+  if(TVAPP&&a.classList.contains('trl'))return;
   e.preventDefault();
   if(a.classList.contains('trl')){const v=(a.href.match(/[?&]v=([^&]+)/)||[])[1];
     lgOpen(v?['youtube.leanback.v4']:[],v?{contentTarget:'https://www.youtube.com/tv?v='+v}:null,a.href);return}
@@ -1172,6 +1249,7 @@ document.addEventListener('click',async e=>{
   if(!a.dataset.direct&&wt&&DIRECT.some(([r])=>r.test(name))){
     if(a._busy)return;a._busy=true;const tm=setTimeout(()=>toast(`„${title}“ wird gesucht …`),250);
     await Promise.race([upAll(()=>[a],wt).catch(()=>{}),new Promise(r=>setTimeout(r,10000))]);clearTimeout(tm);a._busy=false}
+  if(TVAPP){location.href='filmportal-app://open?p='+encodeURIComponent(name)+'&d='+(a.dataset.direct?1:0)+'&t='+encodeURIComponent(title)+'&u='+encodeURIComponent(a.href);return}
   const params=a.dataset.direct?lgParams(a.href):null,dir=!!params;
   const why=dir||!m?'':!a.dataset.direct?' (Titelnummer nicht gefunden)':Object.values(LGF).some(c=>c.app===m[1][0]&&c.id.test(a.href))?' (Direktsprung: siehe Einstellungen)':'';
   toast(!m?`${name} wird im Browser geöffnet.`:dir?`„${title}“ wird bei ${name} geöffnet.`:`${name} wird geöffnet. Suche dort nach „${title}“.${why}`);
@@ -1575,55 +1653,131 @@ $('#doingList').addEventListener('click',e=>{
   save('fp_seen',seen);saveDoing();recDirty=true;renderDoing();renderSeen();syncMarks(t);updListCounts();
   toast('✓ Fertig! Steht jetzt unter „Gesehen“.',undo);
 });
-// Was schauen wir heute? Zufälliger Titel von der Merkliste, der bei den eigenen Diensten im Abo oder kostenlos läuft
-let tnF={type:'',len:0,...load('fp_tn',{})},tnQ=[],tnReq=0,tnHits=0,tnLast='',tnT=null;
+// Was schauen wir heute? Drei Vorschläge von der Merkliste und passende neue Titel, alles bei den eigenen Diensten im Abo oder kostenlos.
+// tnQ = Warteschlange, tnCur = gezeigte Vorschläge, tnView = list | pick | duo
+let tnF={type:'',len:0,mood:'',src:'mix',...load('fp_tn',{})},tnQ=[],tnReq=0,tnOld=new Set(),tnCur=[],tnT=null,tnView='list',tnErr=null,tnDuo=null;
 const TN_LEN=[[0,'Egal wie lang'],[60,'bis 1 Std.'],[120,'bis 2 Std.']];
+const TN_MOOD=[['','Egal'],['fun','😂 Lustig'],['thr','🔍 Spannend'],['act','💥 Action'],['rom','💕 Romantisch'],['fan','🚀 Fantasy & Sci-Fi'],['kid','🧸 Für Kinder']];
+// Genres bei TMDB. Serien haben kein Genre für Romantik, dort hilft beim Suchen ein Stichwort.
+const TN_G={fun:{movie:[35],tv:[35]},thr:{movie:[53,80,9648],tv:[80,9648]},act:{movie:[28,12],tv:[10759]},rom:{movie:[10749],tv:[]},fan:{movie:[14,878],tv:[10765]},kid:{movie:[10751],tv:[10762,10751]}};
+const TN_ROM_KW='9840';
 const tnMin=(t,d)=>t.type==='movie'?d.runtime||0:(d.episode_run_time||[]).find(x=>x>0)||d.last_episode_to_air?.runtime||d.next_episode_to_air?.runtime||0;
-const tnFill=()=>{tnQ=watch.filter(t=>!tnF.type||t.type===tnF.type);for(let i=tnQ.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tnQ[i],tnQ[j]]=[tnQ[j],tnQ[i]]}
-  // nach einer vollen Runde nicht gleich derselbe Titel noch einmal
-  if(tnQ.length>1&&uid(tnQ[0])===tnLast)tnQ.push(tnQ.shift());tnHits=0};
+const tnMix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const tnZip=(a,b)=>{const r=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])r.push(a[i]);if(b[i])r.push(b[i])}return r};
+const tnOn=my=>my===tnReq&&detailK==='heute'&&!!$('#tnRes')&&$('#sheet').classList.contains('on');
+// Neue Titel: Empfehlungen zu drei gemochten Titeln und Beliebtes bei den eigenen Diensten
+async function tnNew(){
+  const types=tnF.type?[tnF.type]:['movie','tv'],get=(u,p)=>tmdb(u,p).catch(e=>{tnErr=e;return {results:[]}});
+  const disc=async ty=>{const p={sort_by:'popularity.desc','vote_count.gte':'150','vote_average.gte':'6.3',watch_region:'DE',with_watch_providers:mine.join('|'),with_watch_monetization_types:'flatrate|free|ads'};
+    if(tnF.mood){const g=TN_G[tnF.mood][ty];if(g.length)p.with_genres=g.join('|');else{p.with_keywords=TN_ROM_KW;p['vote_count.gte']='30'}}
+    if(tnF.mood==='kid'&&ty==='movie'){p.certification_country='DE';p['certification.lte']='6'}
+    if(tnF.len&&ty==='movie'){p['with_runtime.lte']=tnF.len;p['with_runtime.gte']=20}
+    p.page=1+Math.floor(Math.random()*4);let d=await get('/discover/'+ty,p);
+    if(!d.results?.length&&p.page>1){p.page=1;d=await get('/discover/'+ty,p)}
+    return (d.results||[]).map(x=>({...norm(x,ty)}))};
+  const base=tnMix(seen.filter(x=>x.liked!==false&&types.includes(x.type))).slice(0,3);
+  const [rec,...dis]=await Promise.all([Promise.all(base.map(b=>get(`/${b.type}/${b.id}/recommendations`).then(d=>(d.results||[]).filter(x=>(x.vote_average||0)>=6).map(x=>norm(x,b.type))))),...types.map(disc)]);
+  const got=new Set(),fresh=t=>{const k=uid(t);if(got.has(k)||isSeen(t)||isDoing(t)||isWatch(t))return false;got.add(k);return true};
+  return tnZip(tnMix(rec.flat().filter(fresh)),tnMix(dis.flat().filter(fresh)));
+}
+async function tnFill(){
+  const w=tnF.src==='new'?[]:tnMix(watch.filter(t=>!tnF.type||t.type===tnF.type)),n=tnF.src==='list'?[]:await tnNew(),l=tnZip(w,n);
+  // schon Gezeigtes nach hinten, damit nicht gleich dasselbe wiederkommt
+  return [...l.filter(t=>!tnOld.has(uid(t))),...l.filter(t=>tnOld.has(uid(t)))];
+}
+const tnFits=(t,d)=>{
+  const f=flat(d['watch/providers']?.results?.DE||{}).filter((p,i,a)=>mine.includes(p.provider_id)&&a.findIndex(x=>x.provider_id===p.provider_id)===i),m=tnMin(t,d);
+  if(!f.length||(tnF.len&&!(m&&m<=tnF.len)))return null;
+  if(tnF.mood){const g=TN_G[tnF.mood][t.type];if(g.length?!(d.genres||[]).some(x=>g.includes(x.id)):isWatch(t))return null}
+  return {t,d,f,neu:!isWatch(t)};
+};
+// n passende Titel holen, in kleinen Gruppen prüfen, höchstens einmal nachfüllen. null = inzwischen überholt
+async function tnPull(n,my){
+  const hits=[];let filled=false;tnErr=null;
+  while(hits.length<n){
+    if(!tnQ.length){if(filled)break;filled=true;const q=await tnFill();if(!tnOn(my))return null;tnQ=q.filter(t=>!hits.some(h=>uid(h.t)===uid(t)));if(!tnQ.length)break}
+    const part=tnQ.splice(0,6),res=await Promise.all(part.map(t=>details(t).then(d=>tnFits(t,d)).catch(e=>{tnErr=e;return null})));
+    if(!tnOn(my))return null;
+    for(let i=0;i<res.length;i++){if(!res[i])continue;if(hits.length<n)hits.push(res[i]);else{tnQ=[...part.slice(i),...tnQ];break}}
+  }
+  // alles gezeigt: die nächste Runde beginnt wieder von vorn
+  if(filled&&hits.some(h=>tnOld.has(uid(h.t))))tnOld.clear();
+  hits.forEach(h=>{tnOld.add(uid(h.t));shown.set(uid(h.t),h.t)});
+  return hits;
+}
 function tnOpen(){
   const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;
   $('#sheet').classList.add('on');si.scrollTop=0;detailK='heute';detailT=null;
-  const seg=(k,l,a)=>`<div class="seg" role="group" aria-label="${l}">${a.map(([v,n])=>`<button type="button" data-tn="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
-  si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><h2>🎲 Was schauen wir heute?</h2><div class="tnf">${seg('type','Art',[['','Alles'],['movie','Film'],['tv','Serie']])}${seg('len','Länge',TN_LEN)}</div><div id="tnRes" aria-live="polite"></div>`;
-  tnFill();tnNext('a.pv');
+  const bt=(k,a)=>a.map(([v,n])=>`<button type="button" data-tn="${k}" data-v="${v}">${n}</button>`).join(''),seg=(k,l,a)=>`<div class="seg" role="group" aria-label="${l}">${bt(k,a)}</div>`;
+  si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><h2>🎲 Was schauen wir heute?</h2><div class="tnb top"><button type="button" class="pri" data-tn="next">🔄 Andere Titel</button><button type="button" data-tn="duo">👥 Zu zweit entscheiden</button></div>
+    <div id="tnFil"><p class="tnl">Worauf habt ihr Lust?</p><div class="tnm" role="group" aria-label="Stimmung">${bt('mood',TN_MOOD).replace(/type="button"/g,'type="button" class="chip"')}</div>
+    <div class="tnf">${seg('type','Art',[['','Alles'],['movie','Film'],['tv','Serie']])}${seg('len','Länge',TN_LEN)}${seg('src','Woher',[['mix','Gemischt'],['list','Merkliste'],['new','Neues']])}</div></div><div id="tnRes" aria-live="polite"></div>`;
+  tnQ=[];tnOld.clear();tnDuo=null;tnList('.tnc');
 }
-async function tnNext(foc){
-  const my=++tnReq,el=$('#tnRes'),ok=()=>my===tnReq&&detailK==='heute'&&el.isConnected&&$('#sheet').classList.contains('on');
-  $('#sheetIn').querySelectorAll('[data-tn=type],[data-tn=len]').forEach(b=>{const on=String(tnF[b.dataset.tn])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  const box=o=>{emptyBox(el,o);if(TV&&foc)(el.querySelector('a,button')||$('#sheetIn .close')).focus()};
-  if(!key)return box({i:'🔑',t:'Erst einrichten',x:'Dafür braucht das Filmportal deinen TMDB-Schlüssel.',a:'<a class="chip" href="#einstellungen">Zu den Einstellungen</a>'});
-  if(!watch.length)return box({i:'🔖',t:'Deine Merkliste ist leer',x:'Merk dir mit ＋ ein paar Titel. Dann schlage ich dir hier einen davon vor.',a:'<a class="chip" href="#entdecken">Titel entdecken</a>'});
-  if(!mine.length)return box({i:'📺',t:'Welche Dienste hast du?',x:'Wähle zuerst deine Streaming-Dienste aus. Dann kommen nur Titel, die du gleich schauen kannst.',a:'<a class="chip" href="#einstellungen">Dienste auswählen</a>'});
-  el.innerHTML='<p class="hint">Ich suche etwas aus …</p>';
-  let hit=null,err=null,round=0;
-  while(!hit&&round<2){
-    if(!tnQ.length){if(!tnHits)break;round++;tnFill()}
-    // in kleinen Gruppen prüfen, meist reicht die erste
-    const part=tnQ.splice(0,6),res=await Promise.all(part.map(t=>details(t).then(d=>{
-      const f=flat(d['watch/providers']?.results?.DE||{}).filter((p,i,a)=>mine.includes(p.provider_id)&&a.findIndex(x=>x.provider_id===p.provider_id)===i),m=tnMin(t,d);
-      return f.length&&(!tnF.len||(m&&m<=tnF.len))?{t,d,f}:null}).catch(e=>{err=e;return null})));
-    if(!ok())return;
-    const i=res.findIndex(Boolean);if(i>=0){hit=res[i];tnQ=[...part.slice(i+1),...tnQ]}
+function tnHead(){
+  $('#tnFil').hidden=tnView!=='list';$('#sheetIn .tnb.top').hidden=tnView!=='list';
+  $('#tnFil').querySelectorAll('[data-tn]').forEach(b=>{const on=String(tnF[b.dataset.tn])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+}
+// Hinweis statt Vorschlag. true = es gibt nichts zu suchen
+function tnStop(){
+  const el=$('#tnRes');
+  if(!key){emptyBox(el,{i:'🔑',t:'Erst einrichten',x:'Dafür braucht das Filmportal deinen TMDB-Schlüssel.',a:'<a class="chip" href="#einstellungen">Zu den Einstellungen</a>'});return true}
+  if(!mine.length){emptyBox(el,{i:'📺',t:'Welche Dienste hast du?',x:'Wähle zuerst deine Streaming-Dienste aus. Dann kommen nur Titel, die du gleich schauen kannst.',a:'<a class="chip" href="#einstellungen">Dienste auswählen</a>'});return true}
+  if(tnF.src==='list'&&!watch.length){emptyBox(el,{i:'🔖',t:'Deine Merkliste ist leer',x:'Merk dir mit ＋ ein paar Titel, oder lass dir oben unter „Neues“ etwas vorschlagen.'});return true}
+}
+const tnNone=el=>{if(tnErr)errBox(el,tnErr.message);else emptyBox(el,{i:'🤷',t:'Gerade nichts Passendes',x:'Mit dieser Auswahl läuft nichts bei deinen Diensten. Nimm eine andere Stimmung oder Länge.'})};
+const tnImg=t=>`<div class="poster">${t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="">`:esc(t.title)}</div>`;
+const tnMeta=({t,d})=>[tlabel(t),t.year,runLabel(t,d),t.vote?'★ '+t.vote.toFixed(1):''].filter(Boolean).map(esc).join(' · ');
+const tnFoc=s=>{if(TV&&s)($('#sheetIn').querySelector(s)||$('#sheetIn .close')).focus()};
+async function tnList(foc,keep){
+  const my=++tnReq,el=$('#tnRes');tnView='list';tnHead();
+  if(tnStop())return tnFoc(foc);
+  if(!keep){
+    const old=tnCur.map(h=>uid(h.t)).sort().join();el.innerHTML='<p class="hint">Ich suche etwas aus …</p>';
+    const h=await tnPull(3,my);if(!h)return;
+    if(foc==='[data-tn=next]'&&h.length&&h.map(x=>uid(x.t)).sort().join()===old)toast('Mehr passende Titel gibt es gerade nicht.');
+    tnCur=h;
   }
-  if(!hit){if(err)errBox(el,err.message);else box({i:'🤷',t:'Gerade nichts Passendes',x:'Von deiner Merkliste läuft mit dieser Auswahl nichts bei deinen Diensten.',a:'<a class="chip" href="#merkliste">Zur Merkliste</a><a class="chip" href="#entdecken">Titel entdecken</a>'});return}
-  const {t,d,f}=hit;if(foc==='[data-tn=next]'&&uid(t)===tnLast)toast('Das ist gerade der einzige passende Titel.');tnHits++;tnLast=uid(t);tnT=t;shown.set(uid(t),t);curTitle=d.title||d.name||t.title;
-  const m=runLabel(t,d),o=d.overview||'';
-  el.innerHTML=`<div class="dtop"><div class="poster">${t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="">`:esc(t.title)}</div><div><h2>${esc(t.title)}</h2><p class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${m?' · '+esc(m):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}</p><p class="cm">${esc((d.genres||[]).map(x=>x.name).join(', '))}</p></div></div>
-    <p>${esc(o.length>260?o.slice(0,260).replace(/\s+\S*$/,'')+' …':o)}</p><div class="prov">${pvHtml(f,'Gleich anschauen')}</div>
-    <div class="tnb"><button type="button" class="pri" data-tn="next">🎲 Anderer Vorschlag</button><button type="button" data-tn="det">Details</button></div>`;
-  upLinks(el,{...t,title:curTitle});
-  if(TV&&foc)el.querySelector(foc)?.focus();
+  if(!tnCur.length){tnNone(el);return tnFoc(foc)}
+  el.innerHTML=`<div class="tng">${tnCur.map((h,i)=>`<button type="button" class="tnc" data-tn="pick" data-v="${i}">${tnImg(h.t)}<b>${esc(h.t.title)}</b><span class="cm">${tnMeta(h)}</span><span class="cm">${h.neu?'✨ Neu':'🔖 Merkliste'} · ${esc(h.f[0].provider_name)}</span></button>`).join('')}</div>`;
+  tnFoc(foc);
 }
+function tnBody(h){const o=h.d.overview||'';return `<div class="dtop">${tnImg(h.t)}<div><h2>${esc(h.t.title)}</h2><p class="cm">${tnMeta(h)}</p><p class="cm">${esc((h.d.genres||[]).map(x=>x.name).join(', '))}</p></div></div><p>${esc(o.length>260?o.slice(0,260).replace(/\s+\S*$/,'')+' …':o)}</p>`}
+function tnPick(h,win){
+  tnReq++;tnView='pick';tnHead();tnT=h.t;curTitle=h.d.title||h.d.name||h.t.title;const el=$('#tnRes');
+  el.innerHTML=`${win?'<p class="tnw">🎉 Das wollt ihr beide sehen!</p>':''}<div class="tnb"><button type="button" class="pri" data-tn="${win?'again':'back'}">${win?'🔄 Weiter abstimmen':'← Andere Titel'}</button><button type="button" data-tn="det">Details</button>${win?'<button type="button" data-tn="back">Zur Auswahl</button>':''}</div>${tnBody(h)}<div class="prov">${pvHtml(h.f,'Gleich anschauen')}</div>`;
+  $('#sheetIn').scrollTop=0;upLinks(el,{...h.t,title:curTitle});tnFoc('a.pv');
+}
+// Zu zweit: beide sagen am selben Gerät Ja oder Nein. Wer anfängt, wechselt sich ab.
+async function tnVote(next){
+  const my=++tnReq,el=$('#tnRes');tnView='duo';tnHead();
+  if(tnStop())return tnFoc('.close');
+  if(next){
+    el.innerHTML='<p class="hint">Ich suche etwas aus …</p>';
+    const h=await tnPull(1,my);if(!h)return;
+    if(!h.length){tnView='list';tnHead();tnNone(el);return tnFoc('[data-tn=next]')}
+    tnDuo={h:h[0],n:(tnDuo?.n||0)+1,yes:false};
+    if(tnQ.length)tnQ.slice(0,2).forEach(t=>details(t).catch(()=>{}));
+  }
+  const who=(tnDuo.n+(tnDuo.yes?1:0))%2?1:2;
+  el.innerHTML=`<p class="tnw">Person ${who}: Willst du das sehen?</p>${tnDuo.yes?`<p class="cm">Person ${3-who} hat Ja gesagt.</p>`:''}<div class="tnb"><button type="button" class="pri" data-tn="yes">👍 Ja</button><button type="button" data-tn="no">👎 Nein</button><button type="button" data-tn="back">Beenden</button></div>${tnBody(tnDuo.h)}`;
+  $('#sheetIn').scrollTop=0;tnFoc('[data-tn=yes]');
+}
+// Zurück-Taste: erst zur Auswahl, dann schließen
+const tnBack=()=>detailK==='heute'&&tnView!=='list'&&$('#sheet').classList.contains('on')&&!!$('#tnRes')&&(tnList('.tnc',tnCur.length>0),true);
 document.addEventListener('click',e=>{
   if(e.target.closest('.tnOpen'))return tnOpen();
   const b=e.target.closest('[data-tn]');
   if(!b){if(detailK==='heute'&&e.target.closest('#tnRes a[href^="#"]'))closeSheet();return}
-  const k=b.dataset.tn;
+  const k=b.dataset.tn,v=b.dataset.v;
   if(k==='det')return openDetail(tnT);
-  if(k==='next')return tnNext('[data-tn=next]');
-  tnF[k]=k==='len'?+b.dataset.v:b.dataset.v;save('fp_tn',tnF);tnFill();tnNext();
+  if(k==='next')return tnList('[data-tn=next]');
+  if(k==='pick')return tnPick(tnCur[+v]);
+  if(k==='back')return tnBack();
+  if(k==='duo'||k==='again'){if(k==='duo')tnDuo=null;return tnVote(true)}
+  if(k==='no')return tnVote(true);
+  if(k==='yes'){if(tnDuo.yes)return tnPick(tnDuo.h,true);tnDuo.yes=true;return tnVote(false)}
+  tnF[k]=k==='len'?+v:v;save('fp_tn',tnF);tnQ=[];tnOld.clear();tnList();
 });
 // Neue und bald kommende Folgen bei Serien auf der Merkliste
 const NEW_DAYS=14,SOON_DAYS=30;
@@ -2116,6 +2270,7 @@ async function pairShow(){
 }
 async function pairApply(d){
   if(typeof d.wmk==='string'&&d.wmk){wmKey=d.wmk;save('fp_wmk',wmKey);wmRetry=wmFails=0;wmStat()}
+  if(PROXY&&typeof d.inv==='string'&&d.inv&&!inv){inv=d.inv;save('fp_inv',inv);SHARED='shared';if(!key)key=SHARED}
   if(d.key)await saveKey(d.key);
   const s2=byUid(d.seen||[],seen);
   applyState({seen:s2,doing:byUid(d.doing||[],doing),watch:byUid(d.watch||[],watch).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(d.mine||[])])],upd:Date.now()});
@@ -2130,9 +2285,9 @@ async function pairSend(ch,raw){
     pairUi('✓ Verbunden',`<p>Dein anderes Gerät hat jetzt ${ownKey()?'Schlüssel, ':''}Dienste, Gesehen und Merkliste.</p><p class="hint">${ghTok?'Der Geräte-Sync ist dort auch eingerichtet. Änderungen werden ab jetzt automatisch abgeglichen.':'Das war eine einmalige Kopie. Damit Änderungen automatisch abgeglichen werden, richte am Handy unter Einstellungen den Geräte-Sync ein und scanne danach noch einmal.'}</p>`,'<button class="pri" data-w="later">Fertig</button>')},()=>{})}
   catch(err){pairUi('Das hat nicht geklappt','<p>Der Code ist ungültig. Bitte scanne ihn noch einmal.</p>',LATER);return}
   pairS=me;
-  pairUi('Mit diesem Gerät verbinden?',`<p>Steht auf deinem Fernseher gerade diese Zahl?</p><div class="pcode">${me.code}</div><p>Dann werden ${ownKey()?'dein TMDB-Schlüssel, ':''}${wmKey?'dein Watchmode-Schlüssel, ':''}${ghTok?'dein GitHub-Token, ':''}deine Dienste, Gesehen und Merkliste verschlüsselt dorthin geschickt.</p><p class="hint"><b>Nur verbinden, wenn du den Code gerade selbst auf deinem eigenen Gerät gescannt hast.</b></p><p class="wst" id="pairSt" role="status"></p>`,LATER+'<button class="pri" id="pairGo">Verbinden</button>');
+  pairUi('Mit diesem Gerät verbinden?',`<p>Steht auf deinem Fernseher gerade diese Zahl?</p><div class="pcode">${me.code}</div><p>Dann werden ${ownKey()?'dein TMDB-Schlüssel, ':''}${inv?'deine Einladung, ':''}${wmKey?'dein Watchmode-Schlüssel, ':''}${ghTok?'dein GitHub-Token, ':''}deine Dienste, Gesehen und Merkliste verschlüsselt dorthin geschickt.</p><p class="hint"><b>Nur verbinden, wenn du den Code gerade selbst auf deinem eigenen Gerät gescannt hast.</b></p><p class="wst" id="pairSt" role="status"></p>`,LATER+'<button class="pri" id="pairGo">Verbinden</button>');
   $('#pairGo').onclick=async()=>{const st=$('#pairSt'),go=$('#pairGo');go.disabled=true;st.className='wst';st.textContent='Sende …';
-    for(let i=0;i<16&&!ok&&pairS===me;i++){if(me.isUp()&&i%2===0)await me.send({t:'data',key:ownKey(),wmk:wmKey,tok:ghTok||'',seen,watch,doing,mine});await new Promise(r=>setTimeout(r,1000))}
+    for(let i=0;i<16&&!ok&&pairS===me;i++){if(me.isUp()&&i%2===0)await me.send({t:'data',key:ownKey(),inv,wmk:wmKey,tok:ghTok||'',seen,watch,doing,mine});await new Promise(r=>setTimeout(r,1000))}
     if(!ok&&pairS===me){go.disabled=false;st.className='wst bad';st.textContent='Keine Antwort. Ist der Code auf dem Fernseher noch zu sehen? Dann tippe noch einmal auf „Verbinden“.'}};
 }
 $('#pairBtn').addEventListener('click',pairShow);
