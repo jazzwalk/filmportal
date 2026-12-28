@@ -698,13 +698,16 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
 <script>
 {
-const VERSION='2026-12-28.1';
+const VERSION='2026-12-28.2';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let key=load('fp_key',''), seen=load('fp_seen',[]), mine=load('fp_mine',[]), watch=load('fp_watch',[]), doing=load('fp_now',[]), allProv=[];
+// Zwischenserver (server/worker.js): Adresse ohne Schrägstrich am Ende. Dann braucht niemand einen eigenen Schlüssel; ein eigener hat Vorrang.
+const PROXY='';
+const SHARED=PROXY?'shared':'',ownKey=()=>key===SHARED?'':key;
+let key=load('fp_key','')||SHARED, seen=load('fp_seen',[]), mine=load('fp_mine',[]), watch=load('fp_watch',[]), doing=load('fp_now',[]), allProv=[];
 const provCache=new Map();
 const uid=t=>t.type+':'+t.id;
 const isSeen=t=>seen.find(s=>uid(s)===uid(t));
@@ -752,12 +755,13 @@ async function tmdb(path,params={},signal){
 }
 async function tmdbNet(path,params={},signal){
   if(!key){location.hash='einstellungen';throw new Error('Bitte zuerst den TMDB-Schlüssel eintragen.')}
-  const u=new URL(API+path);
+  const sh=!!SHARED&&key===SHARED,u=new URL((sh?PROXY:API)+path);
   const p={language:'de-DE',...params};
   const bearer=key.length>40;
-  if(!bearer)p.api_key=key;
+  if(!bearer&&!sh)p.api_key=key;
   for(const k in p)u.searchParams.set(k,p[k]);
   const r=await fetch(u,{headers:bearer?{Authorization:'Bearer '+key,accept:'application/json'}:{accept:'application/json'},signal});
+  if(sh&&!r.ok&&r.status!==404)throw new Error('Die Filmdaten sind gerade nicht erreichbar. Bitte versuche es später noch einmal.');
   if(r.status===401)throw new Error('TMDB lehnt den Schlüssel ab. Bitte in den Einstellungen prüfen.');
   if(!r.ok)throw new Error('TMDB antwortet mit Fehler '+r.status+'.');
   return r.json();
@@ -1308,13 +1312,13 @@ function wizRender(){
    <div class="wbody">${st.h}</div>
    ${st.img?`<img class="wimg" src="${st.img}" alt="Vereinfachte Zeichnung der TMDB-Seite für diesen Schritt"><p class="cm wcap">Vereinfachte Zeichnung. Die echte Seite sieht etwas anders aus.</p>`:''}
    <div class="wcuew"><button type="button" class="wcue" tabindex="-1" aria-hidden="true">▼ Nach unten wischen, da kommt noch mehr</button></div></div>
-   <div class="wnav">${wizI?'<button class="wbk" data-w="back">← Zurück</button>':'<button class="wbk" data-w="later">Später</button>'}
+   <div class="wnav">${wizI===7&&key&&!ownKey()?'':wizI?'<button class="wbk" data-w="back">← Zurück</button>':'<button class="wbk" data-w="later">Später</button>'}
    ${st.alt?`<button class="wbk" data-w="${st.alt[1]}">${st.alt[0]}</button>`:''}
    ${st.noNext?'':`<button class="pri" data-w="next">${st.next||'Weiter →'}</button>`}</div>`;
   const sc=$('#wizS'),cue=()=>{const more=sc.scrollHeight-sc.scrollTop-sc.clientHeight>60;$('#wizIn').classList.toggle('more',more)};
   sc.addEventListener('scroll',cue,{passive:true});sc.querySelectorAll('img').forEach(im=>im.addEventListener('load',cue));setTimeout(cue,50);cue();
   $('#wizIn .wcue').onclick=()=>sc.scrollBy({top:sc.clientHeight*.7,behavior:'smooth'});
-  if(wizI===6){$('#wizKeyIn').value=key||'';$('#wizKey').onsubmit=async e=>{e.preventDefault();const v=$('#wizKeyIn').value.trim(),ws=$('#wizSt');
+  if(wizI===6){$('#wizKeyIn').value=ownKey();$('#wizKey').onsubmit=async e=>{e.preventDefault();const v=$('#wizKeyIn').value.trim(),ws=$('#wizSt');
     if(!v){ws.textContent='Das Feld ist noch leer. Füge zuerst den Schlüssel ein.';return}
     ws.className='wst';ws.textContent='Einen Moment, ich prüfe den Schlüssel …';
     try{await saveKey(v);$('#wizKeyIn').value=key;ws.className='wst ok';ws.textContent='✓ Der Schlüssel funktioniert!';setTimeout(()=>{wizI=7;wizRender()},900)}
@@ -1344,8 +1348,8 @@ $('#wiz').addEventListener('click',async e=>{
 function wizOpen(i){wizI=i??(key?7:0);$('#wiz').hidden=false;document.body.classList.add('wizon');wizRender()}
 function wizClose(){pairStop();if(key)save('fp_wizdone',1);$('#wiz').hidden=true;document.body.classList.remove('wizon')}
 addEventListener('keydown',e=>{if(!$('#wiz').hidden&&(e.key==='Escape'||e.keyCode===461)){e.preventDefault();wizClose()}});
-document.addEventListener('click',e=>{if(e.target.closest('.wizOpen')){e.preventDefault();wizOpen(key?6:0)}});
-if(!key||(!mine.length&&!load('fp_wizdone',0)))setTimeout(()=>{if(!$('#wiz').hidden)return;if(TV&&!key)pairShow();else wizOpen()},300);
+document.addEventListener('click',e=>{if(e.target.closest('.wizOpen')){e.preventDefault();wizOpen(ownKey()?6:key?7:0)}});
+if(!key||(!mine.length&&!load('fp_wizdone',0)))setTimeout(()=>{if(!$('#wiz').hidden)return;if(TV&&(!key||(!ownKey()&&!mine.length)))pairShow();else wizOpen()},300);
 // Höhe der Kopfzeile merken, damit die Filterleisten direkt darunter kleben
 {const hd=document.querySelector('header');const setH=()=>document.documentElement.style.setProperty('--hh',(getComputedStyle(hd).position==='sticky'?hd.offsetHeight:0)+'px');setH();addEventListener('resize',setH);addEventListener('load',setH);
  const bars=TV?[]:[...document.querySelectorAll('.fbar')];const chk=()=>{const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||0;bars.forEach(b=>{if(b.offsetParent)b.classList.toggle('stuck',b.getBoundingClientRect().top<=hh+1&&scrollY>0)})};addEventListener('scroll',chk,{passive:true});}
@@ -1931,8 +1935,9 @@ $('#dReset').addEventListener('click',()=>{DF.forEach(([sel,k])=>{$(sel).value='
 dFilterUi();
 
 // Einstellungen
-$('#key').value=key;
+$('#key').value=ownKey();
 $('#welcome').hidden=!!key;
+if(SHARED&&!ownKey())$('#kstat').textContent='Du brauchst hier nichts einzutragen, die Filmdaten kommen über den gemeinsamen Zugang.';
 // Schlüssel aus eingefügtem Text heraussuchen: ganze Zeilen, Leerzeichen, Zeilenumbrüche oder das lange Lesezugriffstoken
 function extractKey(raw){
   const t=String(raw||'');
@@ -1941,7 +1946,7 @@ function extractKey(raw){
   return t.replace(/\s+/g,'').replace(/^["'„“]+|["'„“]+$/g,'');
 }
 async function saveKey(v){
-  key=extractKey(v);save('fp_key',key);$('#key').value=key;provCache.clear();detCache.clear();
+  const k=extractKey(v);key=k||SHARED;save('fp_key',k);$('#key').value=k;provCache.clear();detCache.clear();
   await tmdb('/configuration',{});
   $('#welcome').hidden=true;genresP=null;dStarted=false;await loadProv();
 }
@@ -2090,7 +2095,7 @@ const LATER='<button class="wbk" data-w="later">Abbrechen</button>';
 // Empfänger (Fernseher): QR-Code zeigen und warten
 async function pairShow(){
   pairStop();
-  const other=key?LATER:'<button class="wbk" data-w="0">Ohne Handy einrichten</button>';
+  const other=ownKey()||(key&&mine.length)?LATER:`<button class="wbk" data-w="${key?7:0}">Ohne Handy einrichten</button>`;
   try{
     if(!window.qrcode)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='qrcode.js';x.onload=ok;x.onerror=()=>no(new Error('Der QR-Code konnte nicht geladen werden.'));document.head.append(x)});
     if(!crypto.subtle)throw new Error('Dieser Browser kann nicht verschlüsselt koppeln.');
@@ -2119,15 +2124,15 @@ async function pairApply(d){
 // Sender (Handy): erst nach ausdrücklicher Bestätigung schicken
 async function pairSend(ch,raw){
   pairStop();
-  if(!key){pairUi('Hier ist noch nichts eingerichtet',`<p>In diesem Browser hat dein Filmportal noch keinen Schlüssel und keine Listen. Öffne den Link in dem Browser, in dem du das Filmportal sonst benutzt.</p><p class="hint">Tipp: Kopiere die Adresse aus der Adresszeile nicht weiter, sondern scanne den Code dort neu.</p>`,LATER);return}
+  if(!ownKey()&&!(key&&mine.length)){pairUi('Hier ist noch nichts eingerichtet',`<p>In diesem Browser ist dein Filmportal noch nicht eingerichtet. Öffne den Link in dem Browser, in dem du das Filmportal sonst benutzt.</p><p class="hint">Tipp: Kopiere die Adresse aus der Adresszeile nicht weiter, sondern scanne den Code dort neu.</p>`,LATER);return}
   let ok=false,me;
   try{me=await pairLink(ch,raw,d=>{if(d.t!=='ack'||ok||pairS!==me)return;ok=true;pairStop();
-    pairUi('✓ Verbunden',`<p>Dein anderes Gerät hat jetzt Schlüssel, Dienste, Gesehen und Merkliste.</p><p class="hint">${ghTok?'Der Geräte-Sync ist dort auch eingerichtet. Änderungen werden ab jetzt automatisch abgeglichen.':'Das war eine einmalige Kopie. Damit Änderungen automatisch abgeglichen werden, richte am Handy unter Einstellungen den Geräte-Sync ein und scanne danach noch einmal.'}</p>`,'<button class="pri" data-w="later">Fertig</button>')},()=>{})}
+    pairUi('✓ Verbunden',`<p>Dein anderes Gerät hat jetzt ${ownKey()?'Schlüssel, ':''}Dienste, Gesehen und Merkliste.</p><p class="hint">${ghTok?'Der Geräte-Sync ist dort auch eingerichtet. Änderungen werden ab jetzt automatisch abgeglichen.':'Das war eine einmalige Kopie. Damit Änderungen automatisch abgeglichen werden, richte am Handy unter Einstellungen den Geräte-Sync ein und scanne danach noch einmal.'}</p>`,'<button class="pri" data-w="later">Fertig</button>')},()=>{})}
   catch(err){pairUi('Das hat nicht geklappt','<p>Der Code ist ungültig. Bitte scanne ihn noch einmal.</p>',LATER);return}
   pairS=me;
-  pairUi('Mit diesem Gerät verbinden?',`<p>Steht auf deinem Fernseher gerade diese Zahl?</p><div class="pcode">${me.code}</div><p>Dann werden dein TMDB-Schlüssel${wmKey?', dein Watchmode-Schlüssel':''}${ghTok?', dein GitHub-Token':''}, deine Dienste, Gesehen und Merkliste verschlüsselt dorthin geschickt.</p><p class="hint"><b>Nur verbinden, wenn du den Code gerade selbst auf deinem eigenen Gerät gescannt hast.</b></p><p class="wst" id="pairSt" role="status"></p>`,LATER+'<button class="pri" id="pairGo">Verbinden</button>');
+  pairUi('Mit diesem Gerät verbinden?',`<p>Steht auf deinem Fernseher gerade diese Zahl?</p><div class="pcode">${me.code}</div><p>Dann werden ${ownKey()?'dein TMDB-Schlüssel, ':''}${wmKey?'dein Watchmode-Schlüssel, ':''}${ghTok?'dein GitHub-Token, ':''}deine Dienste, Gesehen und Merkliste verschlüsselt dorthin geschickt.</p><p class="hint"><b>Nur verbinden, wenn du den Code gerade selbst auf deinem eigenen Gerät gescannt hast.</b></p><p class="wst" id="pairSt" role="status"></p>`,LATER+'<button class="pri" id="pairGo">Verbinden</button>');
   $('#pairGo').onclick=async()=>{const st=$('#pairSt'),go=$('#pairGo');go.disabled=true;st.className='wst';st.textContent='Sende …';
-    for(let i=0;i<16&&!ok&&pairS===me;i++){if(me.isUp()&&i%2===0)await me.send({t:'data',key,wmk:wmKey,tok:ghTok||'',seen,watch,doing,mine});await new Promise(r=>setTimeout(r,1000))}
+    for(let i=0;i<16&&!ok&&pairS===me;i++){if(me.isUp()&&i%2===0)await me.send({t:'data',key:ownKey(),wmk:wmKey,tok:ghTok||'',seen,watch,doing,mine});await new Promise(r=>setTimeout(r,1000))}
     if(!ok&&pairS===me){go.disabled=false;st.className='wst bad';st.textContent='Keine Antwort. Ist der Code auf dem Fernseher noch zu sehen? Dann tippe noch einmal auf „Verbinden“.'}};
 }
 $('#pairBtn').addEventListener('click',pairShow);
