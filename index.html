@@ -339,8 +339,7 @@ html.tv .fbar{position:static;margin:0;padding:0;background:none;-webkit-backdro
   .fbar .mine:has(input:checked){background:var(--grad);color:#1a0a10;border-color:transparent}
   .fbar .mine:has(input:focus-visible){outline:3px solid var(--acc)}
   .fbar .filtbtn{width:40px;padding:0;text-align:center}
-  #v-empfehlungen>.row:first-child .lt{display:none}#v-empfehlungen>.row:first-child .ls{display:inline}
-  #v-empfehlungen>.row:first-child{flex-wrap:nowrap}#v-empfehlungen>.row:first-child button{min-height:40px;font-size:14px}
+  #v-empfehlungen>.row:first-child{flex-wrap:nowrap;align-items:stretch}#recBtn,#recShuffle{flex:1 1 0;padding:8px 10px}#recBtn span,#recShuffle span{font-size:12px}
 }
 .fbar .mine{position:relative}
 /* große Bildschirme: größere Cover, breiteres Detailfenster */
@@ -513,10 +512,11 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
 @media(max-width:900px){html:not(.tv) #pairBox{display:none}}
 @media(max-width:600px){.lsw{width:100%}.lsw a{flex:1 1 auto;justify-content:center;padding:0 6px;font-size:14px;white-space:nowrap}}
 /* Schaue ich gerade: eine Zeile ganz oben, Tipp springt direkt zum Dienst */
+#recBtn,#recShuffle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 20px;white-space:normal;line-height:1.25}#recBtn span,#recShuffle span{font-size:13px;font-weight:500}#recShuffle span{color:var(--mute)}html.tv #recBtn span,html.tv #recShuffle span{font-size:18px}
 #topbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}#nowbar{flex:1 1 auto}.tnOpen{flex:none;font-weight:600;white-space:nowrap}#topbar .tnOpen .ls{display:none}
 @media(max-width:600px){#nowbar:not([hidden])~.tnOpen .lt{display:none}#nowbar:not([hidden])~.tnOpen .ls{display:inline}}
 .tnl{margin:16px 0 8px;font-weight:600}.tnm{display:flex;flex-wrap:wrap;gap:8px}.tnb.top{margin-top:14px}.tnb.top .pri{font-size:18px;padding:0 24px;min-height:54px}.tnb[hidden],#tnFil[hidden]{display:none}#tnRes .tnb+.dtop{margin-top:20px}
-.tnk{display:flex;flex-direction:column;gap:8px;min-width:0}.tnk .tnc{flex:1 1 auto;justify-content:flex-start}.tnx{align-self:flex-start;max-width:100%;font-size:13px;color:var(--mute);white-space:nowrap}html.tv .tnx{font-size:18px}.tnk.skel{opacity:.35}@media(max-width:600px){.tnx .lt{display:none}.tnx .ls{display:inline}.tnx{padding:0 10px}}.tng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tnc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font-size:16px;white-space:normal;min-width:0}.tnc .poster{margin-bottom:6px;width:100%}.tnc .poster img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.tnc b{overflow-wrap:anywhere}.tnc .cm{font-size:14px}
+.tnlo .pri{flex:1 1 auto;min-height:52px}@media(min-width:601px){.tnlo .pri{flex:none}}.tnk{display:flex;flex-direction:column;gap:8px;min-width:0}.tnk .tnc{flex:1 1 auto;justify-content:flex-start}.tnx{align-self:flex-start;max-width:100%;font-size:13px;color:var(--mute);white-space:nowrap}html.tv .tnx{font-size:18px}.tnk.skel{opacity:.35}@media(max-width:600px){.tnx .lt{display:none}.tnx .ls{display:inline}.tnx{padding:0 10px}}.tng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tnc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font-size:16px;white-space:normal;min-width:0}.tnc .poster{margin-bottom:6px;width:100%}.tnc .poster img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.tnc b{overflow-wrap:anywhere}.tnc .cm{font-size:14px}
 html.tv .tnc{font-size:22px}html.tv .tnc .cm{font-size:18px}html.tv .tnb.top .pri{font-size:24px}.tnw{font-size:22px;font-weight:700;margin:14px 0 4px}
 @media(max-width:600px){.tng{gap:10px}.tnc{font-size:14px}.tnc .cm{font-size:12px}.tnm{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}.tnm .chip{flex:none}.tnb.top button{flex:1 1 auto}}
 .tnf{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}.tnf button{white-space:nowrap}@media(max-width:600px){.tnf .seg button{padding:0 12px;font-size:15px}}.tnb{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.tnb button{min-height:48px}html.tv .tnb button{min-height:60px}
@@ -604,8 +604,8 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
   <section class="view" id="v-empfehlungen">
     <div class="row">
-      <button class="pri" id="recBtn"><span class="lt">Empfehlungen neu berechnen</span><span class="ls">↻ Neu berechnen</span></button>
-      <button id="recShuffle">🔀 <span class="lt">Neu </span>mischen</button>
+      <button class="pri" id="recBtn"><b>✨ Neue Vorschläge</b><span>Andere Titel holen</span></button>
+      <button id="recShuffle"><b>🔀 Mischen</b><span>Gleiche Titel, neue Reihenfolge</span></button>
     </div>
     <div class="fbar" style="margin-top:12px">
     <div class="row"><div class="seg" role="group" aria-label="Art" id="rType"><button data-rt="">Alle</button><button data-rt="movie">Filme</button><button data-rt="tv">Serien</button></div>
@@ -707,7 +707,7 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
 <script>
 {
-const VERSION='2026-12-28.9';
+const VERSION='2026-12-28.10';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1571,7 +1571,7 @@ document.addEventListener('click',e=>{
 });
 
 // Merkliste
-function saveWatch(){save('fp_watch',watch);changed()}
+function saveWatch(){save('fp_watch',watch);changed();updListCounts();heroMark()}
 function unwatch(t){if(isDoing(t)){doing=doing.filter(x=>uid(x)!==uid(t));saveDoing();renderDoing()}if(isWatch(t)){watch=watch.filter(x=>uid(x)!==uid(t));saveWatch();renderWatch()}}
 function setNo(t,on){
   nope=nope.filter(x=>uid(x)!==uid(t));if(on)nope.unshift({id:t.id,type:t.type,title:t.title,year:t.year||'',poster:t.poster||''});
@@ -1634,7 +1634,7 @@ $('#watchList').addEventListener('click',e=>{
   renderWatch();syncMarks(t);
 });
 // Schaue ich gerade: ein Titel steht entweder hier oder auf der Merkliste
-function saveDoing(){save('fp_now',doing);changed()}
+function saveDoing(){save('fp_now',doing);changed();updListCounts()}
 function moveUndo(){const w=watch,d=doing,s=seen;return ()=>{watch=w;doing=d;seen=s;save('fp_seen',seen);saveWatch();saveDoing();recDirty=true;renderWatch();renderDoing();renderSeen();shown.forEach(t=>syncMarks(t));updListCounts()}}
 function toggleDoing(t){
   const on=!isDoing(t),undo=moveUndo();
@@ -1793,7 +1793,7 @@ function tnOpen(){
   const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;
   $('#sheet').classList.add('on');si.scrollTop=0;detailK='heute';detailT=null;
   const bt=(k,a)=>a.map(([v,n])=>`<button type="button" data-tn="${k}" data-v="${v}">${n}</button>`).join(''),seg=(k,l,a)=>`<div class="seg" role="group" aria-label="${l}">${bt(k,a)}</div>`;
-  si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><h2>🎲 Was schauen wir heute?</h2><div class="tnb top"><button type="button" class="pri" data-tn="next">🔄 Andere Titel</button><button type="button" data-tn="duo">👥 Zu zweit entscheiden</button></div>
+  si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><h2>🎲 Was schauen wir heute?</h2><div class="tnb top"><button type="button" class="pri" data-tn="next">✨ Neue Vorschläge</button><button type="button" data-tn="duo">👥 Zu zweit entscheiden</button></div>
     <div id="tnFil"><p class="tnl">Worauf habt ihr Lust?</p><div class="tnm" role="group" aria-label="Stimmung">${bt('mood',[TN_MOOD[0],...saiAll().map(s=>['s'+s.id,s.m]),...TN_MOOD.slice(1)]).replace(/type="button"/g,'type="button" class="chip"')}</div>
     <div class="tnf">${seg('type','Art',[['','Alles'],['movie','Film'],['tv','Serie']])}${seg('len','Länge',TN_LEN)}${seg('src','Woher',[['mix','Gemischt'],['list','Merkliste'],['new','Neues']])}</div></div><div id="tnRes" aria-live="polite"></div>`;
   tnSync();tnDuo=null;
@@ -1828,7 +1828,7 @@ async function tnList(foc,keep){
     tnCur=h;
   }
   if(!tnCur.length){tnNone(el);return tnFoc(foc)}
-  el.innerHTML=`<div class="tng">${tnCur.map((h,i)=>`<div class="tnk"><button type="button" class="tnc" data-tn="pick" data-v="${i}">${tnImg(h.t)}<b>${esc(h.t.title)}</b><span class="cm">${tnMeta(h)}</span><span class="cm">${h.neu?'✨ Neu':'🔖 Merkliste'} · ${esc(h.f[0].provider_name)}</span></button><button type="button" class="chip tnx" data-tn="nope" data-v="${i}" aria-label="${esc(h.t.title)} nicht mehr vorschlagen">🚫 <span class="lt">Nicht mehr vorschlagen</span><span class="ls">Nicht mehr</span></button></div>`).join('')}</div>`;
+  el.innerHTML=`<div class="tng">${tnCur.map((h,i)=>`<div class="tnk"><button type="button" class="tnc" data-tn="pick" data-v="${i}">${tnImg(h.t)}<b>${esc(h.t.title)}</b><span class="cm">${tnMeta(h)}</span><span class="cm">${h.neu?'✨ Neu':'🔖 Merkliste'} · ${esc(h.f[0].provider_name)}</span></button><button type="button" class="chip tnx" data-tn="nope" data-v="${i}" aria-label="${esc(h.t.title)} nicht mehr vorschlagen">🚫 <span class="lt">Nicht mehr vorschlagen</span><span class="ls">Nicht mehr</span></button></div>`).join('')}</div><div class="tnb tnlo"><button type="button" class="pri" data-tn="next">✨ Neue Vorschläge</button></div>`;
   tnFoc(foc);
 }
 // Nur diesen einen Vorschlag austauschen
@@ -1844,7 +1844,7 @@ async function tnNope(i){
 function tnBody(h){const o=h.d.overview||'';return `<div class="dtop">${tnImg(h.t)}<div><h2>${esc(h.t.title)}</h2><p class="cm">${tnMeta(h)}</p><p class="cm">${esc((h.d.genres||[]).map(x=>x.name).join(', '))}</p></div></div><p>${esc(o.length>260?o.slice(0,260).replace(/\s+\S*$/,'')+' …':o)}</p>`}
 function tnPick(h,win){
   tnReq++;tnView='pick';tnHead();tnT=h.t;curTitle=h.d.title||h.d.name||h.t.title;const el=$('#tnRes');
-  el.innerHTML=`${win?'<p class="tnw">🎉 Das wollt ihr beide sehen!</p>':''}<div class="tnb"><button type="button" class="pri" data-tn="${win?'again':'back'}">${win?'🔄 Weiter abstimmen':'← Andere Titel'}</button><button type="button" data-tn="det">Details</button>${win?'<button type="button" data-tn="back">Zur Auswahl</button>':''}</div>${tnBody(h)}<div class="prov">${pvHtml(h.f,'Gleich anschauen')}</div>`;
+  el.innerHTML=`${win?'<p class="tnw">🎉 Das wollt ihr beide sehen!</p>':''}<div class="tnb"><button type="button" class="pri" data-tn="${win?'again':'next'}">${win?'🔄 Weiter abstimmen':'✨ Neue Vorschläge'}</button>${win?'':'<button type="button" data-tn="back">← Zurück</button>'}<button type="button" data-tn="det">Details</button>${win?'<button type="button" data-tn="back">Zur Auswahl</button>':''}</div>${tnBody(h)}<div class="prov">${pvHtml(h.f,'Gleich anschauen')}</div>`;
   $('#sheetIn').scrollTop=0;upLinks(el,{...h.t,title:curTitle});tnFoc('a.pv');
 }
 // Zu zweit: beide sagen am selben Gerät Ja oder Nein. Wer anfängt, wechselt sich ab.
@@ -1978,6 +1978,9 @@ $('#seenList').addEventListener('click',e=>{
 let recDirty=true,recList=[],recWhy={},recCount=36,recBase=[],recUsed=0,recPage=1,recBusy=false,recAdd=false;
 const REC_STEP=24,REC_BASE=15,REC_PAGES=3;
 const allLiked=()=>seen.filter(s=>s.liked!==false);
+// Grundlage in zufälliger Reihenfolge: alles Gemochte zählt gleich, egal wann es markiert wurde
+let recPool=[];
+const recNoise=()=>0.35+Math.random()*1.3;
 // Holt eine Seite TMDB-Empfehlungen für die Grundlage und rechnet sie in die Punkte ein
 async function addRecs(base,page,offset){
   const score=new Map(recList.map(o=>[uid(o.t),o]));const fresh=[];
@@ -1985,24 +1988,24 @@ async function addRecs(base,page,offset){
     const d=await tmdb(`/${b.type}/${b.id}/recommendations`,{page}).catch(()=>({results:[]}));
     (d.results||[]).slice(0,20).forEach((x,r)=>{
       const t=norm(x,b.type);if(isSeen(t)||isDoing(t))return;const k=uid(t);
-      const w=((20-r)/20+(1-(i+offset)/Math.max(allLiked().length,1))*.3)/page;
+      const w=(1.15-r/20)/page;
       let o=score.get(k);
       if(!o){o={t,s:0,from:[]};score.set(k,o);fresh.push(o)}
       o.s+=w;if(o.from.length<2&&!o.from.includes(b.title))o.from.push(b.title);
     });
   }));
-  fresh.forEach(o=>o.r=o.s*(0.6+Math.random()*0.8));
+  fresh.forEach(o=>o.r=o.s*recNoise());
   fresh.sort((a,b)=>b.r-a.r);
   recList.push(...fresh);
   recList.forEach(o=>recWhy[uid(o.t)]=`<div class="cm">weil du ${o.from.map(esc).join(' und ')} mochtest</div>`);
   return fresh.length;
 }
-const canFetchMore=()=>recPage<REC_PAGES||recUsed<allLiked().length;
+const canFetchMore=()=>recPage<REC_PAGES||recUsed<recPool.length;
 // nächste Stufe: weitere Seite für die bisherige Grundlage, danach weitere gemochte Titel als Grundlage
 async function fetchMoreRecs(){
   if(recPage<REC_PAGES){recPage++;return addRecs(recBase,recPage,0)}
-  if(recUsed<allLiked().length){
-    const next=allLiked().slice(recUsed,recUsed+REC_BASE);const off=recUsed;
+  if(recUsed<recPool.length){
+    const next=recPool.slice(recUsed,recUsed+REC_BASE);const off=recUsed;
     recBase=next;recUsed+=next.length;recPage=1;
     return addRecs(next,1,off);
   }
@@ -2011,7 +2014,7 @@ async function fetchMoreRecs(){
 async function computeRecs(){
   const el=$('#rres');const liked=allLiked();
   if(!liked.length){emptyBox(el,{i:'✨',t:'Deine Empfehlungen warten',x:'Markiere ein paar Filme oder Serien mit ♡, die du gesehen hast und mochtest. Daraus entstehen hier passende Vorschläge.',a:'<a class="chip" href="#entdecken">Titel entdecken</a> <a class="chip" href="#suche">Titel suchen</a>'});$('#rMore').hidden=true;return}
-  recBase=liked.slice(0,REC_BASE);recUsed=recBase.length;recPage=1;recList=[];recWhy={};recCount=36;
+  recPool=shuffle([...liked]);recBase=recPool.slice(0,REC_BASE);recUsed=recBase.length;recPage=1;recList=[];recWhy={};recCount=36;
   skel(el);$('#rMore').hidden=true;
   try{
     await addRecs(recBase,1,0);
@@ -2052,8 +2055,8 @@ $('#rGen').addEventListener('click',e=>{
   save('fp_rgen',rSel);recCount=36;renderRecs();
 });
 // Zufall: Punktzahl mit Rauschen, damit starke Treffer meist oben bleiben, die Reihenfolge aber wechselt
-function mixRecs(){recList.forEach(o=>o.r=o.s*(0.6+Math.random()*0.8));recList.sort((a,b)=>b.r-a.r)}
-$('#recShuffle').addEventListener('click',()=>{if(!recList.length)return computeRecs();mixRecs();renderRecs()});
+function mixRecs(){recList.forEach(o=>o.r=o.s*recNoise());recList.sort((a,b)=>b.r-a.r)}
+$('#recShuffle').addEventListener('click',()=>{if(!recList.length)return computeRecs();mixRecs();renderRecs();toast('🔀 Gleiche Vorschläge, neue Reihenfolge.')});
 const recFiltered=()=>{let l=recOfType().map(o=>o.t);if(rSel.length)l=l.filter(t=>gNames(t).some(n=>rSel.includes(n)));return l};
 async function renderRecs(){
   const el=$('#rres');renderRecChips();
@@ -2086,7 +2089,7 @@ $('#rMore').addEventListener('click',async()=>{
 });
 nearMore('#rMore',()=>{if(recBusy)return;const l=recFiltered();preload(l.slice(recCount,recCount+12));
   if(l.length<recCount+REC_STEP&&recPage<REC_PAGES)recBase.forEach(b=>tmdb(`/${b.type}/${b.id}/recommendations`,{page:recPage+1}).catch(()=>{}))});
-$('#recBtn').addEventListener('click',computeRecs);
+$('#recBtn').addEventListener('click',async()=>{await computeRecs();if(recList.length&&!recDirty)toast('✨ Neue Vorschläge, zufällig aus allem, was du magst.')});
 $('#onlyMine').addEventListener('change',e=>{save('fp_only',e.target.checked);recCount=36;recList.length?renderRecs():computeRecs()});
 
 // Entdecken: Rubriken (Genres) durchstöbern
@@ -2159,6 +2162,7 @@ async function loadDiscover(reset=true){
 }
 // Spotlight: ein zufälliger Titel mit Szenenbild
 let heroT=null;
+function heroMark(){const b=$('#heroWatch');if(b&&heroT)b.textContent=isWatch(heroT)?'✓ Auf der Merkliste':'＋ Merkliste'}
 function renderHero(){
   const c=dList.filter(t=>t.bd&&!liked(t)&&!isNo(t));heroT=c.length?c[Math.floor(Math.random()*Math.min(c.length,10))]:null;
   const t=heroT;if(!t){$('#hero').innerHTML='';return}
@@ -2168,7 +2172,7 @@ function renderHero(){
     ${ovs.get(uid(t))?`<p class="ov">${esc(ovs.get(uid(t)))}</p>`:''}
     <div class="row"><button class="pri" id="heroOpen">Details und Anbieter</button><button id="heroWatch">${isWatch(t)?'✓ Auf der Merkliste':'＋ Merkliste'}</button></div></div></div>`;
   $('#heroOpen').onclick=()=>openDetail(t);
-  $('#heroWatch').onclick=()=>{toggleWatch(t);$('#heroWatch').textContent=isWatch(t)?'✓ Auf der Merkliste':'＋ Merkliste'};
+  $('#heroWatch').onclick=()=>toggleWatch(t);
 }
 function tipCount(){const n=load('fp_tipn',0)+1;save('fp_tipn',n);if(n>=3)tipDone()}
 function tipDone(){save('fp_tipdone',1);$('#dTip').hidden=true}
@@ -2437,6 +2441,17 @@ function showView(v){
   if(ok==='entdecken')nowBar();
 }
 addEventListener('hashchange',route);
+// Zweites Fenster offen: Änderungen von dort übernehmen, sonst überschreibt ein Fenster die Listen des anderen
+let stT=0;const stK=new Set();
+addEventListener('storage',e=>{
+  if(!['fp_watch','fp_seen','fp_now','fp_mine','fp_no'].includes(e.key))return;
+  stK.add(e.key);
+  if(e.key==='fp_watch')watch=load('fp_watch',[]);if(e.key==='fp_seen')seen=load('fp_seen',[]);if(e.key==='fp_now')doing=load('fp_now',[]);if(e.key==='fp_mine')mine=load('fp_mine',[]);if(e.key==='fp_no')nope=load('fp_no',[]);
+  upd=Math.max(upd,load('fp_upd',0));
+  clearTimeout(stT);stT=setTimeout(()=>{
+    if(stK.has('fp_seen')){recDirty=true;renderSeen()}if(stK.has('fp_mine')&&allProv.length)renderProv();if(stK.has('fp_no'))renderNo();stK.clear();
+    renderWatch();renderDoing();updListCounts();heroMark();updPicked();shown.forEach(t=>syncMarks(t))},150);
+});
 $('#onlyMine').checked=!!load('fp_only',false);
 renderSeen();renderNo();updPicked();renderWatch();route();loadProv();checkWatchNew();if(ghTok)syncNow();
 // Neue Version? Die Seite ohne Zwischenspeicher abrufen und die Versionsnummer vergleichen
