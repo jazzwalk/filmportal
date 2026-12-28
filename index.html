@@ -702,7 +702,7 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
 <script>
 {
-const VERSION='2026-12-28.6';
+const VERSION='2026-12-28.7';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -813,7 +813,7 @@ async function providers(t){
 const detCache=new Map();
 function details(t){
   const k=uid(t);
-  if(!detCache.has(k))detCache.set(k,tmdb(`/${t.type}/${t.id}`,{append_to_response:'credits,videos,watch/providers',include_video_language:'de,en,null'}).catch(e=>{detCache.delete(k);throw e}));
+  if(!detCache.has(k))detCache.set(k,tmdb(`/${t.type}/${t.id}`,{append_to_response:'credits,videos,watch/providers,keywords',include_video_language:'de,en,null'}).catch(e=>{detCache.delete(k);throw e}));
   return detCache.get(k);
 }
 const fmtMin=m=>m>=60?Math.floor(m/60)+' Std.'+(m%60?' '+(m%60)+' Min.':''):m+' Min.';
@@ -1653,6 +1653,30 @@ $('#doingList').addEventListener('click',e=>{
   save('fp_seen',seen);saveDoing();recDirty=true;renderDoing();renderSeen();syncMarks(t);updListCounts();
   toast('✓ Fertig! Steht jetzt unter „Gesehen“.',undo);
 });
+// Saisonale Tipps: erscheinen und verschwinden von selbst. Entdecken zeigt den ersten passenden Anlass, „Was schauen wir heute?“ alle.
+// kw = TMDB-Stichwörter (oder), g = Genres (und), ng = ohne Genres, nk = ohne Stichwörter, n = Mindestzahl Stimmen, min = Mindestnote
+const osterMontag=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),x=h+l-7*m+114;return new Date(y,Math.floor(x/31)-1,x%31+2)};
+const SAISON=[
+  {id:-25,m:'🎆 Silvester',on:n=>n>=1227||n<=101,movie:{l:'🎆 Silvesterfilme',kw:[613],ng:[27,53],n:30}},
+  {id:-24,m:'🎄 Weihnachten',on:n=>n>=1115||n<=106,movie:{l:'🎄 Weihnachtsfilme',kw:[207317],n:30},tv:{l:'🎄 Weihnachtsserien',kw:[207317],n:3}},
+  {id:-26,m:'💕 Valentinstag',on:n=>n>=201&&n<=214,movie:{l:'💕 Filme zum Valentinstag',g:[10749],n:300,min:6.5},tv:{l:'💕 Serien zum Valentinstag',kw:[9840],ng:[16],n:50,min:7}},
+  {id:-27,m:'🐣 Ostern',on:(n,d)=>{const e=osterMontag(d.getFullYear()),t=Math.round((e-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);return t>=0&&t<=15},movie:{l:'🐣 Familienfilme zu Ostern',g:[10751],nk:[207317,3335],n:500,min:6.8},tv:{l:'🐣 Familienserien zu Ostern',g:[10751],ng:[16],n:80,min:7}},
+  {id:-28,m:'☀️ Sommer',on:n=>n>=601&&n<=831,movie:{l:'☀️ Sommerfilme',kw:[966,7312,13088],ng:[27,10752,53,878],n:100,min:6},tv:{l:'☀️ Sommerserien',kw:[966,7312,13088],ng:[27,10752],n:20}},
+  {id:-29,m:'🎃 Halloween',on:n=>n>=1001&&n<=1031,movie:{l:'🎃 Halloween-Filme',kw:[3335],n:30},tv:{l:'🎃 Halloween-Serien',kw:[3335],n:5}},
+  {id:-30,m:'👻 Halloween für Kinder',tn:true,on:n=>n>=1001&&n<=1031,movie:{l:'👻 Halloween für Kinder',kw:[3335],g:[10751],n:30,fsk:'6'}},
+  {id:-31,m:'🍂 Gemütlich',on:n=>n>=1101&&n<=1114,movie:{l:'🍂 Gemütliche Filme',g:[35,18],ng:[16,80,27,53,10752],nk:[207317],n:500,min:7},tv:{l:'🍂 Gemütliche Serien',g:[35,18],ng:[16,80,10765,10759],n:150,min:7.5}},
+];
+const saiAll=()=>{const d=new Date(),n=(d.getMonth()+1)*100+d.getDate();return SAISON.filter(s=>s.on(n,d))};
+const saiNow=ty=>saiAll().find(s=>!s.tn&&s[ty]);
+const saiParams=(p,x,gs=[])=>{
+  if(x.kw)p.with_keywords=x.kw.join('|');if(x.nk)p.without_keywords=x.nk.join('|');
+  if(x.g)p.with_genres=[...new Set([...x.g,...gs])].join(',');
+  const ng=(x.ng||[]).filter(g=>!gs.includes(g));if(ng.length)p.without_genres=ng.join(',');
+  if(x.fsk){p.certification_country='DE';p['certification.lte']=x.fsk}
+};
+// Passt ein Titel von der Merkliste zum Anlass?
+const saiFits=(x,d)=>{const g=(d.genres||[]).map(a=>a.id),k=(d.keywords?.keywords||d.keywords?.results||[]).map(a=>a.id);
+  return (!x.kw||x.kw.some(a=>k.includes(a)))&&(!x.g||x.g.every(a=>g.includes(a)))&&!(x.ng||[]).some(a=>g.includes(a))&&!(x.nk||[]).some(a=>k.includes(a))};
 // Was schauen wir heute? Drei Vorschläge von der Merkliste und passende neue Titel, alles bei den eigenen Diensten im Abo oder kostenlos.
 // tnQ = Warteschlange, tnCur = gezeigte Vorschläge, tnView = list | pick | duo
 let tnF={type:'',len:0,mood:'',src:'mix',...load('fp_tn',{})},tnQ=[],tnReq=0,tnOld=new Set(),tnCur=[],tnT=null,tnView='list',tnErr=null,tnDuo=null;
@@ -1661,6 +1685,9 @@ const TN_MOOD=[['','Egal'],['fun','😂 Lustig'],['thr','🔍 Spannend'],['act',
 // Genres bei TMDB. Serien haben kein Genre für Romantik, dort hilft beim Suchen ein Stichwort.
 const TN_G={fun:{movie:[35],tv:[35]},thr:{movie:[53,80,9648],tv:[80,9648]},act:{movie:[28,12],tv:[10759]},rom:{movie:[10749],tv:[]},fan:{movie:[14,878],tv:[10765]},kid:{movie:[10751],tv:[10762,10751]}};
 const TN_ROM_KW='9840';
+// Stimmung „s-24“ = Anlass mit dieser Nummer, nur solange er läuft
+const tnSai=()=>/^s-/.test(tnF.mood)?saiAll().find(s=>'s'+s.id===tnF.mood):null;
+const tnSaiOk=()=>{if(/^s-/.test(tnF.mood)){const s=tnSai();if(!s||(tnF.type&&!s[tnF.type]))tnF.mood=''}else if(tnF.mood&&!TN_G[tnF.mood])tnF.mood=''};
 const tnMin=(t,d)=>t.type==='movie'?d.runtime||0:(d.episode_run_time||[]).find(x=>x>0)||d.last_episode_to_air?.runtime||d.next_episode_to_air?.runtime||0;
 const tnMix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const tnZip=(a,b)=>{const r=[];for(let i=0;i<Math.max(a.length,b.length);i++){if(a[i])r.push(a[i]);if(b[i])r.push(b[i])}return r};
@@ -1668,14 +1695,16 @@ const tnOn=my=>my===tnReq&&detailK==='heute'&&!!$('#tnRes')&&$('#sheet').classLi
 // Neue Titel: Empfehlungen zu drei gemochten Titeln und Beliebtes bei den eigenen Diensten
 async function tnNew(){
   const types=tnF.type?[tnF.type]:['movie','tv'],get=(u,p)=>tmdb(u,p).catch(e=>{tnErr=e;return {results:[]}});
-  const disc=async ty=>{const p={sort_by:'popularity.desc','vote_count.gte':'150','vote_average.gte':'6.3',watch_region:'DE',with_watch_providers:mine.join('|'),with_watch_monetization_types:'flatrate|free|ads'};
-    if(tnF.mood){const g=TN_G[tnF.mood][ty];if(g.length)p.with_genres=g.join('|');else{p.with_keywords=TN_ROM_KW;p['vote_count.gte']='30'}}
+  const sn=tnSai();
+  const disc=async ty=>{if(sn&&!sn[ty])return [];const p={sort_by:'popularity.desc','vote_count.gte':'150','vote_average.gte':'6.3',watch_region:'DE',with_watch_providers:mine.join('|'),with_watch_monetization_types:'flatrate|free|ads'};
+    if(sn){const x=sn[ty];saiParams(p,x);p['vote_count.gte']=x.n;p['vote_average.gte']=x.min||5.5}
+    else if(tnF.mood){const g=TN_G[tnF.mood][ty];if(g.length)p.with_genres=g.join('|');else{p.with_keywords=TN_ROM_KW;p['vote_count.gte']='30'}}
     if(tnF.mood==='kid'&&ty==='movie'){p.certification_country='DE';p['certification.lte']='6'}
     if(tnF.len&&ty==='movie'){p['with_runtime.lte']=tnF.len;p['with_runtime.gte']=20}
     p.page=1+Math.floor(Math.random()*4);let d=await get('/discover/'+ty,p);
     if(!d.results?.length&&p.page>1){p.page=1;d=await get('/discover/'+ty,p)}
     return (d.results||[]).map(x=>({...norm(x,ty)}))};
-  const base=tnMix(seen.filter(x=>x.liked!==false&&types.includes(x.type))).slice(0,3);
+  const base=sn?[]:tnMix(seen.filter(x=>x.liked!==false&&types.includes(x.type))).slice(0,3);
   const [rec,...dis]=await Promise.all([Promise.all(base.map(b=>get(`/${b.type}/${b.id}/recommendations`).then(d=>(d.results||[]).filter(x=>(x.vote_average||0)>=6).map(x=>norm(x,b.type))))),...types.map(disc)]);
   const got=new Set(),fresh=t=>{const k=uid(t);if(got.has(k)||isSeen(t)||isDoing(t)||isWatch(t))return false;got.add(k);return true};
   return tnZip(tnMix(rec.flat().filter(fresh)),tnMix(dis.flat().filter(fresh)));
@@ -1688,7 +1717,9 @@ async function tnFill(){
 const tnFits=(t,d)=>{
   const f=flat(d['watch/providers']?.results?.DE||{}).filter((p,i,a)=>mine.includes(p.provider_id)&&a.findIndex(x=>x.provider_id===p.provider_id)===i),m=tnMin(t,d);
   if(!f.length||(tnF.len&&!(m&&m<=tnF.len)))return null;
-  if(tnF.mood){const g=TN_G[tnF.mood][t.type];if(g.length?!(d.genres||[]).some(x=>g.includes(x.id)):isWatch(t))return null}
+  const sn=tnSai();
+  if(sn){if(!sn[t.type]||(isWatch(t)&&!saiFits(sn[t.type],d)))return null}
+  else if(tnF.mood){const g=TN_G[tnF.mood][t.type];if(g.length?!(d.genres||[]).some(x=>g.includes(x.id)):isWatch(t))return null}
   return {t,d,f,neu:!isWatch(t)};
 };
 // n passende Titel holen, in kleinen Gruppen prüfen, höchstens einmal nachfüllen. null = inzwischen überholt
@@ -1710,12 +1741,13 @@ function tnOpen(){
   $('#sheet').classList.add('on');si.scrollTop=0;detailK='heute';detailT=null;
   const bt=(k,a)=>a.map(([v,n])=>`<button type="button" data-tn="${k}" data-v="${v}">${n}</button>`).join(''),seg=(k,l,a)=>`<div class="seg" role="group" aria-label="${l}">${bt(k,a)}</div>`;
   si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><h2>🎲 Was schauen wir heute?</h2><div class="tnb top"><button type="button" class="pri" data-tn="next">🔄 Andere Titel</button><button type="button" data-tn="duo">👥 Zu zweit entscheiden</button></div>
-    <div id="tnFil"><p class="tnl">Worauf habt ihr Lust?</p><div class="tnm" role="group" aria-label="Stimmung">${bt('mood',TN_MOOD).replace(/type="button"/g,'type="button" class="chip"')}</div>
+    <div id="tnFil"><p class="tnl">Worauf habt ihr Lust?</p><div class="tnm" role="group" aria-label="Stimmung">${bt('mood',[TN_MOOD[0],...saiAll().map(s=>['s'+s.id,s.m]),...TN_MOOD.slice(1)]).replace(/type="button"/g,'type="button" class="chip"')}</div>
     <div class="tnf">${seg('type','Art',[['','Alles'],['movie','Film'],['tv','Serie']])}${seg('len','Länge',TN_LEN)}${seg('src','Woher',[['mix','Gemischt'],['list','Merkliste'],['new','Neues']])}</div></div><div id="tnRes" aria-live="polite"></div>`;
-  tnQ=[];tnOld.clear();tnDuo=null;tnList('.tnc');
+  tnSaiOk();tnQ=[];tnOld.clear();tnDuo=null;tnList('.tnc');
 }
 function tnHead(){
   $('#tnFil').hidden=tnView!=='list';$('#sheetIn .tnb.top').hidden=tnView!=='list';
+  $('#tnFil').querySelectorAll('[data-v^="s-"]').forEach(b=>{b.hidden=!!tnF.type&&!SAISON.find(s=>'s'+s.id===b.dataset.v)[tnF.type]});
   $('#tnFil').querySelectorAll('[data-tn]').forEach(b=>{const on=String(tnF[b.dataset.tn])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
 }
 // Hinweis statt Vorschlag. true = es gibt nichts zu suchen
@@ -1777,7 +1809,7 @@ document.addEventListener('click',e=>{
   if(k==='duo'||k==='again'){if(k==='duo')tnDuo=null;return tnVote(true)}
   if(k==='no')return tnVote(true);
   if(k==='yes'){if(tnDuo.yes)return tnPick(tnDuo.h,true);tnDuo.yes=true;return tnVote(false)}
-  tnF[k]=k==='len'?+v:v;save('fp_tn',tnF);tnQ=[];tnOld.clear();tnList();
+  tnF[k]=k==='len'?+v:v;tnSaiOk();save('fp_tn',tnF);tnQ=[];tnOld.clear();tnList();
 });
 // Neue und bald kommende Folgen bei Serien auf der Merkliste
 const NEW_DAYS=14,SOON_DAYS=30;
@@ -1989,17 +2021,16 @@ function loadGenres(){
 let dCur=1,dOrder=null,dType=load('fp_dtype','movie'),dSel=load('fp_dgen',[]),dPage=1,dPages=1,dList=[],dReq=0,dStarted=false;
 $('#dSort').value=load('fp_dsort','mix');$('#dMine').checked=!!load('fp_dmine',false);
 const dGenres=()=>dType==='movie'?gMovie:gTv;
-// Saison-Rubrik Weihnachten: jedes Jahr vom 15. November bis 6. Januar. Kein TMDB-Genre, sondern das Stichwort „christmas“.
-const XMAS=-24,XMAS_KW='207317',xmasOn=()=>{const d=new Date(),n=(d.getMonth()+1)*100+d.getDate();return n>=1115||n<=106};
-const xmasName=()=>dType==='movie'?'🎄 Weihnachtsfilme':'🎄 Weihnachtsserien',isXmas=()=>dSel.includes(XMAS)&&xmasOn();
-if(!xmasOn())dSel=dSel.filter(x=>x!==XMAS);
+const saiSel=()=>{const x=saiNow(dType);return x&&dSel.includes(x.id)?x:null};
+dSel=dSel.filter(x=>x>0||x===saiNow(dType)?.id);
 function renderDChips(){
   $('#dMovie').classList.toggle('on',dType==='movie');$('#dTv').classList.toggle('on',dType==='tv');
   $('#dMovie').setAttribute('aria-pressed',dType==='movie');$('#dTv').setAttribute('aria-pressed',dType==='tv');
-  genBar($('#dGen'),'data-g',[...(xmasOn()?[{v:XMAS,l:xmasName(),on:isXmas(),pin:true}]:[]),...dGenres().map(g=>({v:g.id,l:g.name,on:dSel.includes(g.id)}))]);
-  const names=dSel.map(id=>id===XMAS?(isXmas()?xmasName():''):gName.get(id)).filter(Boolean);
+  const sn=saiNow(dType),sel=saiSel();
+  genBar($('#dGen'),'data-g',[...(sn?[{v:sn.id,l:sn[dType].l,on:!!sel,pin:true}]:[]),...dGenres().map(g=>({v:g.id,l:g.name,on:dSel.includes(g.id)}))]);
+  const names=dSel.map(id=>id<0?(sel?sel[dType].l:''):gName.get(id)).filter(Boolean);
   const sortName={mix:'Bunt gemischt',pop:'Beliebt',top:'Am besten bewertet',new:'Neu erschienen'}[$('#dSort').value];
-  $('#dTitle').textContent=(names.length?names.join(' · '):sortName)+(isXmas()&&names.length===1?'':' – '+(dType==='movie'?'Filme':'Serien'));
+  $('#dTitle').textContent=(names.length?names.join(' · '):sortName)+(sel&&names.length===1?'':' – '+(dType==='movie'?'Filme':'Serien'));
 }
 function dParams(){
   const p={page:dCur,include_adult:'false',watch_region:'DE'};
@@ -2017,8 +2048,8 @@ function dParams(){
   const vo=$('#dVote').value;
   if(vo){p['vote_average.gte']=vo;if(!p['vote_count.gte'])p['vote_count.gte']='50'}
   const gs=dSel.filter(x=>x>0);if(gs.length)p.with_genres=gs.join('|');
-  // Weihnachten: kleinere Auswahl, darum weniger Stimmen verlangen
-  if(isXmas()){p.with_keywords=XMAS_KW;const mv=dType==='movie';if(so==='mix')p['vote_count.gte']=mv?'30':'3';if(so==='top')p['vote_count.gte']=mv?'150':'10'}
+  const sn=saiSel();
+  if(sn){const x=sn[dType];saiParams(p,x,gs);if(so==='mix')p['vote_count.gte']=x.n;if(so==='top')p['vote_count.gte']=Math.max(x.n,dType==='movie'?150:10);if(x.min&&so!=='new'&&!(+vo>x.min))p['vote_average.gte']=x.min}
   if($('#dMine').checked&&mine.length){p.with_watch_providers=mine.join('|');p.with_watch_monetization_types='flatrate|free|ads'}
   return p;
 }
@@ -2067,7 +2098,7 @@ $('#dGen').addEventListener('click',e=>{
   dSel=id?(dSel.includes(id)?dSel.filter(x=>x!==id):[...dSel,id]):[];
   save('fp_dgen',dSel);loadDiscover();
 });
-const setType=t=>{if(dType===t)return;dType=t;dSel=dSel.filter(x=>x===XMAS);save('fp_dtype',t);save('fp_dgen',dSel);dFilterUi();loadDiscover()};
+const setType=t=>{if(dType===t)return;dType=t;dSel=dSel.filter(x=>x<0&&x===saiNow(t)?.id);save('fp_dtype',t);save('fp_dgen',dSel);dFilterUi();loadDiscover()};
 $('#dMovie').addEventListener('click',()=>setType('movie'));
 $('#dTv').addEventListener('click',()=>setType('tv'));
 $('#dSort').addEventListener('change',e=>{save('fp_dsort',e.target.value);loadDiscover()});
