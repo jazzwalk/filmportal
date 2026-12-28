@@ -702,7 +702,7 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
 <script>
 {
-const VERSION='2026-12-28.7';
+const VERSION='2026-12-28.8';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -786,9 +786,9 @@ const personGrid=ps=>`<div class="grid">${ps.map(p=>`<button class="card" data-p
 const personChips=ps=>`<h3 class="simh">Personen</h3><div class="chips">${ps.map(p=>`<button class="chip" data-person="${p.id}" data-pname="${esc(p.title)}">${esc(p.title)}</button>`).join('')}</div><h3 class="simh">Filme und Serien</h3>`;
 async function showPerson(id,name){
   closeSheet();if(location.hash!=='#suche')location.hash='suche';
-  const el=$('#sres');skel(el);
+  const el=$('#sres'),my=++sReq;skel(el);
   try{
-    const d=await tmdb(`/person/${id}/combined_credits`);
+    const d=await tmdb(`/person/${id}/combined_credits`);if(my!==sReq)return;
     const m=new Map();
     const add=(x,role)=>{if(x.media_type!=='movie'&&x.media_type!=='tv')return;if(/^(self|himself|herself|selbst)/i.test(x.character||''))return;const t=norm(x);const o=m.get(uid(t));if(o){if(role&&!o.role.includes(role))o.role.push(role)}else m.set(uid(t),{t,role:role?[role]:[],pop:x.popularity||0})};
     (d.cast||[]).forEach(x=>add(x,x.character?'als '+x.character:''));
@@ -797,7 +797,7 @@ async function showPerson(id,name){
     const ex={};list.forEach(o=>{if(o.role.length)ex[uid(o.t)]=`<div class="cm">${esc(o.role.join(', '))}</div>`});
     grid(el,list.map(o=>o.t),ex,{pick:true});
     el.insertAdjacentHTML('afterbegin',`<div class="dhead"><h2>Mit ${esc(name)}</h2><span class="cm">${m.size} Titel${m.size>60?', die 60 bekanntesten':''}</span></div>`);
-  }catch(err){errBox(el,err.message)}
+  }catch(err){if(my===sReq)errBox(el,err.message)}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-person]');if(b){e.stopPropagation();showPerson(+b.dataset.person,b.dataset.pname)}},true);
 
@@ -880,22 +880,23 @@ const errBox=(el,m)=>emptyBox(el,{i:'⚠️',t:'Das hat nicht geklappt',x:esc(m)
 const skel=(el,n=12)=>{el.innerHTML=`<div class="grid skel" aria-busy="true" aria-label="Wird geladen">${'<div class="sk"><div class="skp"></div><div class="skl"></div><div class="skl s"></div></div>'.repeat(n)}</div>`};
 const skelRows=(el,n=4)=>{el.innerHTML=`<div class="skrows" aria-busy="true">${'<div class="skr"></div>'.repeat(n)}</div>`};
 
-// Suche
+// Suche. sReq zählt mit, damit eine alte Antwort nichts Neues überschreibt
+let sReq=0;
 function syncQseg(){const v=$('#qtype').value;document.querySelectorAll('#qseg [data-q]').forEach(b=>{b.classList.toggle('on',b.dataset.q===v);b.setAttribute('aria-pressed',b.dataset.q===v)})}
 $('#qseg').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('#qtype').value=b.dataset.q;syncQseg();if($('#q').value.trim())$('#sform').requestSubmit()});
 syncQseg();
 $('#sform').addEventListener('submit',async e=>{
   e.preventDefault();syncQseg();const q=$('#q').value.trim(),ty=$('#qtype').value;if(!q)return;
-  const el=$('#sres');skel(el);
+  const el=$('#sres'),my=++sReq;skel(el);
   try{
     const d=await tmdb('/search/'+ty,{query:q,include_adult:'false'});
-    save('fp_lastq',{q,ty});
+    if(my!==sReq)return;
     if(ty==='person'){const ps=d.results.map(normP);if(ps.length)el.innerHTML=personGrid(ps);else emptyBox(el,{i:'🎭',t:'Niemand gefunden',x:'Prüfe die Schreibweise oder versuche nur den Nachnamen.'});return}
     const list=d.results.filter(x=>ty!=='multi'||x.media_type==='movie'||x.media_type==='tv').map(x=>norm(x,ty==='multi'?null:ty));
     const ps=ty==='multi'?d.results.filter(x=>x.media_type==='person').slice(0,8).map(normP):[];
     if(!list.length&&ps.length){el.innerHTML=personGrid(ps);return}
     grid(el,list,{},{pick:true});if(ps.length)el.insertAdjacentHTML('afterbegin',personChips(ps));
-  }catch(err){errBox(el,err.message)}
+  }catch(err){if(my===sReq)errBox(el,err.message)}
 });
 
 // Vorschläge beim Tippen
@@ -930,6 +931,9 @@ sug.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.pr
 qIn.addEventListener('blur',()=>setTimeout(hideSug,100));
 qIn.addEventListener('focus',()=>{if(sugList.length&&qIn.value.trim().length>1)drawSug(qIn.value.trim())});
 $('#sform').addEventListener('submit',()=>{hideSug();qIn.blur()});
+
+// Beim Verlassen des Reiters alles leeren, damit die nächste Suche frisch beginnt
+function resetSearch(){sReq++;clearTimeout(sugTimer);sugCtl?.abort();sugList=[];hideSug();qIn.value='';$('#qtype').value='multi';syncQseg();$('#sres').innerHTML=''}
 
 // Details
 document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openDetail(shown.get(c.dataset.k))});
@@ -2343,6 +2347,7 @@ function route(){
 function updListCounts(){document.querySelectorAll('.lc[data-c=n]').forEach(e=>e.textContent=doing.length?'('+doing.length+')':'');document.querySelectorAll('.lc[data-c=w]').forEach(e=>e.textContent=watch.length?'('+watch.length+')':'');document.querySelectorAll('.lc[data-c=s]').forEach(e=>e.textContent=seen.length?'('+seen.length+')':'')}
 function showView(v){
   const ok=['entdecken','suche','empfehlungen','schaue','merkliste','gesehen','einstellungen'].includes(v)?v:'entdecken';
+  if(lastView==='suche'&&ok!=='suche')resetSearch();
   lastView=ok;closeSheet();
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok||(a.dataset.v2||'').split(' ').includes(ok)));$('#gear').classList.toggle('on',ok==='einstellungen');
@@ -2374,7 +2379,7 @@ $('#updBtn').addEventListener('click',()=>{const q=new URLSearchParams(location.
 $('#updX').addEventListener('click',()=>{$('#upd').hidden=true});
 setTimeout(()=>checkUpdate(true),100);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(true)});
-const lq=load('fp_lastq',null);if(lq&&key){$('#q').value=lq.q;$('#qtype').value=lq.ty;$('#sform').requestSubmit()}
+localStorage.removeItem('fp_lastq');
 }
 </script>
 </body>
