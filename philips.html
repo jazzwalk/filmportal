@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Filmportal auf dem Philips-Fernseher</title>
+<meta name="description" content="So kommt Mein Filmportal auf einen Philips-Fernseher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a12;--panel:rgb(255 255 255/.045);--ink:#f3f2f8;--mute:#a3a1b8;--line:rgb(255 255 255/.09);--red:#ff9a6b;--grad:linear-gradient(135deg,#ff4d6d,#ff8a3d 60%,#ffb547)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 16px 8px}
+h1{font:800 32px/1.1 Outfit,Inter,sans-serif;margin:0}
+h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:6px 0 0}
+a{color:var(--red);font-weight:600}
+.note{color:var(--mute);font-size:15px}
+ol{list-style:none;padding:0;margin:18px 0;counter-reset:s}
+ol>li{counter-increment:s;position:relative;padding:14px 0 14px 48px;border-top:1px solid var(--line)}
+ol>li::before{content:counter(s);position:absolute;left:0;top:13px;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#1a0a10;font:800 17px/32px Outfit,sans-serif;text-align:center}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px}
+summary{font-weight:600;cursor:pointer}
+img{display:block;width:100%;max-width:480px;border-radius:12px;margin:12px 0}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:20px 16px}footer a{color:inherit;font-weight:400}
+@media(max-width:480px){dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:6px}}
+@media print{body,.note,dt,footer{background:#fff;color:#000}h1 span{color:#000;background:none}a{color:#000}details{display:none}}
+h2{font:700 22px/1.2 Outfit,Inter,sans-serif;margin:30px 0 0}
+code{background:var(--line);padding:2px 7px;border-radius:6px;font-size:16px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <h1>Mein <span>Film</span>portal auf Philips</h1>
+  <p class="note">Richte das Filmportal zuerst <a href="anleitung.html">am Handy ein</a>. Der Fernseher übernimmt dann alles per QR-Code.</p>
+  <p><b>Welchen Fernseher hast du?</b> Gibt es bei den Apps den <b>Google Play Store</b>? Dann nimm Weg A. Sonst Weg B.</p>
+
+  <h2>Weg A: mit Google Play Store</h2>
+  <p class="note">Google TV oder Android TV, etwa 5 Minuten</p>
+  <ol>
+    <li>Im Play Store die App <b>Downloader</b> (von AFTVnews) installieren und öffnen.</li>
+    <li>Diese Adresse eingeben und <b>Go</b> drücken:<br><code>jazzwalk.github.io/filmportal/tv/philips.apk</code></li>
+    <li>Der Fernseher fragt nach „unbekannten Apps“: in den Einstellungen für <b>Downloader</b> erlauben, zurückgehen und <b>Installieren</b> wählen.</li>
+    <li><b>Mein Filmportal</b> bei den Apps öffnen und den QR-Code mit dem Handy scannen. Fertig!</li>
+  </ol>
+  <p class="note">Hast du die Datei geschickt bekommen? Dann kannst du sie auch per USB-Stick und Dateimanager-App installieren. Die Erlaubnis für Downloader kannst du danach wieder ausschalten.</p>
+
+  <h2>Weg B: ohne Play Store</h2>
+  <p class="note">Titan OS, die meisten Philips ab 2024. Eigene Apps lassen sich dort nicht installieren, es geht aber über den Browser.</p>
+  <ol>
+    <li>Bei den Apps nach <b>Internet Browser</b> suchen und ihn öffnen.</li>
+    <li>Diese Adresse eingeben und als Lesezeichen speichern:<br><code>jazzwalk.github.io/filmportal/?tv=1</code></li>
+    <li>Den QR-Code mit dem Handy scannen. Fertig!</li>
+  </ol>
+  <p>Bewegen die Pfeiltasten nur einen Mauszeiger, nimm die Zifferntasten: <b>2 8 4 6</b> = Pfeile, <b>5</b> = OK, <b>0</b> = Zurück.</p>
+  <p class="note">Kein Browser da oder die Seite bleibt leer (vor allem bei älteren Geräten)? Dann hilft ein Google-TV-Stick am HDMI-Anschluss, mit Weg A.</p>
+</main>
+<footer>Daten und Bilder: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>. Streaming-Angaben: <a href="https://www.justwatch.com/de" target="_blank" rel="noopener">JustWatch</a>. Dieses Produkt nutzt die TMDB-API, ist aber nicht von TMDB unterstützt oder zertifiziert.</footer>
+</body>
+</html>
