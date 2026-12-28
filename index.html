@@ -533,6 +533,15 @@ html.tv .nwl{font-size:22px}html.tv .nwb{height:78px;max-width:380px}html.tv .nw
 html.tv .db{width:52px;height:52px;font-size:18px;top:130px}
 /* Flüssig scrollen: jedes Plakat für sich berechnen */
 .cw{contain:layout style}
+/* Plakate: runde Ecken, Bewertung oben links, Knöpfe als Leiste darunter. padding-top:150% = Höhe des Plakats (2:3), das können auch alte Browser */
+.card,.poster{border-radius:20px}.skel .skp,.skrow .skp{border-radius:20px}
+.rv{position:absolute;top:9px;left:9px;z-index:1;padding:3px 9px;border-radius:99px;background:rgb(10 10 18/.78);border:1px solid rgb(255 255 255/.12);font:700 13px/1.35 Inter,sans-serif;color:#fff}.rv i{font-style:normal;color:var(--acc)}
+.poster .badge~.rv{top:40px}.cw .poster .badge~.rv{top:9px}html.tv .rv{font-size:20px;padding:4px 12px}
+html:not(.tv) .cb{position:absolute;top:0;left:0;right:0;padding-top:150%;display:flex;gap:6px;pointer-events:none}
+html:not(.tv) .cb button{position:static;flex:1 1 0;width:auto;height:38px;margin-top:10px;border-radius:12px;opacity:1;background:var(--panel2);border-color:var(--line);pointer-events:auto}
+html:not(.tv) .cb button:hover{background:rgb(255 255 255/.16)}
+html:not(.tv) .cb .pick.on,html:not(.tv) .cb .db.on{background:var(--grad);border-color:transparent}html:not(.tv) .cb .wb.on{background:#fff;border-color:#fff}
+html:not(.tv) .cw .ct{margin-top:58px}
 /* Fernseher: schwache Grafik, darum keine Unschärfe, keine weichen Schatten, kaum Animationen */
 html.tv body::before{position:absolute;will-change:auto}
 html.tv header,html.tv nav,html.tv #sheet,html.tv #wiz,html.tv .close{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -580,11 +589,11 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
     </div>
     <p class="hint" id="dFskHint" hidden>Altersfreigaben (FSK) gibt es bei TMDB nur für Filme, für Serien wird dieser Filter nicht angewendet.</p>
     </div>
-    <div class="tipcard" id="dTip" hidden><strong>So geht’s:</strong> Auf jedem Plakat sind drei Knöpfe.
+    <div class="tipcard" id="dTip" hidden><strong>So geht’s:</strong> Bei jedem Plakat sind drei Knöpfe.
       <ul><li><b class="ic">♡</b> <span><b>Gesehen und gemocht.</b> Daraus entstehen deine Empfehlungen unter „Für dich“.</span></li><li><b class="ic">＋</b> <span><b>Merken.</b> Der Titel kommt auf deine Merkliste.</span></li><li><b class="ic">▶︎</b> <span><b>Schaue ich gerade.</b> Der Titel steht beim Start ganz oben.</span></li></ul>
       <button type="button" class="chip" id="dTipOk">Verstanden</button></div>
     <p class="hint" id="dPicked"></p>
-    <div class="dhead"><h2 id="dTitle">Bunt gemischt</h2><button id="dShuffle">🔀 Neu mischen</button></div>
+    <div class="dhead"><h2 id="dTitle">Bunt gemischt</h2><button id="dShuffle">✨ Neue Vorschläge</button></div>
     <div id="dres"></div>
     <button class="more" id="dMore" hidden>Mehr laden</button>
   </section>
@@ -707,7 +716,7 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
 <script>
 {
-const VERSION='2026-12-28.10';
+const VERSION='2026-12-28.11';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -853,7 +862,7 @@ const flat=p=>[...(p.flatrate||[]),...(p.free||[]),...(p.ads||[])];
 function card(t,extra=''){
   const img=t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="" loading="lazy" decoding="async">`:esc(t.title);
   const b=badge(t);
-  return `<button class="card" data-k="${esc(uid(t))}"><div class="poster">${b}${img}<div class="logos" data-logos="${esc(uid(t))}"></div></div><div class="ct">${esc(t.title)}</div><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}<span class="rt" data-run="${esc(uid(t))}"></span></div>${extra}</button>`;
+  return `<button class="card" data-k="${esc(uid(t))}"><div class="poster">${b}${img}<div class="logos" data-logos="${esc(uid(t))}"></div>${t.vote?`<span class="rv"><i aria-hidden="true">★</i> ${t.vote.toFixed(1).replace('.',',')}</span>`:''}</div><div class="ct">${esc(t.title)}</div><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}<span class="rt" data-run="${esc(uid(t))}"></span></div>${extra}</button>`;
 }
 let shown=new Map();
 function badge(t){return isDoing(t)?'<span class="badge">▶ Schaue ich</span>':isSeen(t)?'<span class="badge">Gesehen</span>':''}
@@ -863,7 +872,7 @@ const doingBtn=t=>`<button class="db${isDoing(t)?' on':''}" data-g="${esc(uid(t)
 const watchBtn=t=>`<button class="wb${isWatch(t)?' on':''}" data-w="${esc(uid(t))}" aria-pressed="${isWatch(t)}" aria-label="Merkliste" title="${isWatch(t)?'Auf der Merkliste (nochmal tippen zum Entfernen)':'Auf die Merkliste'}">${isWatch(t)?'✓':'＋'}</button>`;
 function grid(el,list,extras={},opt={}){
   list.forEach(t=>shown.set(uid(t),t));
-  const one=t=>opt.pick?`<div class="cw">${card(t,extras[uid(t)]||'')}${pickBtn(t)}${watchBtn(t)}${doingBtn(t)}</div>`:card(t,extras[uid(t)]||'');
+  const one=t=>opt.pick?`<div class="cw">${card(t,extras[uid(t)]||'')}<div class="cb">${pickBtn(t)}${watchBtn(t)}${doingBtn(t)}</div></div>`:card(t,extras[uid(t)]||'');
   const ks=list.map(uid),old=opt.add&&el.querySelector('.grid:not(.skel)'),had=old&&el._keys?.length&&old.children.length===el._keys.length&&el._keys.every((k,i)=>k===ks[i])?el._keys.length:0;
   el._keys=ks;
   if(had)old.insertAdjacentHTML('beforeend',list.slice(had).map(one).join(''));
