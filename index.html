@@ -11,7 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
 // TV-Modus: LG webOS und andere Smart-TVs, oder ?tv=1 in der Adresse
-if(/Web0S|webOS|NetCast|SmartTV|SMART-TV|Tizen|HbbTV|Android TV|GoogleTV|BRAVIA|VIDAA|PhilipsTV|Viera|\bAFT[A-Z0-9]+\b/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search))document.documentElement.classList.add('tv');
+if(/Web0S|webOS|NetCast|SmartTV|SMART-TV|Tizen|HbbTV|Android TV|GoogleTV|BRAVIA|VIDAA|PhilipsTV|Viera|NETTV|TitanOS|FilmportalTV|\bAFT[A-Z0-9]+\b/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search))document.documentElement.classList.add('tv');
+// Android-Fernseher rechnen mit 960 Punkten Breite, die TV-Ansicht ist für 1920 gebaut
+if(document.documentElement.classList.contains('tv')&&/Android/i.test(navigator.userAgent))document.querySelector('meta[name=viewport]')?.setAttribute('content','width=1920');
 </script>
 <style>
 /* VOICE: abendliches Kino, ruhig und persönlich
@@ -511,7 +513,10 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
 @media(max-width:900px){html:not(.tv) #pairBox{display:none}}
 @media(max-width:600px){.lsw{width:100%}.lsw a{flex:1 1 auto;justify-content:center;padding:0 6px;font-size:14px;white-space:nowrap}}
 /* Schaue ich gerade: eine Zeile ganz oben, Tipp springt direkt zum Dienst */
-#nowbar{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-width:0}#nowbar[hidden]{display:none}
+#topbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}#nowbar{flex:1 1 auto}.tnOpen{flex:none;font-weight:600;white-space:nowrap}#topbar .tnOpen .ls{display:none}
+@media(max-width:600px){#nowbar:not([hidden])~.tnOpen .lt{display:none}#nowbar:not([hidden])~.tnOpen .ls{display:inline}}
+.tnf{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}.tnf button{white-space:nowrap}@media(max-width:600px){.tnf .seg button{padding:0 12px;font-size:15px}}.tnb{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.tnb button{min-height:48px}html.tv .tnb button{min-height:60px}
+#nowbar{display:flex;align-items:center;gap:12px;min-width:0}#nowbar[hidden]{display:none}
 .nwl{flex:none;font:600 15px Outfit,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
 .nwr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:3px}.nwr::-webkit-scrollbar{display:none}
 .nwb{flex:none;display:flex;align-items:center;gap:10px;max-width:260px;height:56px;padding:4px 14px 4px 5px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none}
@@ -551,7 +556,7 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 </header>
 <main>
   <section class="view" id="v-entdecken">
-    <div id="nowbar" hidden></div>
+    <div id="topbar"><div id="nowbar" hidden></div><button type="button" class="tnOpen" aria-label="Was schauen wir heute?">🎲 <span class="lt">Was schauen wir heute?</span><span class="ls">Heute?</span></button></div>
     <div id="hero"></div>
     <div class="fbar">
     <div class="row">
@@ -617,6 +622,7 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
   <section class="view" id="v-merkliste">
     <div class="seg lsw" role="tablist" aria-label="Meine Listen"><a href="#schaue" data-l="schaue">▶️ Schaue ich <span class="lc" data-c="n"></span></a><a href="#merkliste" data-l="merkliste">🔖 Merkliste <span class="lc" data-c="w"></span></a><a href="#gesehen" data-l="gesehen">✅ Gesehen <span class="lc" data-c="s"></span></a></div>
     <p class="hint">Titel, die du noch sehen willst. Was bei deinen Diensten läuft, steht oben.</p>
+    <button type="button" class="tnOpen">🎲 Was schauen wir heute?</button>
     <div id="watchList"></div>
   </section>
 
@@ -692,7 +698,7 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
 <script>
 {
-const VERSION='2026-12-19.10';
+const VERSION='2026-12-28.1';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -921,6 +927,14 @@ function closeSheet(){
   if(sheetFrom&&document.contains(sheetFrom))sheetFrom.focus();
 }
 let sheetFrom=null;
+// Zurück-Taste, auch von der Android-TV-App aufgerufen: schließt, was offen ist, sonst zurück auf Entdecken. false = nichts mehr zu tun
+function tvBack(){
+  if(!$('#wiz').hidden){wizClose();return true}
+  if($('#sheet').classList.contains('on')){closeSheet();return true}
+  if(lastView&&lastView!=='entdecken'){location.hash='entdecken';return true}
+  return false;
+}
+window.fpBack=tvBack;
 // Fernbedienung: Pfeiltasten springen zum nächsten Element in dieser Richtung, Zurück schließt das Detailblatt
 const TV=document.documentElement.classList.contains('tv');
 if(TV){
@@ -947,6 +961,15 @@ if(TV){
     }
     if(m!==document.scrollingElement&&!m.contains(el))return;
     const v=view(m),r=el.getBoundingClientRect();glide(m,m.scrollTop+(r.top+r.bottom)/2-(v.top+v.bottom)/2)};
+  // Philips-Browser (Titan OS): die Pfeiltasten bewegen dort nur den Mauszeiger, darum gehen auch die Ziffern
+  // 2/8/4/6 = Pfeile, 5 = OK, 0 = Zurück
+  if(/NETTV|TitanOS/i.test(navigator.userAgent))addEventListener('keydown',e=>{
+    const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!['checkbox','button','submit'].includes(a.type))return;
+    if(e.key==='Backspace'||e.key==='0'){if(tvBack()||e.key==='0')e.preventDefault();return}
+    if(e.key==='5'){e.preventDefault();if(a&&a!==document.body){if(a.tagName==='SELECT'&&a.showPicker)try{a.showPicker()}catch(x){}else a.click()}return}
+    const k={2:'ArrowUp',8:'ArrowDown',4:'ArrowLeft',6:'ArrowRight'}[e.key];
+    if(k){e.preventDefault();(a||document.body).dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}))}
+  });
   addEventListener('keydown',e=>{
     if(e.keyCode===461||e.keyCode===10009||e.key==='GoBack'||e.key==='BrowserBack'){
       if($('#sheet').classList.contains('on')){e.preventDefault();closeSheet()}
@@ -1547,6 +1570,56 @@ $('#doingList').addEventListener('click',e=>{
   seen=[{...t,liked:was?was.liked!==false:true,date:new Date().toLocaleDateString('de-DE')},...seen.filter(x=>uid(x)!==uid(t))];
   save('fp_seen',seen);saveDoing();recDirty=true;renderDoing();renderSeen();syncMarks(t);updListCounts();
   toast('✓ Fertig! Steht jetzt unter „Gesehen“.',undo);
+});
+// Was schauen wir heute? Zufälliger Titel von der Merkliste, der bei den eigenen Diensten im Abo oder kostenlos läuft
+let tnF={type:'',len:0,...load('fp_tn',{})},tnQ=[],tnReq=0,tnHits=0,tnLast='',tnT=null;
+const TN_LEN=[[0,'Egal wie lang'],[60,'bis 1 Std.'],[120,'bis 2 Std.']];
+const tnMin=(t,d)=>t.type==='movie'?d.runtime||0:(d.episode_run_time||[]).find(x=>x>0)||d.last_episode_to_air?.runtime||d.next_episode_to_air?.runtime||0;
+const tnFill=()=>{tnQ=watch.filter(t=>!tnF.type||t.type===tnF.type);for(let i=tnQ.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tnQ[i],tnQ[j]]=[tnQ[j],tnQ[i]]}
+  // nach einer vollen Runde nicht gleich derselbe Titel noch einmal
+  if(tnQ.length>1&&uid(tnQ[0])===tnLast)tnQ.push(tnQ.shift());tnHits=0};
+function tnOpen(){
+  const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;
+  $('#sheet').classList.add('on');si.scrollTop=0;detailK='heute';detailT=null;
+  const seg=(k,l,a)=>`<div class="seg" role="group" aria-label="${l}">${a.map(([v,n])=>`<button type="button" data-tn="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
+  si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><h2>🎲 Was schauen wir heute?</h2><div class="tnf">${seg('type','Art',[['','Alles'],['movie','Film'],['tv','Serie']])}${seg('len','Länge',TN_LEN)}</div><div id="tnRes" aria-live="polite"></div>`;
+  tnFill();tnNext('a.pv');
+}
+async function tnNext(foc){
+  const my=++tnReq,el=$('#tnRes'),ok=()=>my===tnReq&&detailK==='heute'&&el.isConnected&&$('#sheet').classList.contains('on');
+  $('#sheetIn').querySelectorAll('[data-tn=type],[data-tn=len]').forEach(b=>{const on=String(tnF[b.dataset.tn])===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const box=o=>{emptyBox(el,o);if(TV&&foc)(el.querySelector('a,button')||$('#sheetIn .close')).focus()};
+  if(!key)return box({i:'🔑',t:'Erst einrichten',x:'Dafür braucht das Filmportal deinen TMDB-Schlüssel.',a:'<a class="chip" href="#einstellungen">Zu den Einstellungen</a>'});
+  if(!watch.length)return box({i:'🔖',t:'Deine Merkliste ist leer',x:'Merk dir mit ＋ ein paar Titel. Dann schlage ich dir hier einen davon vor.',a:'<a class="chip" href="#entdecken">Titel entdecken</a>'});
+  if(!mine.length)return box({i:'📺',t:'Welche Dienste hast du?',x:'Wähle zuerst deine Streaming-Dienste aus. Dann kommen nur Titel, die du gleich schauen kannst.',a:'<a class="chip" href="#einstellungen">Dienste auswählen</a>'});
+  el.innerHTML='<p class="hint">Ich suche etwas aus …</p>';
+  let hit=null,err=null,round=0;
+  while(!hit&&round<2){
+    if(!tnQ.length){if(!tnHits)break;round++;tnFill()}
+    // in kleinen Gruppen prüfen, meist reicht die erste
+    const part=tnQ.splice(0,6),res=await Promise.all(part.map(t=>details(t).then(d=>{
+      const f=flat(d['watch/providers']?.results?.DE||{}).filter((p,i,a)=>mine.includes(p.provider_id)&&a.findIndex(x=>x.provider_id===p.provider_id)===i),m=tnMin(t,d);
+      return f.length&&(!tnF.len||(m&&m<=tnF.len))?{t,d,f}:null}).catch(e=>{err=e;return null})));
+    if(!ok())return;
+    const i=res.findIndex(Boolean);if(i>=0){hit=res[i];tnQ=[...part.slice(i+1),...tnQ]}
+  }
+  if(!hit){if(err)errBox(el,err.message);else box({i:'🤷',t:'Gerade nichts Passendes',x:'Von deiner Merkliste läuft mit dieser Auswahl nichts bei deinen Diensten.',a:'<a class="chip" href="#merkliste">Zur Merkliste</a><a class="chip" href="#entdecken">Titel entdecken</a>'});return}
+  const {t,d,f}=hit;if(foc==='[data-tn=next]'&&uid(t)===tnLast)toast('Das ist gerade der einzige passende Titel.');tnHits++;tnLast=uid(t);tnT=t;shown.set(uid(t),t);curTitle=d.title||d.name||t.title;
+  const m=runLabel(t,d),o=d.overview||'';
+  el.innerHTML=`<div class="dtop"><div class="poster">${t.poster?`<img src="${IMG}w342${esc(t.poster)}" alt="">`:esc(t.title)}</div><div><h2>${esc(t.title)}</h2><p class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${m?' · '+esc(m):''}${t.vote?' · ★ '+t.vote.toFixed(1):''}</p><p class="cm">${esc((d.genres||[]).map(x=>x.name).join(', '))}</p></div></div>
+    <p>${esc(o.length>260?o.slice(0,260).replace(/\s+\S*$/,'')+' …':o)}</p><div class="prov">${pvHtml(f,'Gleich anschauen')}</div>
+    <div class="tnb"><button type="button" class="pri" data-tn="next">🎲 Anderer Vorschlag</button><button type="button" data-tn="det">Details</button></div>`;
+  upLinks(el,{...t,title:curTitle});
+  if(TV&&foc)el.querySelector(foc)?.focus();
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('.tnOpen'))return tnOpen();
+  const b=e.target.closest('[data-tn]');
+  if(!b){if(detailK==='heute'&&e.target.closest('#tnRes a[href^="#"]'))closeSheet();return}
+  const k=b.dataset.tn;
+  if(k==='det')return openDetail(tnT);
+  if(k==='next')return tnNext('[data-tn=next]');
+  tnF[k]=k==='len'?+b.dataset.v:b.dataset.v;save('fp_tn',tnF);tnFill();tnNext();
 });
 // Neue und bald kommende Folgen bei Serien auf der Merkliste
 const NEW_DAYS=14,SOON_DAYS=30;
