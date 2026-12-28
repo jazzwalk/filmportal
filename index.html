@@ -702,7 +702,7 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
 <script>
 {
-const VERSION='2026-12-28.5';
+const VERSION='2026-12-28.6';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2259,7 +2259,7 @@ async function pairShow(){
     me=await pairLink(ch,raw,async d=>{
       if(d.t!=='data'||pairS!==me)return;me.send({t:'ack'});
       if(used)return;used=true;$('#pairSt').textContent='Handy gefunden. Übernehme deine Daten …';
-      try{await pairApply(d);setTimeout(()=>{if(pairS===me){save('fp_wizdone',1);wizClose();location.hash='entdecken';toast('✓ Verbunden. Deine Listen sind da.')}},1500)}
+      try{await pairApply(d);setTimeout(()=>{if(pairS===me){if(!mine.length)return wizOpen(key?7:0);save('fp_wizdone',1);wizClose();location.hash='entdecken';toast('✓ Verbunden. Deine Listen sind da.')}},1500)}
       catch(err){used=false;$('#pairSt').textContent=err.message}
     },()=>{if(pairS===me&&!used)$('#pairSt').textContent='Bereit. Warte auf dein Handy …'});
     pairS=me;
@@ -2279,13 +2279,15 @@ async function pairApply(d){
 // Sender (Handy): erst nach ausdrücklicher Bestätigung schicken
 async function pairSend(ch,raw){
   pairStop();
-  if(!ownKey()&&!(key&&mine.length)){pairUi('Hier ist noch nichts eingerichtet',`<p>In diesem Browser ist dein Filmportal noch nicht eingerichtet. Öffne den Link in dem Browser, in dem du das Filmportal sonst benutzt.</p><p class="hint">Tipp: Kopiere die Adresse aus der Adresszeile nicht weiter, sondern scanne den Code dort neu.</p>`,LATER);return}
+  // iPhone: Das Symbol auf dem Startbildschirm hat einen eigenen Speicher, der Code öffnet aber Safari. Dort reicht die Einladung, die Dienste fragt dann der Fernseher.
+  if(!key){pairUi('Hier ist noch nichts eingerichtet',`<p>In diesem Browser ist dein Filmportal noch nicht eingerichtet. Öffne den Link in dem Browser, in dem du das Filmportal sonst benutzt.</p><p class="hint">Tipp: Kopiere die Adresse aus der Adresszeile nicht weiter, sondern scanne den Code dort neu.</p>`,LATER);return}
+  pairUi('Mit diesem Gerät verbinden?','<p>Einen Moment …</p>',LATER);
   let ok=false,me;
   try{me=await pairLink(ch,raw,d=>{if(d.t!=='ack'||ok||pairS!==me)return;ok=true;pairStop();
-    pairUi('✓ Verbunden',`<p>Dein anderes Gerät hat jetzt ${ownKey()?'Schlüssel, ':''}Dienste, Gesehen und Merkliste.</p><p class="hint">${ghTok?'Der Geräte-Sync ist dort auch eingerichtet. Änderungen werden ab jetzt automatisch abgeglichen.':'Das war eine einmalige Kopie. Damit Änderungen automatisch abgeglichen werden, richte am Handy unter Einstellungen den Geräte-Sync ein und scanne danach noch einmal.'}</p>`,'<button class="pri" data-w="later">Fertig</button>')},()=>{})}
+    pairUi('✓ Verbunden',`<p>${mine.length?`Dein anderes Gerät hat jetzt ${ownKey()?'Schlüssel, ':''}Dienste, Gesehen und Merkliste.`:'Wähle jetzt am Fernseher noch deine Streaming-Dienste aus.'}</p><p class="hint">${ghTok?'Der Geräte-Sync ist dort auch eingerichtet. Änderungen werden ab jetzt automatisch abgeglichen.':'Das war eine einmalige Kopie. Damit Änderungen automatisch abgeglichen werden, richte am Handy unter Einstellungen den Geräte-Sync ein und scanne danach noch einmal.'}</p>`,'<button class="pri" data-w="later">Fertig</button>')},()=>{})}
   catch(err){pairUi('Das hat nicht geklappt','<p>Der Code ist ungültig. Bitte scanne ihn noch einmal.</p>',LATER);return}
   pairS=me;
-  pairUi('Mit diesem Gerät verbinden?',`<p>Steht auf deinem Fernseher gerade diese Zahl?</p><div class="pcode">${me.code}</div><p>Dann werden ${ownKey()?'dein TMDB-Schlüssel, ':''}${inv?'deine Einladung, ':''}${wmKey?'dein Watchmode-Schlüssel, ':''}${ghTok?'dein GitHub-Token, ':''}deine Dienste, Gesehen und Merkliste verschlüsselt dorthin geschickt.</p><p class="hint"><b>Nur verbinden, wenn du den Code gerade selbst auf deinem eigenen Gerät gescannt hast.</b></p><p class="wst" id="pairSt" role="status"></p>`,LATER+'<button class="pri" id="pairGo">Verbinden</button>');
+  pairUi('Mit diesem Gerät verbinden?',`<p>Steht auf deinem Fernseher gerade diese Zahl?</p><div class="pcode">${me.code}</div><p>Dann werden ${ownKey()?'dein TMDB-Schlüssel, ':''}${inv&&mine.length?'deine Einladung, ':''}${wmKey?'dein Watchmode-Schlüssel, ':''}${ghTok?'dein GitHub-Token, ':''}${mine.length?'deine Dienste, Gesehen und Merkliste':'dein Zugang'} verschlüsselt dorthin geschickt.</p><p class="hint"><b>Nur verbinden, wenn du den Code gerade selbst auf deinem eigenen Gerät gescannt hast.</b></p><p class="wst" id="pairSt" role="status"></p>`,LATER+'<button class="pri" id="pairGo">Verbinden</button>');
   $('#pairGo').onclick=async()=>{const st=$('#pairSt'),go=$('#pairGo');go.disabled=true;st.className='wst';st.textContent='Sende …';
     for(let i=0;i<16&&!ok&&pairS===me;i++){if(me.isUp()&&i%2===0)await me.send({t:'data',key:ownKey(),inv,wmk:wmKey,tok:ghTok||'',seen,watch,doing,mine});await new Promise(r=>setTimeout(r,1000))}
     if(!ok&&pairS===me){go.disabled=false;st.className='wst bad';st.textContent='Keine Antwort. Ist der Code auf dem Fernseher noch zu sehen? Dann tippe noch einmal auf „Verbinden“.'}};
