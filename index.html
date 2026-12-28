@@ -516,7 +516,7 @@ html.tv .hbtn{width:60px;height:60px;font-size:26px}
 #topbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}#nowbar{flex:1 1 auto}.tnOpen{flex:none;font-weight:600;white-space:nowrap}#topbar .tnOpen .ls{display:none}
 @media(max-width:600px){#nowbar:not([hidden])~.tnOpen .lt{display:none}#nowbar:not([hidden])~.tnOpen .ls{display:inline}}
 .tnl{margin:16px 0 8px;font-weight:600}.tnm{display:flex;flex-wrap:wrap;gap:8px}.tnb.top{margin-top:14px}.tnb.top .pri{font-size:18px;padding:0 24px;min-height:54px}.tnb[hidden],#tnFil[hidden]{display:none}#tnRes .tnb+.dtop{margin-top:20px}
-.tng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tnc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font-size:16px;white-space:normal;min-width:0}.tnc .poster{margin-bottom:6px;width:100%}.tnc .poster img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.tnc b{overflow-wrap:anywhere}.tnc .cm{font-size:14px}
+.tnk{display:flex;flex-direction:column;gap:8px;min-width:0}.tnk .tnc{flex:1 1 auto;justify-content:flex-start}.tnx{align-self:flex-start;max-width:100%;font-size:13px;color:var(--mute);white-space:nowrap}html.tv .tnx{font-size:18px}.tnk.skel{opacity:.35}@media(max-width:600px){.tnx .lt{display:none}.tnx .ls{display:inline}.tnx{padding:0 10px}}.tng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tnc{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;border:0;background:none;color:var(--ink);text-align:left;font-size:16px;white-space:normal;min-width:0}.tnc .poster{margin-bottom:6px;width:100%}.tnc .poster img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.tnc b{overflow-wrap:anywhere}.tnc .cm{font-size:14px}
 html.tv .tnc{font-size:22px}html.tv .tnc .cm{font-size:18px}html.tv .tnb.top .pri{font-size:24px}.tnw{font-size:22px;font-weight:700;margin:14px 0 4px}
 @media(max-width:600px){.tng{gap:10px}.tnc{font-size:14px}.tnc .cm{font-size:12px}.tnm{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}.tnm .chip{flex:none}.tnb.top button{flex:1 1 auto}}
 .tnf{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}.tnf button{white-space:nowrap}@media(max-width:600px){.tnf .seg button{padding:0 12px;font-size:15px}}.tnb{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.tnb button{min-height:48px}html.tv .tnb button{min-height:60px}
@@ -549,8 +549,8 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 <header>
   <h1>Mein <span>Film</span>portal</h1>
   <a href="#einstellungen" id="gear" class="hbtn" aria-label="Einstellungen" title="Einstellungen">⚙️</a>
-  <div class="bellw"><button id="bell" aria-label="Benachrichtigungen" aria-expanded="false" aria-controls="bellP" title="Neue Folgen deiner Serien">🔔<span class="bc" hidden></span></button>
-    <div id="bellP" hidden><div class="bh"><strong>Deine Serien</strong><span class="cm">Merkliste und Gesehen</span></div><div id="bellL"><p class="hint">Keine neuen Folgen.</p></div></div></div>
+  <div class="bellw"><button id="bell" aria-label="Benachrichtigungen" aria-expanded="false" aria-controls="bellP" title="Neu bei deinen Diensten und neue Folgen">🔔<span class="bc" hidden></span></button>
+    <div id="bellP" hidden><div class="bh"><strong>Neuigkeiten</strong><span class="cm">Merkliste und Serien</span></div><div id="bellL"><p class="hint">Gerade nichts Neues.</p></div></div></div>
   <nav id="nav">
     <a href="#entdecken" data-v="entdecken"><span class="ni" aria-hidden="true">🎬</span><span class="nl">Entdecken</span></a>
     <a href="#suche" data-v="suche"><span class="ni" aria-hidden="true">🔍</span><span class="nl">Suche</span></a>
@@ -675,6 +675,11 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
       <input type="search" id="pfilter" placeholder="Anbieter filtern" aria-label="Anbieter filtern">
       <div class="provpick" id="provpick"><p class="hint">Lade Dienste …</p></div>
     </div>
+    <div class="box" id="noBox" hidden>
+      <h2>Nicht mehr vorschlagen</h2>
+      <p>Diese Titel tauchen bei den Empfehlungen und bei „Was schauen wir heute?“ nicht mehr auf. Tippe auf einen, um ihn wieder zuzulassen.</p>
+      <div class="chips" id="noList"></div>
+    </div>
     <div class="box">
       <h2>Sichern und übertragen</h2>
       <p>Deine Liste liegt nur in diesem Browser. Kopiere sie hier heraus oder füge eine gesicherte Liste ein, um sie auf ein anderes Gerät zu bringen. „Nur Streaming-Dienste“ überträgt nur deine angehakten Anbieter, etwa auf den Fernseher oder an jemanden mit denselben Abos; Gesehen und Merkliste bleiben dort unverändert.</p>
@@ -702,7 +707,7 @@ html.tv .skp,html.tv .skl,html.tv .skr,html.tv #sheet.on #sheetIn,html.tv #wizIn
 
 <script>
 {
-const VERSION='2026-12-28.8';
+const VERSION='2026-12-28.9';
 const IMG='https://image.tmdb.org/t/p/', API='https://api.themoviedb.org/3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -722,6 +727,9 @@ const uid=t=>t.type+':'+t.id;
 const isSeen=t=>seen.find(s=>uid(s)===uid(t));
 const isDoing=t=>doing.some(s=>uid(s)===uid(t));
 const isWatch=t=>watch.some(s=>uid(s)===uid(t));
+// Nicht mehr vorschlagen: gilt für Empfehlungen, „Was schauen wir heute?“ und den Tipp oben. Suche und Entdecken zeigen weiter alles.
+let nope=load('fp_no',[]);
+const isNo=t=>nope.some(s=>uid(s)===uid(t));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // TMDB-Zwischenspeicher auf dem Gerät (IndexedDB): frisch → direkt nehmen; älter → sofort zeigen und im Hintergrund erneuern;
@@ -815,6 +823,13 @@ function details(t){
   const k=uid(t);
   if(!detCache.has(k))detCache.set(k,tmdb(`/${t.type}/${t.id}`,{append_to_response:'credits,videos,watch/providers,keywords',include_video_language:'de,en,null'}).catch(e=>{detCache.delete(k);throw e}));
   return detCache.get(k);
+}
+// Schlank, ohne Besetzung und Videos: reicht zum Prüfen von Vorschlägen und lädt ein Vielfaches schneller
+const liteCache=new Map();
+function detLite(t){
+  const k=uid(t);if(detCache.has(k))return detCache.get(k);
+  if(!liteCache.has(k))liteCache.set(k,tmdb(`/${t.type}/${t.id}`,{append_to_response:'watch/providers,keywords'}).catch(e=>{liteCache.delete(k);throw e}));
+  return liteCache.get(k);
 }
 const fmtMin=m=>m>=60?Math.floor(m/60)+' Std.'+(m%60?' '+(m%60)+' Min.':''):m+' Min.';
 const runShort=(t,d)=>{
@@ -1525,10 +1540,11 @@ async function similar(t){
 }
 function seenButtons(t){
   const box=$('#seenBtns');if(!box)return;const s=isSeen(t);
-  box.innerHTML=`<span class="cm sl">Gesehen:</span><button class="${s&&s.liked!==false?'on':''}" data-a="like" title="Gesehen, gefiel mir">♥ Gefiel mir</button><button class="${s&&s.liked===false?'on':''}" data-a="dislike" title="Gesehen, gefiel mir nicht">✕ Nicht so</button>${s?'<button data-a="del" title="Doch nicht gesehen">Zurücksetzen</button>':''}<button class="${isWatch(t)?'on':''}" data-a="watch">${isWatch(t)?'✓ Auf der Merkliste':'＋ Merkliste'}</button><button class="${isDoing(t)?'on':''}" data-a="doing" aria-pressed="${isDoing(t)}">${isDoing(t)?'✓ Schaue ich gerade':'▶ Schaue ich gerade'}</button>`;
+  box.innerHTML=`<span class="cm sl">Gesehen:</span><button class="${s&&s.liked!==false?'on':''}" data-a="like" title="Gesehen, gefiel mir">♥ Gefiel mir</button><button class="${s&&s.liked===false?'on':''}" data-a="dislike" title="Gesehen, gefiel mir nicht">✕ Nicht so</button>${s?'<button data-a="del" title="Doch nicht gesehen">Zurücksetzen</button>':''}<button class="${isWatch(t)?'on':''}" data-a="watch">${isWatch(t)?'✓ Auf der Merkliste':'＋ Merkliste'}</button><button class="${isDoing(t)?'on':''}" data-a="doing" aria-pressed="${isDoing(t)}">${isDoing(t)?'✓ Schaue ich gerade':'▶ Schaue ich gerade'}</button>${s||isWatch(t)&&!isNo(t)?'':`<button class="${isNo(t)?'on':''}" data-a="no" aria-pressed="${isNo(t)}">${isNo(t)?'↩ Wieder vorschlagen':'🚫 Nicht mehr vorschlagen'}</button>`}`;
   box.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
     if(a==='watch'){toggleWatch(t);seenButtons(t);return}
     if(a==='doing'){toggleDoing(t);return}
+    if(a==='no'){const on=!isNo(t);setNo(t,on);toast(on?`„${t.title}“ wird nicht mehr vorgeschlagen.`:`„${t.title}“ darf wieder vorgeschlagen werden.`,()=>setNo(t,!on));if(TV)box.querySelector('[data-a=no]')?.focus();return}
     if(a!=='del')unwatch(t);
     seen=seen.filter(x=>uid(x)!==uid(t));
     if(a!=='del')seen.unshift({...t,liked:a==='like',date:new Date().toLocaleDateString('de-DE')});
@@ -1557,9 +1573,18 @@ document.addEventListener('click',e=>{
 // Merkliste
 function saveWatch(){save('fp_watch',watch);changed()}
 function unwatch(t){if(isDoing(t)){doing=doing.filter(x=>uid(x)!==uid(t));saveDoing();renderDoing()}if(isWatch(t)){watch=watch.filter(x=>uid(x)!==uid(t));saveWatch();renderWatch()}}
+function setNo(t,on){
+  nope=nope.filter(x=>uid(x)!==uid(t));if(on)nope.unshift({id:t.id,type:t.type,title:t.title,year:t.year||'',poster:t.poster||''});
+  save('fp_no',nope);changed();renderNo();if(recList.length&&$('#v-empfehlungen').classList.contains('on'))renderRecs();if(detailK===uid(t))seenButtons(t);
+}
+function renderNo(){
+  $('#noBox').hidden=!nope.length;
+  $('#noList').innerHTML=nope.map(t=>`<button type="button" class="chip" data-no="${esc(uid(t))}" aria-label="${esc(t.title)} wieder vorschlagen">${esc(t.title)}${t.year?` <span class="cm">${esc(t.year)}</span>`:''} <span aria-hidden="true">✕</span></button>`).join('');
+}
+$('#noList').addEventListener('click',e=>{const b=e.target.closest('[data-no]'),t=b&&nope.find(x=>uid(x)===b.dataset.no);if(!t)return;setNo(t,false);toast(`„${t.title}“ darf wieder vorgeschlagen werden.`,()=>setNo(t,true));if(TV)($('#noList button')||$('#nav a.on')).focus()});
 function toggleWatch(t){
   if(isWatch(t))watch=watch.filter(x=>uid(x)!==uid(t));
-  else{unwatch(t);watch.unshift({...t,added:new Date().toLocaleDateString('de-DE')})}
+  else{unwatch(t);if(isNo(t))setNo(t,false);watch.unshift({...t,added:new Date().toLocaleDateString('de-DE')})}
   saveWatch();renderWatch();syncMarks(t);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.wb');if(!b)return;const t=shown.get(b.dataset.w);if(!t)return;toggleWatch(t);updListCounts();tipCount();
@@ -1580,21 +1605,23 @@ async function renderWatch(){
   el.innerHTML=`<p class="hint">${watch.length} Titel gemerkt.</p><div class="seen">${watch.map(t=>`<div class="si"><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}" aria-hidden="true" tabindex="-1">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<div class="ph"></div>'}</a><div><strong><a class="tl" href="#titel/${esc(t.type)}/${t.id}" data-o="${esc(uid(t))}">${esc(t.title)}</a></strong><div class="cm">${tlabel(t)}${t.year?' · '+esc(t.year):''}${t.added?' · gemerkt am '+esc(t.added):''}</div><div class="cm" data-av="${esc(uid(t))}">${key?'Prüfe Verfügbarkeit …':''}</div>${t.type==='tv'?`<div class="cm epl" data-ep="${esc(uid(t))}"></div>`:''}</div><div class="acts"><button data-o="${esc(uid(t))}">Details</button><button data-wn="${esc(uid(t))}">▶ Schaue ich gerade</button><button data-ws="${esc(uid(t))}">✓ Schon gesehen</button><button data-wd="${esc(uid(t))}">Entfernen</button></div></div>`).join('')}</div>`;
   if(!key||!$('#v-merkliste').classList.contains('on'))return;
   fillEpisodes(el,my);
-  const res=await Promise.all(watch.map(async t=>({t,f:flat(await providers(t))})));
+  const res=await Promise.all(watch.map(availCheck));
+  if(res.some(x=>x.dirty))save('fp_watch',watch);
   if(my!==watchReq)return;
   let dirty=false;const top=[];
-  res.forEach(({t,f})=>{
+  res.forEach(({t,f,ids,ok})=>{
     const box=el.querySelector(`[data-av="${CSS.escape(uid(t))}"]`);if(!box)return;
-    const ids=myIds(f),neu=Array.isArray(t.avail)?ids.filter(id=>!t.avail.includes(id)):[];
+    if(!ok){box.textContent='Verfügbarkeit gerade nicht abrufbar';return}
+    const neu=t.fresh;
     const names=ids=>f.filter(p=>ids.includes(p.provider_id)).map(p=>esc(p.provider_name)).join(', ');
-    box.innerHTML=ids.length?`<span class="avl">✓ Bei dir: ${names(ids)}</span>${neu.length?'<span class="new">Neu verfügbar</span>':''}`
+    box.innerHTML=ids.length?`<span class="avl">✓ Bei dir: ${names(ids)}</span>${neu?'<span class="new">Neu verfügbar</span>':''}`
       :f.length?`Im Abo bei: ${f.slice(0,3).map(p=>esc(p.provider_name)).join(', ')}`:'Derzeit nicht im Abo verfügbar';
     if(ids.length)top.push(box.closest('.si'));
-    if(JSON.stringify(t.avail)!==JSON.stringify(ids)){t.avail=ids;dirty=true}
+    if(neu&&!neu.v){neu.v=1;dirty=true}
   });
   top.reverse().forEach(r=>r.parentNode.prepend(r));
   if(dirty)save('fp_watch',watch);
-  navWatch(0);
+  navWatch(0);bellRender();
 }
 $('#watchList').addEventListener('click',e=>{
   const b=e.target.closest('button,a[data-o]');if(!b)return;
@@ -1684,6 +1711,9 @@ const saiFits=(x,d)=>{const g=(d.genres||[]).map(a=>a.id),k=(d.keywords?.keyword
 // Was schauen wir heute? Drei Vorschläge von der Merkliste und passende neue Titel, alles bei den eigenen Diensten im Abo oder kostenlos.
 // tnQ = Warteschlange, tnCur = gezeigte Vorschläge, tnView = list | pick | duo
 let tnF={type:'',len:0,mood:'',src:'mix',...load('fp_tn',{})},tnQ=[],tnReq=0,tnOld=new Set(),tnCur=[],tnT=null,tnView='list',tnErr=null,tnDuo=null;
+// Vorrat: tnBuf = geprüfte Titel, die noch niemand gesehen hat; tnGen zählt hoch, wenn sich die Auswahl ändert
+let tnBuf=[],tnGen=0,tnRun=Promise.resolve(),tnSig='',tnTried=new Set();
+const TN_AHEAD=3;
 const TN_LEN=[[0,'Egal wie lang'],[60,'bis 1 Std.'],[120,'bis 2 Std.']];
 const TN_MOOD=[['','Egal'],['fun','😂 Lustig'],['thr','🔍 Spannend'],['act','💥 Action'],['rom','💕 Romantisch'],['fan','🚀 Fantasy & Sci-Fi'],['kid','🧸 Für Kinder']];
 // Genres bei TMDB. Serien haben kein Genre für Romantik, dort hilft beim Suchen ein Stichwort.
@@ -1708,13 +1738,13 @@ async function tnNew(){
     p.page=1+Math.floor(Math.random()*4);let d=await get('/discover/'+ty,p);
     if(!d.results?.length&&p.page>1){p.page=1;d=await get('/discover/'+ty,p)}
     return (d.results||[]).map(x=>({...norm(x,ty)}))};
-  const base=sn?[]:tnMix(seen.filter(x=>x.liked!==false&&types.includes(x.type))).slice(0,3);
+  const base=sn?[]:tnMix(seen.filter(x=>x.liked!==false&&!isNo(x)&&types.includes(x.type))).slice(0,3);
   const [rec,...dis]=await Promise.all([Promise.all(base.map(b=>get(`/${b.type}/${b.id}/recommendations`).then(d=>(d.results||[]).filter(x=>(x.vote_average||0)>=6).map(x=>norm(x,b.type))))),...types.map(disc)]);
-  const got=new Set(),fresh=t=>{const k=uid(t);if(got.has(k)||isSeen(t)||isDoing(t)||isWatch(t))return false;got.add(k);return true};
+  const got=new Set(),fresh=t=>{const k=uid(t);if(got.has(k)||isNo(t)||isSeen(t)||isDoing(t)||isWatch(t))return false;got.add(k);return true};
   return tnZip(tnMix(rec.flat().filter(fresh)),tnMix(dis.flat().filter(fresh)));
 }
 async function tnFill(){
-  const w=tnF.src==='new'?[]:tnMix(watch.filter(t=>!tnF.type||t.type===tnF.type)),n=tnF.src==='list'?[]:await tnNew(),l=tnZip(w,n);
+  const w=tnF.src==='new'?[]:tnMix(watch.filter(t=>!isNo(t)&&(!tnF.type||t.type===tnF.type))),n=tnF.src==='list'?[]:await tnNew(),l=tnZip(w,n);
   // schon Gezeigtes nach hinten, damit nicht gleich dasselbe wiederkommt
   return [...l.filter(t=>!tnOld.has(uid(t))),...l.filter(t=>tnOld.has(uid(t)))];
 }
@@ -1726,20 +1756,39 @@ const tnFits=(t,d)=>{
   else if(tnF.mood){const g=TN_G[tnF.mood][t.type];if(g.length?!(d.genres||[]).some(x=>g.includes(x.id)):isWatch(t))return null}
   return {t,d,f,neu:!isWatch(t)};
 };
-// n passende Titel holen, in kleinen Gruppen prüfen, höchstens einmal nachfüllen. null = inzwischen überholt
-async function tnPull(n,my){
-  const hits=[];let filled=false;tnErr=null;
-  while(hits.length<n){
-    if(!tnQ.length){if(filled)break;filled=true;const q=await tnFill();if(!tnOn(my))return null;tnQ=q.filter(t=>!hits.some(h=>uid(h.t)===uid(t)));if(!tnQ.length)break}
-    const part=tnQ.splice(0,6),res=await Promise.all(part.map(t=>details(t).then(d=>tnFits(t,d)).catch(e=>{tnErr=e;return null})));
-    if(!tnOn(my))return null;
-    for(let i=0;i<res.length;i++){if(!res[i])continue;if(hits.length<n)hits.push(res[i]);else{tnQ=[...part.slice(i),...tnQ];break}}
+// Vorrat verwerfen, wenn sich Auswahl oder Dienste geändert haben
+function tnSync(){
+  tnSaiOk();const g=JSON.stringify([tnF,mine,!!key]);if(g===tnSig)return;
+  tnSig=g;tnGen++;tnQ=[];tnBuf=[];tnOld.clear();tnTried.clear();tnRun=Promise.resolve();
+}
+// Was seit dem Prüfen gesehen oder umsortiert wurde, fliegt aus dem Vorrat
+const tnClean=()=>{tnBuf=tnBuf.filter(h=>{const w=isWatch(h.t);if(isNo(h.t)||isSeen(h.t)||isDoing(h.t)||(w?tnF.src==='new':!h.neu))return false;h.neu=!w;return true})};
+// Vorrat auf n Titel auffüllen: in kleinen Gruppen prüfen, höchstens einmal nachfüllen. Läuft immer nur einmal gleichzeitig.
+const tnPump=n=>{const g=tnGen;return tnRun=tnRun.then(()=>tnLoad(n,g)).catch(()=>{})};
+async function tnLoad(n,g){
+  let filled=false;if(g!==tnGen)return;tnClean();if(tnBuf.length<n)tnErr=null;
+  while(tnBuf.length<n){
+    if(!tnQ.length){if(filled)break;filled=true;const q=await tnFill();if(g!==tnGen)return;tnQ=q.filter(t=>!tnBuf.some(h=>uid(h.t)===uid(t)));if(!tnQ.length)break}
+    const part=tnQ.splice(0,6);part.forEach(t=>tnTried.add(uid(t)));
+    const res=await Promise.all(part.map(t=>detLite(t).then(d=>tnFits(t,d)).catch(e=>{tnErr=e;return null})));
+    if(g!==tnGen)return;
+    res.forEach(h=>{if(!h)return;tnBuf.push(h);if(h.t.poster)new Image().src=IMG+'w342'+h.t.poster});
   }
+}
+// n Titel aus dem Vorrat nehmen und im Hintergrund die nächsten holen. null = inzwischen überholt
+async function tnPull(n,my){
+  tnSync();tnClean();if(tnBuf.length<n)await tnPump(n);
+  if(!tnOn(my))return null;
+  const hits=tnBuf.splice(0,n);
   // alles gezeigt: die nächste Runde beginnt wieder von vorn
-  if(filled&&hits.some(h=>tnOld.has(uid(h.t))))tnOld.clear();
+  if(hits.some(h=>tnOld.has(uid(h.t))))tnOld.clear();
   hits.forEach(h=>{tnOld.add(uid(h.t));shown.set(uid(h.t),h.t)});
+  if(hits.length)tnPump(TN_AHEAD);
   return hits;
 }
+// Schon vor dem ersten Öffnen etwas bereitlegen, sobald die Startseite fertig ist
+let tnWarmed=false;
+function tnWarm(){if(tnWarmed||!key||!mine.length)return;tnWarmed=true;setTimeout(()=>{tnSync();tnPump(TN_AHEAD)},2500)}
 function tnOpen(){
   const si=$('#sheetIn');if(!$('#sheet').classList.contains('on'))sheetFrom=document.activeElement;
   $('#sheet').classList.add('on');si.scrollTop=0;detailK='heute';detailT=null;
@@ -1747,7 +1796,10 @@ function tnOpen(){
   si.innerHTML=`<button class="close" aria-label="Schließen">✕</button><h2>🎲 Was schauen wir heute?</h2><div class="tnb top"><button type="button" class="pri" data-tn="next">🔄 Andere Titel</button><button type="button" data-tn="duo">👥 Zu zweit entscheiden</button></div>
     <div id="tnFil"><p class="tnl">Worauf habt ihr Lust?</p><div class="tnm" role="group" aria-label="Stimmung">${bt('mood',[TN_MOOD[0],...saiAll().map(s=>['s'+s.id,s.m]),...TN_MOOD.slice(1)]).replace(/type="button"/g,'type="button" class="chip"')}</div>
     <div class="tnf">${seg('type','Art',[['','Alles'],['movie','Film'],['tv','Serie']])}${seg('len','Länge',TN_LEN)}${seg('src','Woher',[['mix','Gemischt'],['list','Merkliste'],['new','Neues']])}</div></div><div id="tnRes" aria-live="polite"></div>`;
-  tnSaiOk();tnQ=[];tnOld.clear();tnDuo=null;tnList('.tnc');
+  tnSync();tnDuo=null;
+  // neu Gemerktes kommt gleich mit in die Auswahl
+  if(tnF.src!=='new'&&(tnQ.length||tnBuf.length))tnQ.unshift(...tnMix(watch.filter(t=>!isNo(t)&&(!tnF.type||t.type===tnF.type)&&!tnTried.has(uid(t))&&!tnQ.some(x=>uid(x)===uid(t)))));
+  tnList('.tnc');
 }
 function tnHead(){
   $('#tnFil').hidden=tnView!=='list';$('#sheetIn .tnb.top').hidden=tnView!=='list';
@@ -1768,15 +1820,26 @@ const tnFoc=s=>{if(TV&&s)($('#sheetIn').querySelector(s)||$('#sheetIn .close')).
 async function tnList(foc,keep){
   const my=++tnReq,el=$('#tnRes');tnView='list';tnHead();
   if(tnStop())return tnFoc(foc);
-  if(!keep){
-    const old=tnCur.map(h=>uid(h.t)).sort().join();el.innerHTML='<p class="hint">Ich suche etwas aus …</p>';
+  if(keep)tnCur=tnCur.filter(h=>!isNo(h.t));
+  else{
+    const old=tnCur.map(h=>uid(h.t)).sort().join();tnSync();tnClean();if(tnBuf.length<3)el.innerHTML='<p class="hint">Ich suche etwas aus …</p>';
     const h=await tnPull(3,my);if(!h)return;
     if(foc==='[data-tn=next]'&&h.length&&h.map(x=>uid(x.t)).sort().join()===old)toast('Mehr passende Titel gibt es gerade nicht.');
     tnCur=h;
   }
   if(!tnCur.length){tnNone(el);return tnFoc(foc)}
-  el.innerHTML=`<div class="tng">${tnCur.map((h,i)=>`<button type="button" class="tnc" data-tn="pick" data-v="${i}">${tnImg(h.t)}<b>${esc(h.t.title)}</b><span class="cm">${tnMeta(h)}</span><span class="cm">${h.neu?'✨ Neu':'🔖 Merkliste'} · ${esc(h.f[0].provider_name)}</span></button>`).join('')}</div>`;
+  el.innerHTML=`<div class="tng">${tnCur.map((h,i)=>`<div class="tnk"><button type="button" class="tnc" data-tn="pick" data-v="${i}">${tnImg(h.t)}<b>${esc(h.t.title)}</b><span class="cm">${tnMeta(h)}</span><span class="cm">${h.neu?'✨ Neu':'🔖 Merkliste'} · ${esc(h.f[0].provider_name)}</span></button><button type="button" class="chip tnx" data-tn="nope" data-v="${i}" aria-label="${esc(h.t.title)} nicht mehr vorschlagen">🚫 <span class="lt">Nicht mehr vorschlagen</span><span class="ls">Nicht mehr</span></button></div>`).join('')}</div>`;
   tnFoc(foc);
+}
+// Nur diesen einen Vorschlag austauschen
+async function tnNope(i){
+  const h=tnCur[i],my=++tnReq;if(!h)return;setNo(h.t,true);
+  toast(`„${h.t.title}“ wird nicht mehr vorgeschlagen.`,()=>{setNo(h.t,false);if(detailK==='heute'&&tnView==='list'){tnCur[i]=h;tnList(null,true)}});
+  document.querySelectorAll('#tnRes .tnk')[i]?.classList.add('skel');
+  const n=await tnPull(1,my);if(!n)return;
+  const x=n.find(a=>!tnCur.some(c=>uid(c.t)===uid(a.t)));
+  if(x)tnCur[i]=x;else tnCur.splice(i,1);
+  tnList(tnCur.length?`.tnx[data-v="${Math.min(i,tnCur.length-1)}"]`:'[data-tn=next]',true);
 }
 function tnBody(h){const o=h.d.overview||'';return `<div class="dtop">${tnImg(h.t)}<div><h2>${esc(h.t.title)}</h2><p class="cm">${tnMeta(h)}</p><p class="cm">${esc((h.d.genres||[]).map(x=>x.name).join(', '))}</p></div></div><p>${esc(o.length>260?o.slice(0,260).replace(/\s+\S*$/,'')+' …':o)}</p>`}
 function tnPick(h,win){
@@ -1793,7 +1856,6 @@ async function tnVote(next){
     const h=await tnPull(1,my);if(!h)return;
     if(!h.length){tnView='list';tnHead();tnNone(el);return tnFoc('[data-tn=next]')}
     tnDuo={h:h[0],n:(tnDuo?.n||0)+1,yes:false};
-    if(tnQ.length)tnQ.slice(0,2).forEach(t=>details(t).catch(()=>{}));
   }
   const who=(tnDuo.n+(tnDuo.yes?1:0))%2?1:2;
   el.innerHTML=`<p class="tnw">Person ${who}: Willst du das sehen?</p>${tnDuo.yes?`<p class="cm">Person ${3-who} hat Ja gesagt.</p>`:''}<div class="tnb"><button type="button" class="pri" data-tn="yes">👍 Ja</button><button type="button" data-tn="no">👎 Nein</button><button type="button" data-tn="back">Beenden</button></div>${tnBody(tnDuo.h)}`;
@@ -1809,11 +1871,12 @@ document.addEventListener('click',e=>{
   if(k==='det')return openDetail(tnT);
   if(k==='next')return tnList('[data-tn=next]');
   if(k==='pick')return tnPick(tnCur[+v]);
+  if(k==='nope')return tnNope(+v);
   if(k==='back')return tnBack();
   if(k==='duo'||k==='again'){if(k==='duo')tnDuo=null;return tnVote(true)}
   if(k==='no')return tnVote(true);
   if(k==='yes'){if(tnDuo.yes)return tnPick(tnDuo.h,true);tnDuo.yes=true;return tnVote(false)}
-  tnF[k]=k==='len'?+v:v;tnSaiOk();save('fp_tn',tnF);tnQ=[];tnOld.clear();tnList();
+  tnF[k]=k==='len'?+v:v;tnSaiOk();save('fp_tn',tnF);tnList();
 });
 // Neue und bald kommende Folgen bei Serien auf der Merkliste
 const NEW_DAYS=14,SOON_DAYS=30;
@@ -1837,22 +1900,34 @@ async function epScan(){
 }
 let epAck=load('fp_epack',[]);
 const hotList=list=>list.filter(x=>x.i.neu||x.i.next?.soon).sort((a,b)=>(a.i.neu?a.i.neu.days-100:a.i.next.days)-(b.i.neu?b.i.neu.days-100:b.i.next.days));
-const hotKey=x=>x.i.neu?'n'+x.i.neu.e.id:'s'+x.i.next.e.id;
-let bellItems=[];
-function bellRender(list){
-  bellItems=hotList(list);
+const hotKey=x=>x.w?'w'+uid(x.t)+x.w.at:x.i.neu?'n'+x.i.neu.e.id:'s'+x.i.next.e.id;
+// Merkliste: läuft ein Titel neu bei einem meiner Dienste? t.avail = letzter Stand, t.am = meine Dienste damals, t.fresh = Neuigkeit für 14 Tage
+const FRESH=14*864e5;
+async function availCheck(t){
+  const f=flat(await providers(t)),ids=myIds(f),was=JSON.stringify([t.avail,t.am,t.fresh]);
+  if(!provCache.has(uid(t)))return {t,f,ids,ok:false}; // Ladefehler: alten Stand behalten
+  const neu=Array.isArray(t.avail)?ids.filter(id=>!t.avail.includes(id)&&(!t.am||t.am.includes(id))):[];
+  if(neu.length)t.fresh={ids:neu,at:Date.now(),n:f.filter(p=>neu.includes(p.provider_id)).map(p=>p.provider_name).filter((n,i,a)=>a.indexOf(n)===i).join(', ')};
+  else if(t.fresh&&(Date.now()-t.fresh.at>FRESH||!t.fresh.ids.some(id=>ids.includes(id))))delete t.fresh;
+  t.avail=ids;t.am=[...mine];
+  return {t,f,ids,ok:true,dirty:was!==JSON.stringify([t.avail,t.am,t.fresh])};
+}
+let bellItems=[],bellEp=[];
+function bellRender(list=bellEp){
+  bellEp=list;
+  bellItems=[...watch.filter(t=>t.fresh).sort((a,b)=>b.fresh.at-a.fresh.at).map(t=>({t,w:t.fresh})),...hotList(list)];
   const unread=bellItems.filter(x=>!epAck.includes(hotKey(x))).length;
   const bc=$('#bell .bc');bc.hidden=!unread;bc.textContent=unread>9?'9+':unread;
   $('#bell').setAttribute('aria-label','Benachrichtigungen'+(unread?`, ${unread} neu`:''));
   $('#bell').classList.toggle('has',bellItems.length>0);
   $('#bellL').innerHTML=bellItems.length?`<ul>${bellItems.map(x=>{const {t,i}=x,u=!epAck.includes(hotKey(x));
-    return `<li class="${u?'un':''}"><a href="#titel/tv/${t.id}" data-o="${esc(uid(t))}">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<span class="ph"></span>'}<span><b>${esc(t.title)}</b><span class="cm">${i.neu?`Neue Folge ${epCode(i.neu.e)} ${agoTxt(i.neu.days)}`:`${i.next.e.episode_number===1?'Neue Staffel '+i.next.e.season_number:'Folge '+epCode(i.next.e)} kommt ${inTxt(i.next.days)}`}</span></span></a></li>`}).join('')}</ul>`
-    :'<p class="hint">Gerade keine neuen oder bald erscheinenden Folgen bei deinen Serien auf der Merkliste oder unter Gesehen.</p>';
+    return `<li class="${u?'un':''}"><a href="#titel/${t.type}/${t.id}" data-o="${esc(uid(t))}">${t.poster?`<img src="${IMG}w92${esc(t.poster)}" alt="">`:'<span class="ph"></span>'}<span><b>${esc(t.title)}</b><span class="cm">${x.w?`Jetzt bei ${esc(x.w.n)}`:i.neu?`Neue Folge ${epCode(i.neu.e)} ${agoTxt(i.neu.days)}`:`${i.next.e.episode_number===1?'Neue Staffel '+i.next.e.season_number:'Folge '+epCode(i.next.e)} kommt ${inTxt(i.next.days)}`}</span></span></a></li>`}).join('')}</ul>`
+    :'<p class="hint">Gerade nichts Neues. Hier steht, wenn ein Titel von deiner Merkliste neu bei deinen Diensten läuft oder eine Serie neue Folgen bekommt.</p>';
 }
 function bellOpen(o){
   $('#bellP').hidden=!o;$('#bell').setAttribute('aria-expanded',o);
   if(o){const keys=bellItems.map(hotKey);epAck=[...new Set([...keys,...epAck])].slice(0,300);save('fp_epack',epAck);$('#bell .bc').hidden=true;if(TV)$('#bellL a')?.focus()}
-  else bellRender(bellItems.map(x=>x));
+  else bellRender();
 }
 $('#bell').addEventListener('click',e=>{e.stopPropagation();bellOpen($('#bellP').hidden)});
 document.addEventListener('click',e=>{if(!$('#bellP').hidden&&!e.target.closest('.bellw'))bellOpen(false)});
@@ -1868,12 +1943,13 @@ async function checkEpisodes(){
   const list=await epScan();
   bellRender(list);
 }
-// Beim Start prüfen, ob gemerkte Titel neu bei meinen Diensten sind (nur Hinweis im Reiter)
+// Beim Start prüfen, ob gemerkte Titel neu bei meinen Diensten sind (Glocke und Zahl am Reiter)
 async function checkWatchNew(){
   if(!key)return;checkEpisodes().catch(()=>{});if(!watch.length)return;
-  let n=0;
-  if(mine.length)await Promise.all(watch.slice(0,40).map(async t=>{if(!Array.isArray(t.avail))return;if(myIds(flat(await providers(t))).some(id=>!t.avail.includes(id)))n++}));
-  if(!$('#v-merkliste').classList.contains('on'))navWatch(n);
+  if(!mine.length)return;
+  const res=await Promise.all(watch.slice(0,40).map(availCheck));
+  if(res.some(x=>x.dirty))save('fp_watch',watch);
+  bellRender();if(!$('#v-merkliste').classList.contains('on'))navWatch(watch.filter(t=>t.fresh&&!t.fresh.v).length);
 }
 
 // Gesehen
@@ -1959,7 +2035,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.gen .gt'),g=b&&
 // Rubriken-Filter: nach Genre-Namen, damit Film- und Serien-Genres zusammenpassen
 const gNames=t=>(t.g||[]).map(id=>gName.get(id)).filter(Boolean);
 let rType=load('fp_rtype','');
-const recOfType=()=>recList.filter(o=>!rType||o.t.type===rType);
+const recOfType=()=>recList.filter(o=>!isNo(o.t)&&(!rType||o.t.type===rType));
 $('#rType').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;rType=b.dataset.rt;save('fp_rtype',rType);recCount=36;renderRecs()});
 function renderRecChips(){
   document.querySelectorAll('#rType [data-rt]').forEach(b=>{b.classList.toggle('on',b.dataset.rt===rType);b.setAttribute('aria-pressed',b.dataset.rt===rType)});
@@ -2077,13 +2153,14 @@ async function loadDiscover(reset=true){
     d.results.forEach(x=>x.overview&&ovs.set(dType+':'+x.id,x.overview));
     grid(el,dList,{},{pick:true,add:!reset});
     if(reset)renderHero();
+    tnWarm();
     $('#dMore').hidden=mix?!dOrder.length:dCur>=dPages;
   }catch(err){if(my===dReq)errBox(el,err.message)}
 }
 // Spotlight: ein zufälliger Titel mit Szenenbild
 let heroT=null;
 function renderHero(){
-  const c=dList.filter(t=>t.bd&&!liked(t));heroT=c.length?c[Math.floor(Math.random()*Math.min(c.length,10))]:null;
+  const c=dList.filter(t=>t.bd&&!liked(t)&&!isNo(t));heroT=c.length?c[Math.floor(Math.random()*Math.min(c.length,10))]:null;
   const t=heroT;if(!t){$('#hero').innerHTML='';return}
   $('#hero').innerHTML=`<div class="hero" style="background-image:url('${IMG}w1280${esc(t.bd)}')"><div class="hero-in">
     <span class="kicker">Tipp für dich</span><h2>${esc(t.title)}</h2>
@@ -2161,7 +2238,7 @@ $('#pfilter').addEventListener('input',renderProv);
 $('#provpick').addEventListener('change',e=>{const id=+e.target.value;mine=e.target.checked?[...new Set([...mine,id])]:mine.filter(x=>x!==id);save('fp_mine',mine);changed();if($('#dMine').checked)dStarted=false});
 // Sichern: komplette Liste oder nur die Streaming-Dienste
 async function copyOut(t,what){$('#bak').value=t;try{await navigator.clipboard.writeText(t);$('#bstat').textContent=what+' in die Zwischenablage kopiert.'}catch{$('#bstat').textContent='Text oben markieren und kopieren.'}}
-$('#bExp').addEventListener('click',()=>copyOut(JSON.stringify({seen,mine,watch,doing}),'Komplette Liste'));
+$('#bExp').addEventListener('click',()=>copyOut(JSON.stringify({seen,mine,watch,doing,no:nope}),'Komplette Liste'));
 $('#bExpP').addEventListener('click',()=>{
   if(!mine.length){$('#bstat').textContent='Noch keine Streaming-Dienste angehakt.';return}
   const names=mine.map(id=>allProv.find(p=>p.provider_id===id)?.provider_name).filter(Boolean);
@@ -2175,6 +2252,7 @@ $('#bImp').addEventListener('click',()=>{
   if(Array.isArray(d.seen)){seen=d.seen;save('fp_seen',seen);renderSeen();recDirty=true;done.push(seen.length+' gesehene Titel')}
   if(Array.isArray(d.watch)){watch=d.watch;save('fp_watch',watch);renderWatch();done.push(watch.length+' gemerkte Titel')}
   if(Array.isArray(d.doing)){doing=d.doing;save('fp_now',doing);renderDoing();done.push(doing.length+' laufende Titel')}
+  if(Array.isArray(d.no)){nope=d.no;save('fp_no',nope);renderNo()}
   if(Array.isArray(d.mine)){mine=d.mine.map(Number).filter(Boolean);save('fp_mine',mine);if(allProv.length)renderProv();done.push(mine.length+' Streaming-Dienste')}
   changed();updPicked();shown.forEach(t=>syncMarks(t));
   $('#bstat').textContent='Übernommen: '+done.join(', ')+'.';
@@ -2192,7 +2270,7 @@ async function gh(path,opt={}){
   if(!r.ok)throw new Error('GitHub antwortet mit Fehler '+r.status+'.');
   return r.json();
 }
-const state=()=>({v:1,upd,seen,watch,doing,mine});
+const state=()=>({v:1,upd,seen,watch,doing,mine,no:nope});
 async function findGist(){
   for(let pg=1;pg<=5;pg++){const l=await gh('/gists?per_page=100&page='+pg);const g=l.find(g=>g.files?.[GF]);if(g)return g.id;if(l.length<100)break}
   return null;
@@ -2205,7 +2283,7 @@ async function pull(){
 const push=()=>gh('/gists/'+gistId,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:JSON.stringify(state())}}})});
 function byUid(a,b){const m=new Map();[...b,...a].forEach(x=>m.set(uid(x),x));return [...m.values()]}
 function applyState(r){
-  seen=r.seen||[];if(Array.isArray(r.doing))doing=r.doing;watch=(r.watch||[]).filter(t=>!isDoing(t));mine=r.mine||[];if(r.upd)upd=r.upd;
+  seen=r.seen||[];if(Array.isArray(r.doing))doing=r.doing;watch=(r.watch||[]).filter(t=>!isDoing(t));mine=r.mine||[];if(r.upd)upd=r.upd;if(Array.isArray(r.no)){nope=r.no;save('fp_no',nope);renderNo()}
   save('fp_seen',seen);save('fp_watch',watch);save('fp_now',doing);save('fp_mine',mine);save('fp_upd',upd);
   recDirty=true;renderSeen();renderWatch();renderDoing();updListCounts();if(allProv.length)renderProv();updPicked();shown.forEach(t=>syncMarks(t));
 }
@@ -2221,7 +2299,7 @@ async function syncNow(merge=false){
     const r=await pull();
     if(r&&merge){
       const s2=byUid(seen,r.seen||[]);
-      applyState({seen:s2,doing:byUid(doing,r.doing||[]),watch:byUid(watch,r.watch||[]).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(r.mine||[])])],upd:Date.now()});
+      applyState({seen:s2,doing:byUid(doing,r.doing||[]),no:byUid(nope,r.no||[]),watch:byUid(watch,r.watch||[]).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(r.mine||[])])],upd:Date.now()});
       await push();
     }else if(r&&r.upd>upd)applyState(r);
     else if(!r||r.upd<upd)await push();
@@ -2308,7 +2386,7 @@ async function pairApply(d){
   if(PROXY&&typeof d.inv==='string'&&d.inv&&!inv){inv=d.inv;save('fp_inv',inv);SHARED='shared';if(!key)key=SHARED}
   if(d.key)await saveKey(d.key);
   const s2=byUid(d.seen||[],seen);
-  applyState({seen:s2,doing:byUid(d.doing||[],doing),watch:byUid(d.watch||[],watch).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(d.mine||[])])],upd:Date.now()});
+  applyState({seen:s2,doing:byUid(d.doing||[],doing),no:byUid(d.no||[],nope),watch:byUid(d.watch||[],watch).filter(t=>!s2.some(x=>uid(x)===uid(t))),mine:[...new Set([...mine,...(d.mine||[])])],upd:Date.now()});
   if(d.tok){ghTok=d.tok;save('fp_gh',ghTok);$('#ghtok').value=ghTok;gistId='';save('fp_gist','');synced=false;syncNow(true)}
 }
 // Sender (Handy): erst nach ausdrücklicher Bestätigung schicken
@@ -2324,7 +2402,7 @@ async function pairSend(ch,raw){
   pairS=me;
   pairUi('Mit diesem Gerät verbinden?',`<p>Steht auf deinem Fernseher gerade diese Zahl?</p><div class="pcode">${me.code}</div><p>Dann werden ${ownKey()?'dein TMDB-Schlüssel, ':''}${inv&&mine.length?'deine Einladung, ':''}${wmKey?'dein Watchmode-Schlüssel, ':''}${ghTok?'dein GitHub-Token, ':''}${mine.length?'deine Dienste, Gesehen und Merkliste':'dein Zugang'} verschlüsselt dorthin geschickt.</p><p class="hint"><b>Nur verbinden, wenn du den Code gerade selbst auf deinem eigenen Gerät gescannt hast.</b></p><p class="wst" id="pairSt" role="status"></p>`,LATER+'<button class="pri" id="pairGo">Verbinden</button>');
   $('#pairGo').onclick=async()=>{const st=$('#pairSt'),go=$('#pairGo');go.disabled=true;st.className='wst';st.textContent='Sende …';
-    for(let i=0;i<16&&!ok&&pairS===me;i++){if(me.isUp()&&i%2===0)await me.send({t:'data',key:ownKey(),inv,wmk:wmKey,tok:ghTok||'',seen,watch,doing,mine});await new Promise(r=>setTimeout(r,1000))}
+    for(let i=0;i<16&&!ok&&pairS===me;i++){if(me.isUp()&&i%2===0)await me.send({t:'data',key:ownKey(),inv,wmk:wmKey,tok:ghTok||'',seen,watch,doing,mine,no:nope});await new Promise(r=>setTimeout(r,1000))}
     if(!ok&&pairS===me){go.disabled=false;st.className='wst bad';st.textContent='Keine Antwort. Ist der Code auf dem Fernseher noch zu sehen? Dann tippe noch einmal auf „Verbinden“.'}};
 }
 $('#pairBtn').addEventListener('click',pairShow);
@@ -2360,7 +2438,7 @@ function showView(v){
 }
 addEventListener('hashchange',route);
 $('#onlyMine').checked=!!load('fp_only',false);
-renderSeen();updPicked();renderWatch();route();loadProv();checkWatchNew();if(ghTok)syncNow();
+renderSeen();renderNo();updPicked();renderWatch();route();loadProv();checkWatchNew();if(ghTok)syncNow();
 // Neue Version? Die Seite ohne Zwischenspeicher abrufen und die Versionsnummer vergleichen
 let updChecked=0;
 async function checkUpdate(auto){
