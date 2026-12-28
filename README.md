@@ -6,4 +6,4 @@ Daten: TMDB-API über einen kleinen Zwischenserver (`server/worker.js`), wahlwei
 
 **Ausprobieren:** https://jazzwalk.github.io/filmportal/
 
-**Einrichten:** Seite öffnen, Streaming-Dienste auswählen, fertig. Anleitung: https://jazzwalk.github.io/filmportal/anleitung.html
+**Einrichten:** Anleitung mit eigenem kostenlosen TMDB-Schlüssel: https://jazzwalk.github.io/filmportal/anleitung.html
